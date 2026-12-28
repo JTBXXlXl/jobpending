@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readPresentation as readFileSync } from '../scripts/theme-source.mjs'
 import { today } from '../src/domain.js'
 
 test('calendar dates stay ISO even when Intl locale formatting differs', () => {

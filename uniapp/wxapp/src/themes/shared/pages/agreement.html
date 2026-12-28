@@ -1,0 +1,13 @@
+
+  <view :class="themeClass" class="page agreement-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/read.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/read.jpg" />
+    <view class="panel agreement-card">
+      <text class="agreement-title">候职录微信小程序用户服务协议</text>
+      <text v-for="line in SERVICE_AGREEMENT_META" :key="line" class="meta-line">{{ line }}</text>
+      <text v-for="line in SERVICE_AGREEMENT_INTRO" :key="line" class="agreement-paragraph">{{ line }}</text>
+      <view v-for="section in SERVICE_AGREEMENT_SECTIONS" :key="section.title" class="agreement-section">
+        <text class="panel-title">{{ section.title }}</text>
+        <text v-for="paragraph in section.paragraphs" :key="paragraph" class="agreement-paragraph">{{ paragraph }}</text>
+      </view>
+    </view>
+  </view>

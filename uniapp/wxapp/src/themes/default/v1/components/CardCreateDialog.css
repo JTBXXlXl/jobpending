@@ -1,0 +1,81 @@
+
+.hz-theme-default-v1 .create-overlay,
+.hz-theme-default-v1.create-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:24rpx;background:#27302050;backdrop-filter:blur(3px)}
+.hz-theme-default-v1 .create-dialog,
+.hz-theme-default-v1.create-dialog{display:flex;flex-direction:column;width:100%;max-width:1000rpx;height:100%;overflow:hidden;border:2rpx solid #e5e9dc;border-radius:28rpx;background:#fffefa;box-shadow:0 20rpx 80rpx #25351c22}
+.hz-theme-default-v1 .create-header,
+.hz-theme-default-v1.create-header,
+.hz-theme-default-v1 .create-footer,
+.hz-theme-default-v1.create-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;background:#fffefa}
+.hz-theme-default-v1 .create-header,
+.hz-theme-default-v1.create-header{padding:26rpx 34rpx;border-bottom:2rpx solid #edf0e4;color:#293a30;font-size:32rpx;font-weight:700}
+.hz-theme-default-v1 .create-header button,
+.hz-theme-default-v1.create-header button{display:flex;align-items:center;justify-content:center;width:56rpx;height:56rpx;margin:0;padding:0;border:0;background:transparent}
+.hz-theme-default-v1 .create-body,
+.hz-theme-default-v1.create-body{flex:1 1 auto;height:0;min-height:0}
+.hz-theme-default-v1 .create-fields,
+.hz-theme-default-v1.create-fields{display:flex;flex-direction:column;gap:28rpx;padding:38rpx 34rpx 58rpx;overflow:visible}
+.hz-theme-default-v1 .create-fields .form-field,
+.hz-theme-default-v1.create-fields .form-field{gap:16rpx}
+.hz-theme-default-v1 .create-fields .form-field .field-label,
+.hz-theme-default-v1.create-fields .form-field .field-label{margin-bottom:0;color:#4f6657;font-weight:600}
+.hz-theme-default-v1 .create-fields .form-field-inline,
+.hz-theme-default-v1.create-fields .form-field-inline{position:relative;flex-direction:row;align-items:center;gap:20rpx;overflow:visible}
+.hz-theme-default-v1 .create-fields .form-field-inline .field-label,
+.hz-theme-default-v1.create-fields .form-field-inline .field-label{flex:0 0 auto;width:140rpx;line-height:1.3}
+.hz-theme-default-v1 .create-fields .form-field-inline input,
+.hz-theme-default-v1.create-fields .form-field-inline input,
+.hz-theme-default-v1 .create-fields .form-field-inline .status-field,
+.hz-theme-default-v1.create-fields .form-field-inline .status-field,
+.hz-theme-default-v1 .create-fields .form-field-inline .channel-input,
+.hz-theme-default-v1.create-fields .form-field-inline .channel-input{flex:1 1 auto;width:0;min-width:0}
+.hz-theme-default-v1 .create-fields .form-field-inline input,
+.hz-theme-default-v1.create-fields .form-field-inline input{min-height:75rpx;padding:14rpx 20rpx;border-color:#dfe6dc;border-radius:16rpx;font-size:26rpx;line-height:1.35}
+.hz-theme-default-v1 .create-fields .inline-date,
+.hz-theme-default-v1.create-fields .inline-date{position:relative;z-index:1;display:flex;width:100%;margin:0}
+.hz-theme-default-v1 .create-fields .inline-date.is-open,
+.hz-theme-default-v1.create-fields .inline-date.is-open{z-index:60}
+.hz-theme-default-v1 .create-fields .inline-date :deep(.date-trigger),
+.hz-theme-default-v1.create-fields .inline-date :deep(.date-trigger){min-height:75rpx}
+.hz-theme-default-v1 .create-fields .inline-date :deep(.calendar.floating),
+.hz-theme-default-v1.create-fields .inline-date :deep(.calendar.floating){width:100%;left:0;right:0}
+.hz-theme-default-v1 .create-fields .form-field-stack input,
+.hz-theme-default-v1.create-fields .form-field-stack input,
+.hz-theme-default-v1 .create-fields .form-field-stack textarea,
+.hz-theme-default-v1.create-fields .form-field-stack textarea{border-color:#dfe6dc;border-radius:18rpx}
+.hz-theme-default-v1 .create-fields textarea,
+.hz-theme-default-v1.create-fields textarea{height:150rpx}
+.hz-theme-default-v1 .create-footer,
+.hz-theme-default-v1.create-footer{gap:24rpx;padding:20rpx 34rpx max(20rpx, env(safe-area-inset-bottom));border-top:2rpx solid #edf0e4}
+.hz-theme-default-v1 .create-footer button,
+.hz-theme-default-v1.create-footer button{display:flex;align-items:center;justify-content:center;flex:0 1 44%;box-sizing:border-box;min-height:88rpx;margin:0;padding:0 12rpx;border-radius:16rpx;font-size:26rpx;font-weight:600;line-height:1.4;text-align:center}
+.hz-theme-default-v1 .create-cancel,
+.hz-theme-default-v1.create-cancel{border:2rpx solid #dfe5d7;background:#f5f7f1;color:#5f755f}
+.hz-theme-default-v1 .create-save,
+.hz-theme-default-v1.create-save{border:2rpx solid #577b60;background:#577b60;color:#fff}
+.hz-theme-default-v1 .create-extra,
+.hz-theme-default-v1.create-extra{margin:12rpx 0}
+.hz-theme-default-v1 .create-header button::after,
+.hz-theme-default-v1.create-header button::after,
+.hz-theme-default-v1 .create-footer button::after,
+.hz-theme-default-v1.create-footer button::after{border:0}
+.hz-theme-default-v1 .title-content,
+.hz-theme-default-v1.title-content{display:flex;align-items:center;gap:12rpx;flex:1 1 auto;min-width:0}
+.hz-theme-default-v1 .title-preview,
+.hz-theme-default-v1.title-preview{flex:1 1 auto;min-width:0;color:#34463b;font-size:26rpx;line-height:1.5;overflow-wrap:anywhere}
+.hz-theme-default-v1 .title-content input,
+.hz-theme-default-v1.title-content input{flex:1 1 auto;width:0;min-width:0}
+.hz-theme-default-v1 .title-edit,
+.hz-theme-default-v1.title-edit{display:flex;align-items:center;justify-content:center;flex:0 0 72rpx;min-height:72rpx;margin:0;padding:0;border:0;background:transparent}
+.hz-theme-default-v1 .title-edit image,
+.hz-theme-default-v1.title-edit image{width:36rpx;height:36rpx}
+.hz-theme-default-v1 .title-edit::after,
+.hz-theme-default-v1.title-edit::after{border:0}
+.hz-theme-default-v1 .title-input-box,
+.hz-theme-default-v1.title-input-box{display:flex;align-items:center;flex:1 1 auto;min-width:0;box-sizing:border-box;border:2rpx solid #dfe6dc;border-radius:16rpx;background:#fff}
+.hz-theme-default-v1 .title-content .title-input-box input,
+.hz-theme-default-v1.title-content .title-input-box input{flex:1 1 auto;min-width:0;width:0;box-sizing:border-box;margin:0;padding:14rpx 12rpx 14rpx 20rpx;border:0;border-radius:0;background:transparent}
+.hz-theme-default-v1 .title-reset,
+.hz-theme-default-v1.title-reset{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:75rpx;margin:0;padding:0 16rpx;border:0;border-radius:0;background:transparent;color:#638773;font-size:23rpx;line-height:1.3;white-space:nowrap}
+.hz-theme-default-v1 .title-reset::after,
+.hz-theme-default-v1.title-reset::after{border:0}

@@ -1,0 +1,110 @@
+
+  <view :class="themeClass" class="page review-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/write.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/mirror.jpg" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/write.jpeg" />
+    <view class="intro">
+      <view class="intro-copy">
+        <text class="title">面试复盘本</text>
+        <text class="subtitle">把这次经验，留给下一次。</text>
+      </view>
+      <button class="create" @tap="open(null)">＋ 写一次复盘</button>
+    </view>
+    <view v-if="error && !editing && !detail && !deleting" class="form-error" role="alert">{{ error }}</view>
+    <view v-if="reminderNotice && !editing && !detail && !deleting" class="reminder-notice" role="status">{{ reminderNotice }}</view>
+    <view v-if="pendingLocalPlanLink || pendingPlanReminder?.planId" class="retry-actions">
+      <button v-if="pendingLocalPlanLink" :disabled="busy" @tap="retryLocalPlanLink">重试关联学习计划</button>
+      <button v-if="pendingPlanReminder?.planId" :disabled="busy" @tap="retryPlanReminderBinding">重试保存提醒</button>
+    </view>
+    <scroll-view
+      class="list-scroll"
+      scroll-y
+      @scrolltolower="bottomGate.onScrollToLower"
+      @scroll="bottomGate.onScroll"
+    >
+      <view class="search"><Icon name="Search" :size="18" /><input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="query" aria-label="搜索复盘记录" placeholder="搜索记录" confirm-type="search" /></view>
+      <view v-for="item in visible" :key="item.id" class="record" role="button" tabindex="0" :aria-label="`查看${item.company}的面试复盘`" @tap="showDetail(item)">
+        <view class="record-top"><text class="date">{{ item.date }}</text><view class="record-top-right"><text v-if="isDeleting(item)" class="deleting-hint">删除中</text><text class="source-tag">{{ item.source === 'cloud' ? '云端' : '仅本机' }}</text><Icon name="MessagesSquare" :size="20" /></view></view>
+        <text class="company">{{ item.company }}</text><text class="role">{{ item.role }}</text>
+        <text class="hint">下次想改进的事</text><text class="improve">{{ item.improve || item.next || '还没有写下具体改进，点开复盘补充。' }}</text>
+        <view class="record-actions"><text>查看复盘</text><button :disabled="isDeleting(item) || busy" @tap.stop="togglePlan(item)">{{ isInPlan(item) ? '取消学习计划' : '＋ 加入学习计划' }}</button></view>
+      </view>
+      <view v-if="cloudPage.loading" class="load-hint">加载中…</view>
+      <view v-else-if="!cloudPage.exhausted && hasSession()" class="load-hint">加载更多</view>
+      <view v-if="!visible.length" class="empty">{{ query ? '没有找到匹配的复盘记录。' : '还没有复盘记录。想记下的时候，从第一次开始。' }}</view>
+    </scroll-view>
+    <view v-if="editing" class="modal-shade" @keydown.esc="close">
+      <view class="editor-modal" role="dialog" aria-modal="true" :aria-label="draft.id ? '编辑面试复盘' : '新增面试复盘'" @tap.stop>
+        <view class="modal-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" /><text class="modal-title">{{ draft.id ? '编辑面试复盘' : '新增面试复盘' }}</text><button class="close-button" :focus="editorFocused" aria-label="关闭复盘表单" @tap="close"><Icon name="X" :size="20" /></button></view>
+        <scroll-view scroll-y :show-scrollbar="false" class="editor-body">
+          <FeatureDisabledBanner v-if="featureDisabled" />
+          <LocalSaveSwitch v-model="saveLocal" :disabled="draft.source === 'local'" :show-hint="false" />
+          <view class="meta-fields">
+            <view class="meta-field">
+              <text class="meta-label">公司 <text class="required">*</text></text>
+              <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.company" class="meta-input" maxlength="80" aria-label="公司" placeholder="面试公司" />
+            </view>
+            <view class="meta-field">
+              <text class="meta-label">岗位 <text class="required">*</text></text>
+              <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.role" class="meta-input" maxlength="80" aria-label="岗位" placeholder="面试岗位" />
+            </view>
+            <view class="meta-field">
+              <text class="meta-label">面试日期</text>
+              <DatePickerField
+                v-model="draft.date"
+                class="meta-date"
+                label="面试日期"
+                hide-label
+                compact
+                placeholder="请选择面试日期"
+              />
+            </view>
+          </view>
+          <view class="form-block">
+            <text class="label">面试问题 <text class="required">*</text></text>
+            <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.questions" class="field area" maxlength="1000" aria-label="面试问题" placeholder="对方问了哪些问题？" />
+          </view>
+          <view class="form-block">
+            <text class="label">表现</text>
+            <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.answer" class="field area" maxlength="1000" aria-label="表现" placeholder="可以简短写几句" />
+          </view>
+          <view class="form-block">
+            <text class="label">下次改进</text>
+            <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.improve" class="field area" maxlength="1000" aria-label="下次改进" placeholder="保存后，可以主动加入学习计划" />
+          </view>
+        </scroll-view>
+        <text v-if="typeof error === 'string' && error" class="modal-error" role="alert">{{ error }}</text>
+        <view class="editor-actions"><button class="secondary" @tap="close">取消</button><button class="edit-action" :disabled="busy" @tap="save">保存记录</button></view>
+      </view>
+    </view>
+    <view v-if="detail" class="modal-shade" @tap.self="closeDetail" @keydown.esc="closeDetail">
+      <view class="detail-modal" role="dialog" aria-modal="true" :aria-label="`${detail.company}面试复盘`">
+        <view class="modal-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" /><text class="modal-title">{{ detail.company }} · {{ detail.role }}</text><button class="close-button" :focus="closeFocused" aria-label="关闭复盘详情" @tap="closeDetail"><Icon name="X" :size="20" /></button></view>
+        <scroll-view scroll-y class="modal-body">
+          <view class="detail-field"><text class="detail-label">面试公司</text><text class="detail-value">{{ detail.company }}</text></view>
+          <view class="detail-field"><text class="detail-label">面试岗位</text><text class="detail-value">{{ detail.role }}</text></view>
+          <view class="detail-field"><text class="detail-label">面试日期</text><text class="detail-value">{{ detail.date }}</text></view>
+          <view class="detail-field detail-field-stack"><text class="detail-label">面试问题</text><text class="detail-value">{{ detail.questions || '暂未填写' }}</text></view>
+          <view class="detail-field detail-field-stack"><text class="detail-label">表现</text><text class="detail-value">{{ detail.answer || detail.wentWell || '暂未填写' }}</text></view>
+          <view class="detail-field detail-field-stack"><text class="detail-label">下次改进</text><text class="detail-value">{{ detail.improve || '暂未填写' }}</text></view>
+          <view class="detail-field"><text class="detail-label">保存位置</text><text class="detail-value">{{ detail.source === 'cloud' ? '云端' : '仅本机' }}</text></view>
+        </scroll-view>
+        <text v-if="typeof error === 'string' && error" class="modal-error" role="alert">{{ error }}</text>
+        <text v-if="reminderNotice" class="modal-notice" role="status">{{ reminderNotice }}</text>
+        <button v-if="pendingPlanReminder?.planId" class="modal-retry" :disabled="busy" @tap="retryPlanReminderBinding">重试保存提醒</button>
+        <view class="modal-actions"><button class="delete-action" aria-label="删除复盘记录" @tap="remove(detail)"><Icon name="InterviewTrash" :size="20" /></button><button class="icon-edit-action" aria-label="编辑复盘记录" @tap="open(detail)"><Icon name="InterviewEdit" :size="20" /></button><button class="plan-action" :disabled="busy" @tap="togglePlan(detail)">{{ isInPlan(detail) ? '取消学习计划' : '加入学习计划' }}</button></view>
+      </view>
+    </view>
+    <view v-if="deleting" class="modal-shade" @tap.self="cancelDelete">
+      <view class="detail-modal delete-modal" role="dialog" aria-modal="true" aria-label="删除面试复盘" @tap.stop>
+        <view class="modal-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" /><text class="modal-title">删除这次复盘？</text><button class="close-button" aria-label="关闭" @tap="cancelDelete"><Icon name="X" :size="20" /></button></view>
+        <view class="delete-body">
+          <text>删除后无法恢复。</text>
+          <label v-if="deleteTarget?.source === 'cloud'" class="delete-option">
+            <checkbox :checked="deleteLinkedPlan" @tap="deleteLinkedPlan = !deleteLinkedPlan" :color="themeClass === 'hz-theme-sea-v1' ? '#00635f' : themeClass === 'hz-theme-sunny-v1' ? '#b53125' : moonActive ? '#7851ae' : '#577b60'" />
+            <text>同时删除已关联的生活计划</text>
+          </label>
+        </view>
+        <view class="editor-actions"><button class="secondary" @tap="cancelDelete">再想想</button><button class="edit-action danger-fill" :disabled="busy" @tap="confirmRemove">确认删除</button></view>
+      </view>
+    </view>
+  </view>

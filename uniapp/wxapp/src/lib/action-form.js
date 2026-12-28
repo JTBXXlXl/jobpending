@@ -1,6 +1,6 @@
 /** M2-04 action form rules: terminal cards and content/due pairing. */
 
-export const TERMINAL_STATUSES = Object.freeze(['offer', 'closed'])
+export const TERMINAL_STATUSES = Object.freeze(['hired', 'rejected', 'withdrawn', 'position_closed', 'closed'])
 
 export function isTerminalStatus(status) {
   return TERMINAL_STATUSES.includes(status)
@@ -26,5 +26,5 @@ export function terminalActionMessage(serverCode) {
   if (serverCode === 'ACTION_NOT_ALLOWED_IN_TERMINAL') {
     return '终态卡片不能新增或改期待处理动作（ACTION_NOT_ALLOWED_IN_TERMINAL）'
   }
-  return '终态卡片不展示待处理动作设置；请先将卡片改回非 Offer/结束状态'
+  return '终态卡片不展示待处理动作设置；请先将卡片改回待投递、已投递、沟通中、面试中或 Offer'
 }

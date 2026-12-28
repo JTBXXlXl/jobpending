@@ -1,0 +1,15 @@
+.guide-layer {position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:900;background:rgba(12,29,43,.46)}
+.guide-layer .coach {position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:4%;right:4%;margin:auto;max-width:440px;background:#fffdf6;color:#153846;border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.guide-layer .above {bottom:auto;top:calc(48px + var(--window-top, 0px))}
+.guide-sticker {position:absolute;right:10px;top:-42px;width:74px;height:76px}
+.guide-title {display:block;padding-right:56px;font-size:17px;font-weight:700;line-height:1.4}
+.guide-tip {display:block;margin:10px 0 14px;font-size:15px;line-height:1.55}
+.guide-controls {display:flex;gap:6px}
+.guide-layer .guide-controls button {margin:0;padding:0 8px;min-height:42px;line-height:42px;border-radius:14px;font-size:15px;background:transparent;color:#214451}
+.guide-layer .guide-controls .previous {background:#d6f3eb}
+.guide-layer .guide-controls .forward {background:#00635f;color:white;flex:1}
+
+.guide-layer.showing {z-index:902;display:flex;align-items:center;justify-content:center}
+.guide-layer.showing .coach {position:relative;inset:auto;left:auto;right:auto;bottom:auto;width:82%;margin:24px auto 0}
+.guide-example {display:flex;flex-direction:column;gap:6px;padding:14px;margin-top:16px;background:#e4f4f0;color:#153846;border-radius:14px;font-size:15px}
+.example-heading {font-weight:700;color:#005753}

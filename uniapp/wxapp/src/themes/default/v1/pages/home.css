@@ -1,0 +1,196 @@
+
+.hz-theme-default-v1 .home-page,
+.hz-theme-default-v1.home-page { background: #f8f7f3; }
+.hz-theme-default-v1 .home-intro,
+.hz-theme-default-v1.home-intro { margin: 4rpx 0 38rpx; }
+.hz-theme-default-v1 .home-intro-main,
+.hz-theme-default-v1.home-intro-main,
+.hz-theme-default-v1 .home-greeting-line,
+.hz-theme-default-v1.home-greeting-line,
+.hz-theme-default-v1 .home-intro-actions,
+.hz-theme-default-v1.home-intro-actions { display: flex; align-items: center; }
+.hz-theme-default-v1 .home-intro-main,
+.hz-theme-default-v1.home-intro-main { justify-content: space-between; gap: 16rpx; }
+.hz-theme-default-v1 .home-greeting-line,
+.hz-theme-default-v1.home-greeting-line { min-width: 0; gap: 10rpx; }
+.hz-theme-default-v1 .home-intro-actions,
+.hz-theme-default-v1.home-intro-actions { flex: 0 0 auto; gap: 8rpx; }
+.hz-theme-default-v1 .home-greeting,
+.hz-theme-default-v1.home-greeting { display: block; color: #293a30; font-size: 40rpx; font-weight: 700; line-height: 1.35; white-space: nowrap; }
+.hz-theme-default-v1 .home-sun-icon,
+.hz-theme-default-v1.home-sun-icon { width: 46rpx; height: 46rpx; flex: 0 0 46rpx; }
+.hz-theme-default-v1 .home-notice-button,
+.hz-theme-default-v1.home-notice-button { display: flex; align-items: center; justify-content: center; width: 62rpx; height: 62rpx; margin: 0; border: 0; background: transparent; }
+.hz-theme-default-v1 .home-plan-button,
+.hz-theme-default-v1.home-plan-button { display: inline-flex; align-items: center; justify-content: center; gap: 8rpx; flex: 0 0 auto; min-height: 64rpx; margin: 0; padding: 0 15rpx; border: 2rpx solid #e1e4d9; border-radius: 13rpx; background: #fffefa; color: #62795f; font-size: 20rpx; }
+.hz-theme-default-v1 .home-subtitle,
+.hz-theme-default-v1.home-subtitle { display: block; margin-top: 10rpx; color: #7b8779; font-size: 23rpx; }
+.hz-theme-default-v1 .home-hero,
+.hz-theme-default-v1.home-hero { position: relative; min-height: 430rpx; margin-bottom: 40rpx; padding: 38rpx; overflow: hidden; border: 2rpx solid #e3e9d9; border-radius: 30rpx; background: #eaf0e1; box-sizing: border-box; }
+.hz-theme-default-v1 .home-hero-copy,
+.hz-theme-default-v1.home-hero-copy { position: relative; z-index: 1; }
+.hz-theme-default-v1 .home-hero-top,
+.hz-theme-default-v1.home-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20rpx; }
+.hz-theme-default-v1 .home-hero-kicker,
+.hz-theme-default-v1.home-hero-kicker { display: block; flex: 1 1 auto; min-width: 0; color: #728367; font-size: 19rpx; line-height: 1.4; }
+.hz-theme-default-v1 .home-hero-date,
+.hz-theme-default-v1.home-hero-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding-top: 2rpx;
+}
+.hz-theme-default-v1 .home-hero-date-main,
+.hz-theme-default-v1.home-hero-date-main {
+  color: #4f6550;
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 2rpx;
+  font-family: 'Songti SC', 'STSong', SimSun, serif;
+}
+.hz-theme-default-v1 .home-hero-date-week,
+.hz-theme-default-v1.home-hero-date-week {
+  margin-top: 6rpx;
+  color: #7d9178;
+  font-size: 18rpx;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 4rpx;
+}
+.hz-theme-default-v1 .home-hero-title,
+.hz-theme-default-v1.home-hero-title { display: flex; flex-direction: column; margin: 22rpx 0 10rpx; color: #485a3f; font-size: 39rpx; line-height: 1.65; font-family: 'Songti SC', SimSun, serif; font-weight: 500; }
+.hz-theme-default-v1 .home-hero-desc,
+.hz-theme-default-v1.home-hero-desc { display: block; color: #829078; font-size: 20rpx; }
+.hz-theme-default-v1 .home-hero-button,
+.hz-theme-default-v1.home-hero-button { display: inline-flex; align-items: center; min-height: 64rpx; margin: 28rpx 0 0; padding: 0 24rpx; border-radius: 13rpx; background: #69855e; color: #fff; font-size: 21rpx; }
+.hz-theme-default-v1 .home-hero-scene,
+.hz-theme-default-v1.home-hero-scene { position: absolute; right: -40rpx; bottom: -8rpx; width: 360rpx; height: 205rpx; pointer-events: none; }
+.hz-theme-default-v1 .home-login-card,
+.hz-theme-default-v1.home-login-card { position: relative; margin-bottom: 28rpx; padding: 34rpx 36rpx 30rpx; overflow: hidden; border: 2rpx solid #e2e9df; border-radius: 30rpx; background: #fffefa; box-shadow: 0 14rpx 36rpx rgba(49, 75, 55, .07); }
+.hz-theme-default-v1 .home-login-card::before,
+.hz-theme-default-v1.home-login-card::before { content: ''; position: absolute; top: -76rpx; right: -55rpx; width: 220rpx; height: 220rpx; border-radius: 50%; background: #f1f5ed; }
+.hz-theme-default-v1 .home-login-top,
+.hz-theme-default-v1.home-login-top { position: relative; display: flex; align-items: center; gap: 14rpx; }
+.hz-theme-default-v1 .home-login-icon,
+.hz-theme-default-v1.home-login-icon { display: flex; align-items: center; justify-content: center; width: 62rpx; height: 62rpx; border-radius: 18rpx; background: #e9f0e6; color: #5f8065; }
+.hz-theme-default-v1 .home-login-eyebrow,
+.hz-theme-default-v1.home-login-eyebrow { color: #66806b; font-size: 22rpx; font-weight: 600; letter-spacing: 1rpx; }
+.hz-theme-default-v1 .home-login-title,
+.hz-theme-default-v1.home-login-title { position: relative; display: block; margin-top: 23rpx; color: #293d31; font-size: 33rpx; font-weight: 700; line-height: 1.35; }
+.hz-theme-default-v1 .home-login-desc,
+.hz-theme-default-v1.home-login-desc { position: relative; display: block; margin-top: 12rpx; color: #7d8c80; font-size: 23rpx; line-height: 1.6; }
+.hz-theme-default-v1 .home-login-button,
+.hz-theme-default-v1.home-login-button { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 78rpx; margin: 29rpx 0 0; padding: 0 26rpx; border: 2rpx solid #9bcba7; border-radius: 19rpx; background: transparent; color: #4f8061; text-align: center; font-size: 26rpx; font-weight: 650; box-sizing: border-box; }
+.hz-theme-default-v1 .home-section-head,
+.hz-theme-default-v1.home-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; margin: 38rpx 0 18rpx; }
+.hz-theme-default-v1 .home-section-head > text:first-child,
+.hz-theme-default-v1.home-section-head > text:first-child { color: #293a30; font-size: 29rpx; font-weight: 700; }
+.hz-theme-default-v1 .home-section-note,
+.hz-theme-default-v1.home-section-note { color: #9aa695; font-size: 20rpx; white-space: nowrap; }
+.hz-theme-default-v1 .home-overview,
+.hz-theme-default-v1.home-overview,
+.hz-theme-default-v1 .home-shortcuts,
+.hz-theme-default-v1.home-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18rpx; }
+.hz-theme-default-v1 .home-overview-card,
+.hz-theme-default-v1.home-overview-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-width: 0; min-height: 218rpx; margin: 0; padding: 28rpx 22rpx 20rpx; border: 2rpx solid #e9ede5; border-radius: 24rpx; background: #fff; text-align: left; box-sizing: border-box; }
+.hz-theme-default-v1 .home-card-icon,
+.hz-theme-default-v1.home-card-icon { position: absolute; top: 55%; right: 22rpx; width: 58.8rpx; height: 58.8rpx; transform: translateY(-50%); opacity: .62; pointer-events: none; }
+.hz-theme-default-v1 .home-icon-box,
+.hz-theme-default-v1.home-icon-box { display: inline-flex; align-items: center; justify-content: center; width: 54rpx; height: 54rpx; flex: 0 0 54rpx; border-radius: 14rpx; background: #edf2e8; }
+.hz-theme-default-v1 .home-icon-box.warm,
+.hz-theme-default-v1.home-icon-box.warm { background: #f8eee2; }
+.hz-theme-default-v1 .home-icon-box.violet,
+.hz-theme-default-v1.home-icon-box.violet { background: #efedf5; }
+.hz-theme-default-v1 .home-icon-box.peach,
+.hz-theme-default-v1.home-icon-box.peach { background: #fbefea; }
+.hz-theme-default-v1 .home-card-label,
+.hz-theme-default-v1.home-card-label { display: block; color: #405b46; font-size: 25rpx; font-weight: 700; line-height: 1.35; }
+.hz-theme-default-v1 .home-card-number,
+.hz-theme-default-v1.home-card-number { position: relative; z-index: 1; margin-top: 10rpx; color: #26382e; font-size: 42rpx; font-weight: 700; line-height: 1.2; }
+.hz-theme-default-v1 .home-card-number > text,
+.hz-theme-default-v1.home-card-number > text { font-size: 21rpx; font-weight: 400; }
+.hz-theme-default-v1 .home-card-foot,
+.hz-theme-default-v1.home-card-foot { display: block; width: calc(100% - 72rpx); margin-top: 6rpx; color: #80917d; font-size: 20rpx; line-height: 1.4; }
+.hz-theme-default-v1 .home-shortcuts > button,
+.hz-theme-default-v1.home-shortcuts > button { display: flex; align-items: center; gap: 16rpx; width: 100%; min-height: 88rpx; margin: 0; padding: 14rpx; border: 2rpx solid #e9ede5; border-radius: 22rpx; background: #fff; text-align: left; box-sizing: border-box; color: #344638; font-size: 23rpx; }
+.hz-theme-default-v1 .home-tasks,
+.hz-theme-default-v1.home-tasks { margin-top: 38rpx; padding: 28rpx 30rpx; border: 2rpx solid #e9ede5; border-radius: 26rpx; background: #fff; }
+.hz-theme-default-v1 .home-tasks-head,
+.hz-theme-default-v1.home-tasks-head { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin-bottom: 14rpx; }
+.hz-theme-default-v1 .home-tasks-head > text,
+.hz-theme-default-v1.home-tasks-head > text { color: #293a30; font-size: 29rpx; font-weight: 700; }
+.hz-theme-default-v1 .home-tasks-head > button,
+.hz-theme-default-v1.home-tasks-head > button { width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #69856a; font-size: 21rpx; white-space: nowrap; }
+.hz-theme-default-v1 .home-task-row,
+.hz-theme-default-v1.home-task-row { display: flex; align-items: center; gap: 18rpx; min-height: 104rpx; border-bottom: 2rpx solid #edf0e9; }
+.hz-theme-default-v1 .home-task-check,
+.hz-theme-default-v1.home-task-check { width: 38rpx; height: 38rpx; flex: 0 0 38rpx; margin: 0; padding: 0; border: 2rpx solid #cbd9c7; border-radius: 11rpx; background: #fff; }
+.hz-theme-default-v1 .home-task-check:disabled,
+.hz-theme-default-v1.home-task-check:disabled { opacity: .5; }
+.hz-theme-default-v1 .home-task-content,
+.hz-theme-default-v1.home-task-content { display: flex; flex: 1; flex-direction: column; align-items: flex-start; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; text-align: left; }
+.hz-theme-default-v1 .home-task-content > text:first-child,
+.hz-theme-default-v1.home-task-content > text:first-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #35483b; font-size: 24rpx; }
+.hz-theme-default-v1 .home-task-content > text:last-child,
+.hz-theme-default-v1.home-task-content > text:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8d9b89; font-size: 20rpx; }
+.hz-theme-default-v1 .home-task-busy,
+.hz-theme-default-v1.home-task-busy,
+.hz-theme-default-v1 .home-task-empty,
+.hz-theme-default-v1.home-task-empty { color: #95a091; font-size: 21rpx; }
+.hz-theme-default-v1 .home-task-empty,
+.hz-theme-default-v1.home-task-empty { display: block; padding: 30rpx 0; text-align: center; }
+.hz-theme-default-v1 .home-task-add,
+.hz-theme-default-v1.home-task-add { display: block; width: auto; margin: 20rpx 0 0; padding: 0; border: 0; background: transparent; color: #739071; font-size: 21rpx; text-align: left; }
+.hz-theme-default-v1 .home-mood,
+.hz-theme-default-v1.home-mood { margin-top: 24rpx; padding: 30rpx; border: 2rpx solid #e9ede5; border-radius: 26rpx; background: #fbfaf6; }
+.hz-theme-default-v1 .home-mood-heading,
+.hz-theme-default-v1.home-mood-heading { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.hz-theme-default-v1 .home-mood-title,
+.hz-theme-default-v1.home-mood-title { display: block; color: #293a30; font-size: 29rpx; font-weight: 700; }
+.hz-theme-default-v1 .home-mood-sun,
+.hz-theme-default-v1.home-mood-sun { width: 44rpx; height: 44rpx; flex: 0 0 44rpx; }
+.hz-theme-default-v1 .home-mood-subtitle,
+.hz-theme-default-v1.home-mood-subtitle { display: block; margin-top: 10rpx; color: #8a9687; font-size: 21rpx; }
+.hz-theme-default-v1 .home-mood-options,
+.hz-theme-default-v1.home-mood-options { display: flex; justify-content: space-between; gap: 6rpx; margin-top: 26rpx; }
+.hz-theme-default-v1 .home-mood-option,
+.hz-theme-default-v1.home-mood-option { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 10rpx; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; color: #8b9786; font-size: 20rpx; }
+.hz-theme-default-v1 .home-mood-glyph,
+.hz-theme-default-v1.home-mood-glyph { display: flex; align-items: center; justify-content: center; width: 66rpx; height: 66rpx; border-radius: 50%; }
+.hz-theme-default-v1 .home-mood-icon,
+.hz-theme-default-v1.home-mood-icon { display: block; width: 62rpx; height: 62rpx; }
+.hz-theme-default-v1 .home-mood-option.selected .home-mood-glyph,
+.hz-theme-default-v1.home-mood-option.selected .home-mood-glyph { background: #e5efe2; box-shadow: none; }
+.hz-theme-default-v1 .home-mood-option.selected,
+.hz-theme-default-v1.home-mood-option.selected { color: #4b6d50; font-weight: 600; }
+.hz-theme-default-v1 .home-mood-error,
+.hz-theme-default-v1.home-mood-error { display: block; margin-top: 24rpx; color: #b7706a; font-size: 21rpx; }
+.hz-theme-default-v1 .home-weekly,
+.hz-theme-default-v1.home-weekly { display: flex; flex-direction: column; gap: 10rpx; margin-top: 24rpx; padding: 24rpx 30rpx; border: 2rpx solid #e9ede5; border-radius: 24rpx; background: #fff; }
+.hz-theme-default-v1 .home-weekly > text:first-child,
+.hz-theme-default-v1.home-weekly > text:first-child { color: #354638; font-size: 25rpx; font-weight: 600; }
+.hz-theme-default-v1 .home-weekly > text:nth-child(2),
+.hz-theme-default-v1.home-weekly > text:nth-child(2) { color: #788978; font-size: 21rpx; }
+.hz-theme-default-v1 .home-weekly > button,
+.hz-theme-default-v1.home-weekly > button { align-self: flex-start; width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #668566; font-size: 21rpx; }
+.hz-theme-default-v1 .home-notice-button::after,
+.hz-theme-default-v1.home-notice-button::after,
+.hz-theme-default-v1 .home-plan-button::after,
+.hz-theme-default-v1.home-plan-button::after,
+.hz-theme-default-v1 .home-login-button::after,
+.hz-theme-default-v1.home-login-button::after,
+.hz-theme-default-v1 .home-tasks-head > button::after,
+.hz-theme-default-v1.home-tasks-head > button::after,
+.hz-theme-default-v1 .home-task-check::after,
+.hz-theme-default-v1.home-task-check::after,
+.hz-theme-default-v1 .home-task-content::after,
+.hz-theme-default-v1.home-task-content::after,
+.hz-theme-default-v1 .home-task-add::after,
+.hz-theme-default-v1.home-task-add::after,
+.hz-theme-default-v1 .home-mood-option::after,
+.hz-theme-default-v1.home-mood-option::after,
+.hz-theme-default-v1 .home-weekly > button::after,
+.hz-theme-default-v1.home-weekly > button::after { border: 0; }

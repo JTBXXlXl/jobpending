@@ -1,0 +1,84 @@
+
+  <view :class="themeClass" class="page data-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/sort.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/sort.jpg" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/tools.jpeg" />
+    <view class="data-hero">
+      <text class="data-hero-desc">备份留存，需要时再找回来。</text>
+      <button
+        v-if="loggedIn && error !== '请先登录'"
+        class="trash-entry"
+        aria-label="打开回收站"
+        @tap="openTrash"
+      >
+        <Icon name="RecycleBin" :size="20" />
+        <text v-if="deletedCount" class="trash-badge">{{ deletedCount > 99 ? '99+' : deletedCount }}</text>
+      </button>
+    </view>
+
+    <view v-if="!loggedIn || error === '请先登录'" class="login-panel">
+      <text class="login-title">登录后使用</text>
+      <text class="login-desc">登录后可备份记录，并在回收站里找回删错的投递卡。</text>
+      <button class="primary-button" @tap="uni.navigateTo({url:'/pages/login/index'})">去登录</button>
+    </view>
+
+    <template v-else>
+      <view class="card">
+        <text class="card-kicker">投递</text>
+        <text class="card-title">备份投递记录</text>
+        <text class="card-desc">下载当前账号的投递卡，方便自己留存。</text>
+        <view class="card-actions">
+          <button class="primary-button" :disabled="busy" @tap="prepareExport">{{ busy && !ticket ? '准备中…' : '生成备份' }}</button>
+          <button v-if="ticket" class="text-button" :disabled="busy" @tap="download">下载到手机</button>
+          <button v-if="exportOperationId" class="text-button" :disabled="busy" @tap="prepareExport">继续上次</button>
+        </view>
+        <text v-if="ticket" class="hint">请在 {{ formatDeadline(ticket.expires_at) }} 前下载</text>
+      </view>
+
+      <view class="card">
+        <text class="card-kicker">生活</text>
+        <text class="card-title">备份生活记录</text>
+        <text class="card-desc">云端计划、习惯、心情、学习与经历；本机内容与面试复盘不包含。</text>
+        <view class="card-actions">
+          <button class="primary-button" :disabled="busy" @tap="prepareLifeExport">{{ busy && !lifeTicket ? '准备中…' : '生成备份' }}</button>
+          <button v-if="lifeTicket" class="text-button" :disabled="busy" @tap="downloadLife">下载到手机</button>
+          <button v-if="lifeExportOperationId" class="text-button" :disabled="busy" @tap="prepareLifeExport">继续上次</button>
+        </view>
+        <text v-if="lifeTicket" class="hint">请在 {{ formatDeadline(lifeTicket.expires_at) }} 前下载</text>
+      </view>
+
+      <view class="card">
+        <text class="card-kicker">同步</text>
+        <text class="card-title">本机记录同步到云端</text>
+        <text class="card-desc">先预览生活计划、习惯、学习与经历，再决定是否写入账号。</text>
+        <view class="card-actions">
+          <button class="primary-button soft" @tap="openImport">预览并导入</button>
+        </view>
+        <text v-if="importStats" class="hint">{{ formatPreview(importStats) }}</text>
+      </view>
+
+      <button class="recycle-card" @tap="openTrash">
+        <view class="recycle-icon"><Icon name="RecycleBin" :size="22" /></view>
+        <view class="recycle-copy">
+          <text class="recycle-title">回收站</text>
+          <text class="recycle-desc">{{ deletedCount ? `${deletedCount} 条可恢复记录` : '查看已删除的投递卡' }}</text>
+        </view>
+        <text class="recycle-caret">›</text>
+      </button>
+
+      <view v-if="error && error !== '请先登录'" class="form-error" role="alert">{{ error }}</view>
+
+      <view v-if="importOpen" class="modal-backdrop" @tap="closeImport">
+        <view class="import-modal" @tap.stop>
+          <text class="import-title">预览本机记录</text>
+          <text class="import-desc">确认无误后再写入云端。心情日记和面试复盘不会导入。</text>
+          <button class="text-button block" :disabled="importBusy" @tap="previewImport">{{ importBusy && !importPreview ? '预览中…' : '生成预览' }}</button>
+          <text v-if="importPreview" class="hint">{{ formatPreview(importPreview) }}</text>
+          <text v-if="importError" class="form-error">{{ importError }}</text>
+          <view class="import-actions">
+            <button class="text-button" @tap="closeImport">取消</button>
+            <button class="primary-button compact" :disabled="importBusy || !importPreview" @tap="commitImport">确认导入</button>
+          </view>
+        </view>
+      </view>
+    </template>
+  </view>

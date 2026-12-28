@@ -1,0 +1,90 @@
+
+.hz-theme-sea-v1 .edit-overlay,
+.hz-theme-sea-v1.edit-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:24rpx;background:rgba(12,35,65,.44);backdrop-filter:blur(3px)}
+.hz-theme-sea-v1 .edit-dialog,
+.hz-theme-sea-v1.edit-dialog{display:flex;flex-direction:column;width:100%;max-width:1000rpx;height:100%;overflow:hidden;border:2rpx solid #357974;border-radius:28rpx;background:#fffef9;box-shadow:none}
+.hz-theme-sea-v1 .edit-header,
+.hz-theme-sea-v1.edit-header,
+.hz-theme-sea-v1 .edit-footer,
+.hz-theme-sea-v1.edit-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;background:#fffef9}
+.hz-theme-sea-v1 .edit-header,
+.hz-theme-sea-v1.edit-header{padding:26rpx 34rpx;border-bottom:2rpx solid #357974;color:#072f3b;font-size:32rpx;font-weight:700}
+.hz-theme-sea-v1 .edit-header button,
+.hz-theme-sea-v1.edit-header button{display:flex;align-items:center;justify-content:center;width:56rpx;height:56rpx;margin:0;padding:0;border:0;background:transparent}
+.hz-theme-sea-v1 .edit-body,
+.hz-theme-sea-v1.edit-body{flex:1 1 auto;height:0;min-height:0}
+.hz-theme-sea-v1 .edit-fields,
+.hz-theme-sea-v1.edit-fields{display:flex;flex-direction:column;gap:28rpx;padding:38rpx 34rpx 58rpx;overflow:visible}
+.hz-theme-sea-v1 .edit-fields .form-field,
+.hz-theme-sea-v1.edit-fields .form-field{gap:16rpx}
+.hz-theme-sea-v1 .edit-fields .form-field .field-label,
+.hz-theme-sea-v1.edit-fields .form-field .field-label{margin-bottom:0;color:#284e58;font-weight:600}
+.hz-theme-sea-v1 .edit-fields .form-field-inline,
+.hz-theme-sea-v1.edit-fields .form-field-inline{position:relative;flex-direction:row;align-items:center;gap:20rpx;overflow:visible}
+.hz-theme-sea-v1 .edit-fields .form-field-inline .field-label,
+.hz-theme-sea-v1.edit-fields .form-field-inline .field-label{flex:0 0 auto;width:140rpx;line-height:1.3}
+.hz-theme-sea-v1 .edit-fields .form-field-inline input,
+.hz-theme-sea-v1.edit-fields .form-field-inline input,
+.hz-theme-sea-v1 .edit-fields .form-field-inline .status-field,
+.hz-theme-sea-v1.edit-fields .form-field-inline .status-field,
+.hz-theme-sea-v1 .edit-fields .form-field-inline .channel-input,
+.hz-theme-sea-v1.edit-fields .form-field-inline .channel-input{flex:1 1 auto;width:0;min-width:0}
+.hz-theme-sea-v1 .edit-fields .form-field-inline input,
+.hz-theme-sea-v1.edit-fields .form-field-inline input{min-height:75rpx;padding:14rpx 20rpx;border-color:#357974;border-radius:16rpx;font-size:26rpx;line-height:1.35}
+.hz-theme-sea-v1 .edit-fields .inline-date,
+.hz-theme-sea-v1.edit-fields .inline-date{position:relative;z-index:1;display:flex;width:100%;margin:0}
+.hz-theme-sea-v1 .edit-fields .inline-date.is-open,
+.hz-theme-sea-v1.edit-fields .inline-date.is-open{z-index:60}
+.hz-theme-sea-v1 .edit-fields .inline-date :deep(.date-trigger),
+.hz-theme-sea-v1.edit-fields .inline-date :deep(.date-trigger){min-height:75rpx}
+.hz-theme-sea-v1 .edit-fields .inline-date :deep(.calendar.floating),
+.hz-theme-sea-v1.edit-fields .inline-date :deep(.calendar.floating){width:100%;left:0;right:0}
+.hz-theme-sea-v1 .edit-fields .form-field-stack input,
+.hz-theme-sea-v1.edit-fields .form-field-stack input,
+.hz-theme-sea-v1 .edit-fields .form-field-stack textarea,
+.hz-theme-sea-v1.edit-fields .form-field-stack textarea{border-color:#357974;border-radius:18rpx}
+.hz-theme-sea-v1 .edit-fields textarea,
+.hz-theme-sea-v1.edit-fields textarea{height:150rpx}
+.hz-theme-sea-v1 .edit-footer,
+.hz-theme-sea-v1.edit-footer{gap:24rpx;padding:20rpx 34rpx max(20rpx, env(safe-area-inset-bottom));border-top:2rpx solid #357974}
+.hz-theme-sea-v1 .edit-footer button,
+.hz-theme-sea-v1.edit-footer button{display:flex;align-items:center;justify-content:center;flex:0 1 44%;box-sizing:border-box;min-height:88rpx;margin:0;padding:0 12rpx;border-radius:16rpx;font-size:26rpx;font-weight:600;line-height:1.4;text-align:center}
+.hz-theme-sea-v1 .edit-cancel,
+.hz-theme-sea-v1.edit-cancel{border:2rpx solid #357974;background:#fffef9;color:#284e58}
+.hz-theme-sea-v1 .edit-save,
+.hz-theme-sea-v1.edit-save{border:2rpx solid #357974;background:#afe6d4;color:#072f3b}
+.hz-theme-sea-v1 .edit-extra,
+.hz-theme-sea-v1.edit-extra{margin:12rpx 0}
+.hz-theme-sea-v1 .edit-header button::after,
+.hz-theme-sea-v1.edit-header button::after,
+.hz-theme-sea-v1 .edit-footer button::after,
+.hz-theme-sea-v1.edit-footer button::after{border:0}
+.hz-theme-sea-v1 .title-content,
+.hz-theme-sea-v1.title-content{display:flex;align-items:center;gap:12rpx;flex:1 1 auto;min-width:0}
+.hz-theme-sea-v1 .title-preview,
+.hz-theme-sea-v1.title-preview{flex:1 1 auto;min-width:0;color:#072f3b;font-size:26rpx;line-height:1.5;overflow-wrap:anywhere}
+.hz-theme-sea-v1 .title-content input,
+.hz-theme-sea-v1.title-content input{flex:1 1 auto;width:0;min-width:0}
+.hz-theme-sea-v1 .title-edit,
+.hz-theme-sea-v1.title-edit{display:flex;align-items:center;justify-content:center;flex:0 0 72rpx;min-height:72rpx;margin:0;padding:0;border:0;background:transparent}
+.hz-theme-sea-v1 .title-edit image,
+.hz-theme-sea-v1.title-edit image{width:36rpx;height:36rpx}
+.hz-theme-sea-v1 .title-edit::after,
+.hz-theme-sea-v1.title-edit::after{border:0}
+.hz-theme-sea-v1 .title-input-box,
+.hz-theme-sea-v1.title-input-box{display:flex;align-items:center;flex:1 1 auto;min-width:0;box-sizing:border-box;border:2rpx solid #357974;border-radius:16rpx;background:#fffef9}
+.hz-theme-sea-v1 .title-content .title-input-box input,
+.hz-theme-sea-v1.title-content .title-input-box input{flex:1 1 auto;min-width:0;width:0;box-sizing:border-box;margin:0;padding:14rpx 12rpx 14rpx 20rpx;border:0;border-radius:0;background:transparent}
+.hz-theme-sea-v1 .title-reset,
+.hz-theme-sea-v1.title-reset{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:75rpx;margin:0;padding:0 16rpx;border:0;border-radius:0;background:transparent;color:#284e58;font-size:23rpx;line-height:1.3;white-space:nowrap}
+.hz-theme-sea-v1 .title-reset::after,
+.hz-theme-sea-v1.title-reset::after{border:0}
+.hz-theme-sea-v1 .edit-dialog .edit-header {background:#fffef9;color:#072f3b;border-bottom:3rpx solid #357974}
+.hz-theme-sea-v1 .edit-header .edit-header-title {color:#072f3b}
+.hz-theme-sea-v1 .edit-header button {background:#fffef9;border-radius:50%}
+.hz-theme-sea-v1 .edit-dialog input,.hz-theme-sea-v1 .edit-dialog textarea {background:#fffef9;color:#072f3b}
+.hz-theme-sea-v1 .edit-dialog .primary-button {background:#fffef9;color:#072f3b}
+.hz-theme-sea-v1 .edit-dialog .edit-save {background:#fffef9;color:#072f3b;border:2rpx solid #357974}
+
+
+.hz-theme-sea-v1 .edit-save { background:#00635f!important; color:#fff!important; border-color:#004e50!important; font-weight:650; }

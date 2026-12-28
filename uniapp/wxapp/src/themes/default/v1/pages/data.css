@@ -1,0 +1,269 @@
+
+.hz-theme-default-v1 .data-page,
+.hz-theme-default-v1.data-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 8rpx 32rpx 56rpx;
+  background: linear-gradient(180deg, #f3f5ef 0%, #f7f6f2 36%, #f7f6f2 100%);
+  color: #2a372f;
+}
+.hz-theme-default-v1 .data-hero,
+.hz-theme-default-v1.data-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 72rpx;
+  margin: 4rpx 0 26rpx;
+  padding-right: 88rpx;
+}
+.hz-theme-default-v1 .data-hero-desc,
+.hz-theme-default-v1.data-hero-desc {
+  display: block;
+  color: #7d8b7c;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+.hz-theme-default-v1 .trash-entry,
+.hz-theme-default-v1.trash-entry {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 254, 250, 0.92);
+  box-shadow: 0 8rpx 24rpx rgba(49, 75, 55, 0.08);
+}
+.hz-theme-default-v1 .trash-badge,
+.hz-theme-default-v1.trash-badge {
+  position: absolute;
+  top: 6rpx;
+  right: 4rpx;
+  min-width: 28rpx;
+  height: 28rpx;
+  padding: 0 6rpx;
+  border-radius: 999rpx;
+  background: #6f8c65;
+  color: #fff;
+  font-size: 16rpx;
+  font-weight: 650;
+  line-height: 28rpx;
+  text-align: center;
+}
+
+.hz-theme-default-v1 .login-panel,
+.hz-theme-default-v1.login-panel,
+.hz-theme-default-v1 .card,
+.hz-theme-default-v1.card,
+.hz-theme-default-v1 .recycle-card,
+.hz-theme-default-v1.recycle-card {
+  margin-bottom: 18rpx;
+  border-radius: 24rpx;
+  background: #fffefa;
+  border: 2rpx solid #e8ece3;
+}
+.hz-theme-default-v1 .login-panel,
+.hz-theme-default-v1.login-panel,
+.hz-theme-default-v1 .card,
+.hz-theme-default-v1.card {
+  padding: 34rpx 32rpx 30rpx;
+}
+.hz-theme-default-v1 .login-title,
+.hz-theme-default-v1.login-title,
+.hz-theme-default-v1 .card-title,
+.hz-theme-default-v1.card-title {
+  display: block;
+  color: #2a372f;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.hz-theme-default-v1 .login-desc,
+.hz-theme-default-v1.login-desc,
+.hz-theme-default-v1 .card-desc,
+.hz-theme-default-v1.card-desc {
+  display: block;
+  margin-top: 10rpx;
+  color: #7d8b7c;
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+.hz-theme-default-v1 .login-panel .primary-button,
+.hz-theme-default-v1.login-panel .primary-button { margin-top: 28rpx; }
+.hz-theme-default-v1 .card-kicker,
+.hz-theme-default-v1.card-kicker {
+  display: block;
+  margin-bottom: 10rpx;
+  color: #8a9a86;
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+}
+.hz-theme-default-v1 .card-actions,
+.hz-theme-default-v1.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-top: 26rpx;
+}
+
+.hz-theme-default-v1 .recycle-card,
+.hz-theme-default-v1.recycle-card {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  width: 100%;
+  margin: 8rpx 0 0;
+  padding: 28rpx 26rpx;
+  text-align: left;
+}
+.hz-theme-default-v1 .recycle-icon,
+.hz-theme-default-v1.recycle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 20rpx;
+  background: #eef3ea;
+}
+.hz-theme-default-v1 .recycle-copy,
+.hz-theme-default-v1.recycle-copy { flex: 1; min-width: 0; }
+.hz-theme-default-v1 .recycle-title,
+.hz-theme-default-v1.recycle-title {
+  display: block;
+  color: #2a372f;
+  font-size: 28rpx;
+  font-weight: 650;
+}
+.hz-theme-default-v1 .recycle-desc,
+.hz-theme-default-v1.recycle-desc {
+  display: block;
+  margin-top: 6rpx;
+  color: #849182;
+  font-size: 21rpx;
+}
+.hz-theme-default-v1 .recycle-caret,
+.hz-theme-default-v1.recycle-caret {
+  flex: 0 0 auto;
+  color: #9aa894;
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.hz-theme-default-v1 .primary-button,
+.hz-theme-default-v1.primary-button,
+.hz-theme-default-v1 .text-button,
+.hz-theme-default-v1.text-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.hz-theme-default-v1 .primary-button,
+.hz-theme-default-v1.primary-button {
+  width: 100%;
+  min-height: 78rpx;
+  border: 0;
+  background: #577d61;
+  color: #fff;
+}
+.hz-theme-default-v1 .primary-button.soft,
+.hz-theme-default-v1.primary-button.soft {
+  background: #edf3e8;
+  color: #4f6f54;
+}
+.hz-theme-default-v1 .primary-button.compact,
+.hz-theme-default-v1.primary-button.compact {
+  width: auto;
+  min-width: 180rpx;
+  min-height: 68rpx;
+  padding: 0 24rpx;
+}
+.hz-theme-default-v1 .text-button,
+.hz-theme-default-v1.text-button {
+  width: 100%;
+  min-height: 64rpx;
+  border: 0;
+  background: transparent;
+  color: #577d61;
+}
+.hz-theme-default-v1 .text-button.block,
+.hz-theme-default-v1.text-button.block { justify-content: flex-start; padding: 0; }
+.hz-theme-default-v1 .hint,
+.hz-theme-default-v1.hint {
+  display: block;
+  margin-top: 14rpx;
+  color: #9aa894;
+  font-size: 21rpx;
+  line-height: 1.5;
+}
+.hz-theme-default-v1 .form-error,
+.hz-theme-default-v1.form-error {
+  margin: 8rpx 0 16rpx;
+  color: #a85248;
+  font-size: 22rpx;
+}
+.hz-theme-default-v1 .modal-backdrop,
+.hz-theme-default-v1.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx;
+  background: rgba(39, 48, 32, 0.42);
+}
+.hz-theme-default-v1 .import-modal,
+.hz-theme-default-v1.import-modal {
+  width: 100%;
+  max-width: 680rpx;
+  padding: 34rpx;
+  border-radius: 24rpx;
+  background: #fffefa;
+}
+.hz-theme-default-v1 .import-title,
+.hz-theme-default-v1.import-title {
+  display: block;
+  color: #2a372f;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+.hz-theme-default-v1 .import-desc,
+.hz-theme-default-v1.import-desc {
+  display: block;
+  margin: 12rpx 0 22rpx;
+  color: #758671;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+.hz-theme-default-v1 .import-actions,
+.hz-theme-default-v1.import-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12rpx;
+  margin-top: 22rpx;
+}
+.hz-theme-default-v1 .primary-button::after,
+.hz-theme-default-v1.primary-button::after,
+.hz-theme-default-v1 .text-button::after,
+.hz-theme-default-v1.text-button::after,
+.hz-theme-default-v1 .trash-entry::after,
+.hz-theme-default-v1.trash-entry::after,
+.hz-theme-default-v1 .recycle-card::after,
+.hz-theme-default-v1.recycle-card::after {
+  border: 0;
+}

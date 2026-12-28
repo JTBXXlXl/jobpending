@@ -1,0 +1,14 @@
+
+  <view :class="themeClass" class="time-sheet-mask" @tap.stop="emit('close')">
+    <view class="time-sheet" role="dialog" aria-modal="true" aria-label="选择时间" @tap.stop>
+      <view class="time-sheet-head">
+        <button class="time-sheet-cancel" @tap="emit('close')">取消</button>
+        <text class="time-sheet-title">选择时间</text>
+        <button class="time-sheet-ok" @tap="confirm">完成</button>
+      </view>
+      <picker-view class="time-wheel" :value="wheelValue" indicator-style="height: 44px; background: rgba(95,128,101,0.12); border: none; border-radius: 10px;" @change="onChange">
+        <picker-view-column><view v-for="hour in hours" :key="hour" class="time-wheel-item">{{ hour }}时</view></picker-view-column>
+        <picker-view-column><view v-for="minute in minutes" :key="minute" class="time-wheel-item">{{ minute }}分</view></picker-view-column>
+      </picker-view>
+    </view>
+  </view>

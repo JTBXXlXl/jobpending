@@ -1,0 +1,11 @@
+
+  <view class="channel-field" :class="[themeClass, { 'is-open': open }]" @keydown.esc.stop="open = false">
+    <view v-if="open" class="channel-mask" @tap.stop="open = false" />
+    <view class="channel-control">
+      <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" :value="modelValue" maxlength="80" aria-label="投递渠道，可选择或输入" placeholder="请选择或输入投递渠道" @input="input" @focus="open = false" />
+      <button class="channel-toggle" aria-label="选择投递渠道" :aria-expanded="open" @tap.stop="open = !open">{{ open ? '▴' : '▾' }}</button>
+    </view>
+    <view v-if="open" class="channel-options" role="listbox" aria-label="投递渠道选项">
+      <button v-for="option in options" :key="option" class="channel-option" role="option" :aria-selected="modelValue === option" @tap.stop="choose(option)">{{ option }}</button>
+    </view>
+  </view>

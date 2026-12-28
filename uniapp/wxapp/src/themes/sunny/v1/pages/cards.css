@@ -1,0 +1,135 @@
+
+.hz-theme-sunny-v1 .cards-page,
+.hz-theme-sunny-v1.cards-page { background: #fffdf7; }
+.hz-theme-sunny-v1 .cards-overview-item::after { border: 0; }
+.hz-theme-sunny-v1 .cards-overview-number { color: #405572; font-size: 40rpx; font-weight: 400; line-height: 1.2; }
+.hz-theme-sunny-v1 .cards-overview-label { margin-top: 12rpx; color: #405572; font-size: 18rpx; white-space: nowrap; }
+.hz-theme-sunny-v1 .cards-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin: 26rpx 0 18rpx; }
+.hz-theme-sunny-v1 .cards-section-title { color: #102d50; font-size: 27rpx; font-weight: 700; }
+.hz-theme-sunny-v1 .cards-date-button { flex: 0 0 auto; min-height: 60rpx; margin: 0; padding: 0 12rpx; border: 0; border-radius: 10rpx; background: transparent; color: #102d50; font-size: 25rpx; }
+.hz-theme-sunny-v1 .cards-date-button.active { color: #102d50; font-weight: 650; background: #fffdf7; }
+.hz-theme-sunny-v1 .cards-date-button::after { border: 0; }
+.hz-theme-sunny-v1 .date-filter-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:40rpx 28rpx;background:rgba(12,35,65,.44);backdrop-filter:blur(3px)}
+.hz-theme-sunny-v1 .date-filter-dialog{display:flex;flex-direction:column;width:100%;max-width:1000rpx;max-height:calc(100vh - 80rpx);overflow:visible;border:2rpx solid #54779a;border-radius:28rpx;background:#fffdf7;box-shadow:none}
+.hz-theme-sunny-v1 .date-filter-header,
+.hz-theme-sunny-v1 .date-filter-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;background:#fffdf7}
+.hz-theme-sunny-v1 .date-filter-header{padding:26rpx 34rpx;border-bottom:2rpx solid #54779a;color:#102d50;font-size:32rpx;font-weight:700}
+.hz-theme-sunny-v1 .date-filter-header button{display:flex;align-items:center;justify-content:center;width:56rpx;height:56rpx;margin:0;padding:0;border:0;background:transparent}
+.hz-theme-sunny-v1 .date-filter-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:28rpx;padding:34rpx 34rpx 20rpx;overflow:visible}
+.hz-theme-sunny-v1 .date-filter-row{position:relative;display:flex;align-items:center;gap:20rpx;overflow:visible}
+.hz-theme-sunny-v1 .date-filter-label{flex:0 0 auto;width:140rpx;color:#405572;font-size:24rpx;font-weight:600;line-height:1.3}
+.hz-theme-sunny-v1 .date-filter-select{flex:1 1 auto;width:0;min-width:0}
+.hz-theme-sunny-v1 .date-filter-hint{display:block;margin-top:-8rpx;color:#405572;font-size:22rpx;line-height:1.5}
+.hz-theme-sunny-v1 .date-filter-footer{gap:24rpx;padding:20rpx 34rpx max(20rpx, env(safe-area-inset-bottom));border-top:2rpx solid #54779a}
+.hz-theme-sunny-v1 .date-filter-footer button{display:flex;align-items:center;justify-content:center;flex:0 1 44%;box-sizing:border-box;min-height:88rpx;margin:0;padding:0 12rpx;border-radius:16rpx;font-size:26rpx;font-weight:600;line-height:1.4;text-align:center}
+.hz-theme-sunny-v1 .date-filter-clear{border:2rpx solid #54779a;background:#fffdf7;color:#405572}
+.hz-theme-sunny-v1 .date-filter-apply{border:2rpx solid #54779a;background:#ffd86b;color:#102d50}
+.hz-theme-sunny-v1 .date-filter-header button::after,
+.hz-theme-sunny-v1 .date-filter-footer button::after{border:0}
+.hz-theme-sunny-v1 .cards-page .record-actions,
+.hz-theme-sunny-v1.cards-page .record-actions { display: flex; align-items: center; justify-content: space-between; border-top: 2rpx solid #54779a; padding-top: 18rpx; }
+.hz-theme-sunny-v1 .cards-edit-button,
+.hz-theme-sunny-v1 .cards-delete-button { display: flex; align-items: center; justify-content: center; gap: 8rpx; height: 62rpx; margin: 0; padding: 0; border: 0; background: transparent; color: #405572; font-size: 22rpx; }
+.hz-theme-sunny-v1 .cards-delete-button { width: 62rpx; }
+.hz-theme-sunny-v1 .cards-action-hover { opacity: 0.72; }
+.hz-theme-sunny-v1 .cards-edit-button :deep(.icon-image),
+.hz-theme-sunny-v1 .cards-edit-button :deep(.glyph) { transform: scale(1.3); transform-origin: center; pointer-events: none; }
+.hz-theme-sunny-v1 .cards-delete-button :deep(.icon-image),
+.hz-theme-sunny-v1 .cards-delete-button :deep(.glyph) { transform: scale(0.8); transform-origin: center; pointer-events: none; }
+.hz-theme-sunny-v1 .cards-edit-button::after,
+.hz-theme-sunny-v1 .cards-delete-button::after { border: 0; }
+.hz-theme-sunny-v1 .delete-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10020; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 40rpx 36rpx; background: rgba(12,35,65,.44); }
+.hz-theme-sunny-v1 .delete-dialog { width: 100%; max-width: 640rpx; padding: 36rpx 34rpx 30rpx; border: 2rpx solid #54779a; border-radius: 24rpx; background: #fffdf7; box-shadow: 0 20rpx 80rpx rgba(37, 53, 28, 0.18); }
+.hz-theme-sunny-v1 .delete-title { display: block; margin-bottom: 16rpx; color: #102d50; font-size: 32rpx; font-weight: 700; }
+.hz-theme-sunny-v1 .delete-dialog .muted-copy,
+.hz-theme-sunny-v1 .delete-dialog .hint-text { display: block; margin-top: 8rpx; }
+.hz-theme-sunny-v1 .delete-actions { display: flex; gap: 16rpx; margin-top: 28rpx; }
+.hz-theme-sunny-v1 .delete-actions button { flex: 1 1 0; margin: 0; }
+.hz-theme-sunny-v1 .delete-actions .danger-button,
+.hz-theme-sunny-v1 .delete-actions .outline-button { min-height: 80rpx; }
+.hz-theme-sunny-v1 .cards-intro { margin: 4rpx 0 30rpx; }
+.hz-theme-sunny-v1 .cards-intro-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16rpx; }
+.hz-theme-sunny-v1 .cards-intro-copy { min-width: 0; }
+.hz-theme-sunny-v1 .cards-title { min-width: 0; color: #102d50; font-size: 38rpx; font-weight: 700; line-height: 1.3; }
+.hz-theme-sunny-v1 .cards-subtitle { display: block; margin-top: 10rpx; color: #102d50; font-size: 25rpx; line-height: 1.4; }
+.hz-theme-sunny-v1 .cards-create-button { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; gap: 8rpx; box-sizing: border-box; min-height: 72rpx; margin: 0; padding: 0 19rpx; border: 2rpx solid #54779a; border-radius: 36rpx; background: #ffdb75; color: #102d50; font-size: 23rpx; font-weight: 700; }
+.hz-theme-sunny-v1 .cards-toolbar { padding: 0; border: 0; background: transparent; }
+.hz-theme-sunny-v1 .cards-search { height: 58rpx; margin: 0 0 22rpx; border-radius: 16rpx; background: #fffdf7; }
+.hz-theme-sunny-v1 .cards-search input { height: 58rpx; font-size: 24rpx; }
+.hz-theme-sunny-v1 .cards-list-scroll { height: calc(100vh - 420rpx); min-height: 420rpx; }
+.hz-theme-sunny-v1 .cards-count { display: block; margin: 18rpx 0 0; color: #405572; font-size: 21rpx; text-align: center; }
+.hz-theme-sunny-v1 .cards-load-hint { margin: 16rpx 0 28rpx; color: #102d50; font-size: 21rpx; text-align: center; }
+.hz-theme-sunny-v1 .cards-page .filter-tabs,
+.hz-theme-sunny-v1.cards-page .filter-tabs { margin-bottom: 0; padding: 0; }
+.hz-theme-sunny-v1 .cards-page .filter-tab,
+.hz-theme-sunny-v1.cards-page .filter-tab { min-height: 62rpx; margin-right: 4rpx; padding: 0 15rpx; border-radius: 12rpx; background: transparent; color: #405572; font-size: 21rpx; line-height: 1.2; }
+.hz-theme-sunny-v1 .cards-page .filter-tab.active,
+.hz-theme-sunny-v1.cards-page .filter-tab.active { background: #deeffb; color: #405572; }
+.hz-theme-sunny-v1 .cards-page .filter-tab::after,
+.hz-theme-sunny-v1.cards-page .filter-tab::after { border: 0; }
+.hz-theme-sunny-v1 .cards-page .application-card,
+.hz-theme-sunny-v1.cards-page .application-card { border: 2rpx solid #54779a; border-radius: 26rpx; background: #fffdf7; box-shadow: 0 8rpx 26rpx rgba(49, 75, 55, .04); }
+.hz-theme-sunny-v1 .cards-page .application-card,
+.hz-theme-sunny-v1.cards-page .application-card { padding: 26rpx 30rpx 20rpx; }
+.hz-theme-sunny-v1 .cards-record-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16rpx; }
+.hz-theme-sunny-v1 .cards-record-heading .record-title { flex: 1 1 auto; min-width: 0; width: auto; margin: 0; padding: 0; line-height: 1.3; }
+.hz-theme-sunny-v1 .cards-record-heading .record-company,
+.hz-theme-sunny-v1 .cards-record-heading .record-role { display: block; overflow-wrap: anywhere; }
+.hz-theme-sunny-v1 .cards-record-heading .status-tag { flex: 0 0 auto; margin-top: 1rpx; }
+.hz-theme-sunny-v1 .cards-page .record-meta,
+.hz-theme-sunny-v1.cards-page .record-meta { display: block; margin-top: 8rpx; overflow-wrap: anywhere; }
+.hz-theme-sunny-v1 .cards-page .followup-note,
+.hz-theme-sunny-v1.cards-page .followup-note {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 8rpx;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.hz-theme-sunny-v1 .cards-page .followup-note.muted-followup,
+.hz-theme-sunny-v1.cards-page .followup-note.muted-followup { display: block; }
+.hz-theme-sunny-v1 .cards-page .followup-icon,
+.hz-theme-sunny-v1.cards-page .followup-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.hz-theme-sunny-v1 .cards-page .followup-icon :deep(.icon-image),
+.hz-theme-sunny-v1.cards-page .followup-icon :deep(.icon-image),
+.hz-theme-sunny-v1 .cards-page .followup-icon :deep(.glyph),
+.hz-theme-sunny-v1.cards-page .followup-icon :deep(.glyph) {
+  display: block;
+  vertical-align: middle;
+}
+.hz-theme-sunny-v1 .cards-page .followup-text,
+.hz-theme-sunny-v1.cards-page .followup-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #405572;
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+.hz-theme-sunny-v1 .cards-page .record-actions,
+.hz-theme-sunny-v1.cards-page .record-actions { margin-top: 18rpx; }
+.hz-theme-sunny-v1 .cards-login-card { position: relative; margin-bottom: 28rpx; padding: 34rpx 36rpx 30rpx; overflow: hidden; border: 2rpx solid #54779a; border-radius: 30rpx; background: #fffdf7; box-shadow: 0 14rpx 36rpx rgba(49, 75, 55, .07); }
+.hz-theme-sunny-v1 .cards-login-card::before { content: ''; position: absolute; top: -76rpx; right: -55rpx; width: 220rpx; height: 220rpx; border-radius: 50%; background: #fffdf7; }
+.hz-theme-sunny-v1 .cards-login-top { position: relative; display: flex; align-items: center; gap: 14rpx; }
+.hz-theme-sunny-v1 .cards-login-icon { display: flex; align-items: center; justify-content: center; width: 62rpx; height: 62rpx; border-radius: 18rpx; background: #deeffb; color: #405572; }
+.hz-theme-sunny-v1 .cards-login-eyebrow { color: #405572; font-size: 22rpx; font-weight: 600; letter-spacing: 1rpx; }
+.hz-theme-sunny-v1 .cards-login-title { position: relative; display: block; margin-top: 23rpx; color: #102d50; font-size: 33rpx; font-weight: 700; line-height: 1.35; }
+.hz-theme-sunny-v1 .cards-login-desc { position: relative; display: block; margin-top: 12rpx; color: #405572; font-size: 23rpx; line-height: 1.6; }
+.hz-theme-sunny-v1 .cards-login-button { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 78rpx; margin: 29rpx 0 0; padding: 0 26rpx; border: 2rpx solid #54779a; border-radius: 19rpx; background: transparent; color: #405572; text-align: center; font-size: 26rpx; font-weight: 650; }
+.hz-theme-sunny-v1 .cards-create-button::after,
+.hz-theme-sunny-v1 .cards-login-button::after { border: 0; }
+.hz-theme-sunny-v1 .cards-toolbar .filter-tab{position:relative;display:inline-flex;align-items:center;gap:10rpx;box-sizing:border-box;margin-right:0;padding:14rpx 20rpx;border:0;border-radius:12rpx;background:transparent;white-space:nowrap}
+.hz-theme-sunny-v1 .cards-toolbar .filter-tab.active{background:#ffdc73;color:#102d50}
+.hz-theme-sunny-v1 .cards-toolbar .filter-tab:not(:last-child)::after{content:"";position:absolute;top:14%;bottom:14%;right:0;width:2rpx;height:auto;left:auto;border:0;border-radius:0;transform:none;background:linear-gradient(to bottom,transparent,#b19ad9 25%,#b19ad9 75%,transparent)}
+.hz-theme-sunny-v1 .filter-tab-count{font-size:22rpx;color:#405572;font-variant-numeric:tabular-nums}
+.hz-theme-sunny-v1 .cards-toolbar .filter-tabs {background:#fffdf7;border-radius:16rpx}
+.hz-theme-sunny-v1.page .empty-state { background:#fffdf7; border-radius:28rpx; color:#102d50; }
+
+.hz-theme-sunny-v1 .cards-create-button,
+.hz-theme-sunny-v1 .cards-date-apply { background:#b82e22!important; color:#fff!important; border-color:#a52b20!important; font-weight:650; }

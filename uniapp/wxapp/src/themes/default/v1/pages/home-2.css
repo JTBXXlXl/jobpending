@@ -1,0 +1,14 @@
+
+.hz-theme-default-v1 .home-overview-card,
+.hz-theme-default-v1.home-overview-card { overflow: hidden; }
+.hz-theme-default-v1 .home-overview-card[disabled],
+.hz-theme-default-v1.home-overview-card[disabled] { background: #fff; opacity: 1; }
+.hz-theme-default-v1 .home-card-number,
+.hz-theme-default-v1.home-card-number { min-height: 51rpx; font-variant-numeric: tabular-nums; }
+.hz-theme-default-v1 .is-loading .home-card-number,
+.hz-theme-default-v1.is-loading .home-card-number { color: #a5b2a1; }
+.hz-theme-default-v1 .is-loading .home-overview-card::before,
+.hz-theme-default-v1.is-loading .home-overview-card::before { content: ''; position: absolute; z-index: 2; inset: -160% -100%; pointer-events: none; background: linear-gradient(135deg, transparent 42%, rgba(219,231,212,.18) 46%, rgba(237,244,232,.85) 50%, rgba(219,231,212,.18) 54%, transparent 58%); transform: translateY(-35%); animation: overview-sweep 1.6s ease-in-out infinite; }
+@keyframes overview-sweep { from { transform: translateY(-35%); } to { transform: translateY(35%); } }
+@media (prefers-reduced-motion: reduce) { .hz-theme-default-v1 .is-loading .home-overview-card::before,
+.hz-theme-default-v1.is-loading .home-overview-card::before { animation: none; transform: none; } }

@@ -1,0 +1,60 @@
+
+  <view class="date-range" :class="[themeClass, { 'is-open': open }]">
+    <view v-if="open" class="range-mask" @tap.stop="close" />
+    <view class="range-row">
+      <text class="range-label">起始日期</text>
+      <view
+        class="range-trigger"
+        :class="{ empty: !from, active: open && active === 'from' }"
+        role="button"
+        aria-label="起始日期"
+        :aria-expanded="open && active === 'from'"
+        @tap.stop="openFor('from')"
+      >
+        <text class="range-value">{{ fromDisplay || '请选择起始日期' }}</text>
+        <text v-if="from" class="range-clear" role="button" aria-label="清除起始日期" @tap.stop="clearSide('from')">清除</text>
+        <view class="range-icon" aria-hidden="true"><Icon name="CalendarDays" :size="17" /></view>
+      </view>
+    </view>
+    <view class="range-row">
+      <text class="range-label">结束日期</text>
+      <view
+        class="range-trigger"
+        :class="{ empty: !to, active: open && active === 'to' }"
+        role="button"
+        aria-label="结束日期"
+        :aria-expanded="open && active === 'to'"
+        @tap.stop="openFor('to')"
+      >
+        <text class="range-value">{{ toDisplay || '请选择结束日期' }}</text>
+        <text v-if="to" class="range-clear" role="button" aria-label="清除结束日期" @tap.stop="clearSide('to')">清除</text>
+        <view class="range-icon" aria-hidden="true"><Icon name="CalendarDays" :size="17" /></view>
+      </view>
+    </view>
+    <view v-if="open" class="range-panel" role="dialog" aria-modal="true" aria-label="日期范围选择器" @tap.stop>
+      <text class="range-hint">{{ panelHint }}</text>
+      <view class="calendar-head">
+        <button aria-label="上一年" @tap="moveMonth(-12)">«</button>
+        <button aria-label="上个月" @tap="moveMonth(-1)">‹</button>
+        <text>{{ monthLabel }}</text>
+        <button aria-label="下个月" @tap="moveMonth(1)">›</button>
+        <button aria-label="下一年" @tap="moveMonth(12)">»</button>
+      </view>
+      <view class="calendar-grid">
+        <text v-for="weekday in ['一','二','三','四','五','六','日']" :key="weekday" class="weekday">{{ weekday }}</text>
+        <view v-for="(day, index) in days" :key="index" class="day-cell" :class="dayClass(day)">
+          <button
+            v-if="day"
+            :class="dayClass(day)"
+            :aria-label="`${shownYear}年${shownMonth}月${day}日`"
+            @tap="choose(day)"
+          >{{ day }}</button>
+        </view>
+      </view>
+      <view class="range-summary">
+        <text>{{ fromDisplay || '未选起始' }}</text>
+        <text class="range-sep">至</text>
+        <text>{{ toDisplay || '未选结束' }}</text>
+      </view>
+    </view>
+  </view>

@@ -1,4 +1,28 @@
 <script setup>
+import GuideOverlay from '../../components/GuideOverlay.vue'
+import { useGuide, showDemo } from '../../lib/guide.js'
+const { current: guideStep, target: guideTarget, above: guideAbove } = useGuide('toolbox')
+import { moonToolIcons } from '../../themes/moon/v1/icons.js'
+import { themeClass, moonActive } from '../../themes/runtime.js'
+import BottomNav from '../../components/BottomNav.vue'
+import { onShow as onBottomNavShow } from '@dcloudio/uni-app'
+import { arriveAt } from '../../themes/sea/v1/rail.js'
+onBottomNavShow(() => {
+  uni.hideTabBar({ animation: false })
+  arriveAt('toolbox')
+  if (guideTarget.value) query.value = ''
+})
+// #ifdef MP-WEIXIN
+// 在页面显式注册，确保编译器生成两个分享能力声明。
+import { onLoad as onShareEntryLoad, onShow as onShareMenuShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { appMessageShare, timelineShare } from '../../lib/app-share.js'
+import { showAppShareMenu, openTimelineEntry } from '../../platform.js'
+onShareEntryLoad(openTimelineEntry)
+onShareMenuShow(showAppShareMenu)
+onShareAppMessage(appMessageShare)
+onShareTimeline(timelineShare)
+// #endif
+
 import { computed, ref } from 'vue'
 import Icon from '../../components/Icon.vue'
 
@@ -25,59 +49,9 @@ function openTool(tool) {
 }
 </script>
 
-<template>
-  <view class="page toolbox-page">
-    <view class="toolbox-intro">
-      <text class="toolbox-eyebrow">为每一步准备的小工具</text>
-      <text class="toolbox-title">把求职的事，一点点理顺</text>
-    </view>
-    <view class="toolbox-search">
-      <Icon name="Search" :size="20" />
-      <input v-model="query" aria-label="搜索工具" placeholder="找一个需要的小工具" confirm-type="search" />
-    </view>
-    <view v-if="visibleTools.length" class="toolbox-group-head"><view class="toolbox-group-icon"><Icon name="ToolBriefcase" :size="20" /></view><view><text class="toolbox-group-title">求职与记录</text><text class="toolbox-group-desc">从投递到下一步，都有地方安放</text></view></view>
-    <view v-if="visibleTools.length" class="toolbox-grid">
-      <button v-for="tool in visibleTools" :key="tool.id" class="toolbox-tile" @tap="openTool(tool)">
-        <view class="toolbox-tile-icon"><Icon :name="tool.icon" :size="22" /></view>
-        <text class="toolbox-tile-title">{{ tool.title }}</text>
-        <text class="toolbox-tile-desc">{{ tool.desc }}</text>
-        <text class="toolbox-tile-action">打开工具 ›</text>
-      </button>
-    </view>
-    <view v-if="visibleLifeTools.length" class="toolbox-group-head"><view class="toolbox-group-icon life"><Icon name="ToolHeart" :size="20" /></view><view><text class="toolbox-group-title">健康与生活管理</text><text class="toolbox-group-desc">日子是自己的，按自己的节奏来</text></view></view>
-    <view v-if="visibleLifeTools.length" class="toolbox-grid">
-      <button v-for="tool in visibleLifeTools" :key="tool.id" class="toolbox-tile" @tap="openTool(tool)">
-        <view class="toolbox-tile-icon life"><Icon :name="tool.icon" :size="22" /></view>
-        <text class="toolbox-tile-title">{{ tool.title }}</text>
-        <text class="toolbox-tile-desc">{{ tool.desc }}</text>
-        <text class="toolbox-tile-action">打开工具 ›</text>
-      </button>
-    </view>
-    <view v-if="!visibleTools.length && !visibleLifeTools.length" class="toolbox-empty"><text>没有找到相关工具</text><button @tap="query = ''">清空搜索</button></view>
-  </view>
-</template>
+<template src="../../themes/shared/pages/toolbox.html"></template>
 
-<style scoped>
-.toolbox-page { padding-top: 16rpx; background: #f8f7f3; }
-.toolbox-intro { padding: 12rpx 0 24rpx; }
-.toolbox-eyebrow { display: block; color: #8b9b85; font-size: 21rpx; letter-spacing: 2rpx; }
-.toolbox-title { display: block; margin-top: 16rpx; color: #293a30; font-size: 38rpx; font-weight: 700; line-height: 1.35; }
-.toolbox-search { display: flex; align-items: center; gap: 16rpx; min-height: 88rpx; padding: 0 24rpx; border: 2rpx solid #e2e8dc; border-radius: 20rpx; background: #fff; color: #839880; }
-.toolbox-search input { flex: 1; min-width: 0; font-size: 24rpx; color: #293a30; }
-.toolbox-group-head { display: flex; align-items: center; gap: 16rpx; margin: 42rpx 0 22rpx; }
-.toolbox-group-icon, .toolbox-tile-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; background: #eaf0e7; color: #648268; }
-.toolbox-group-icon { width: 64rpx; height: 64rpx; border-radius: 17rpx; }
-.toolbox-group-icon.life, .toolbox-tile-icon.life { background: #f1eef6; color: #9b86b4; }
-.toolbox-group-icon.life text, .toolbox-tile-icon.life text { font-size: 48rpx; line-height: 1; }
-.toolbox-group-title { display: block; color: #293a30; font-size: 27rpx; font-weight: 700; }
-.toolbox-group-desc { display: block; margin-top: 5rpx; color: #899b88; font-size: 20rpx; }
-.toolbox-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18rpx; }
-.toolbox-tile { display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; min-width: 0; min-height: 280rpx; margin: 0; padding: 25rpx; border: 2rpx solid #e8ece5; border-radius: 26rpx; background: #fff; text-align: left; }
-.toolbox-tile-icon { width: 72rpx; height: 72rpx; border-radius: 20rpx; }
-.toolbox-tile-title { display: block; margin-top: 20rpx; color: #293a30; font-size: 25rpx; font-weight: 700; }
-.toolbox-tile-desc { display: block; margin-top: 9rpx; color: #839181; font-size: 21rpx; line-height: 1.45; overflow-wrap: anywhere; }
-.toolbox-tile-action { display: block; margin-top: auto; padding-top: 22rpx; color: #648268; font-size: 21rpx; }
-.toolbox-empty { padding: 48rpx 0; text-align: center; color: #879787; font-size: 24rpx; }
-.toolbox-empty button { width: auto; margin: 18rpx auto 0; border: 0; background: transparent; color: #4f8061; font-size: 24rpx; }
-.toolbox-tile::after, .toolbox-empty button::after { border: 0; }
-</style>
+<style scoped src="../../themes/default/v1/pages/toolbox.css"></style>
+<style scoped src="../../themes/moon/v1/pages/toolbox.css"></style>
+<style scoped src="../../themes/sunny/v1/pages/toolbox.css"></style>
+<style scoped src="../../themes/sea/v1/pages/toolbox.css"></style>

@@ -1,4 +1,16 @@
 <script setup>
+import { themeClass, moonActive } from '../../themes/runtime.js'
+// #ifdef MP-WEIXIN
+// 在页面显式注册，确保编译器生成两个分享能力声明。
+import { onLoad as onShareEntryLoad, onShow as onShareMenuShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { appMessageShare, timelineShare } from '../../lib/app-share.js'
+import { showAppShareMenu, openTimelineEntry } from '../../platform.js'
+onShareEntryLoad(openTimelineEntry)
+onShareMenuShow(showAppShareMenu)
+onShareAppMessage(appMessageShare)
+onShareTimeline(timelineShare)
+// #endif
+
 import { computed, reactive, ref, watch } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { today } from '../../domain.js'
@@ -576,229 +588,9 @@ async function removeFromPlan(item) {
 }
 </script>
 
-<template>
-  <view class="page review-page">
-    <view class="intro">
-      <view class="intro-copy">
-        <text class="title">面试复盘本</text>
-        <text class="subtitle">把这次经验，留给下一次。</text>
-      </view>
-      <button class="create" @tap="open(null)">＋ 写一次复盘</button>
-    </view>
-    <view v-if="error && !editing && !detail && !deleting" class="form-error" role="alert">{{ error }}</view>
-    <view v-if="reminderNotice && !editing && !detail && !deleting" class="reminder-notice" role="status">{{ reminderNotice }}</view>
-    <view v-if="pendingLocalPlanLink || pendingPlanReminder?.planId" class="retry-actions">
-      <button v-if="pendingLocalPlanLink" :disabled="busy" @tap="retryLocalPlanLink">重试关联学习计划</button>
-      <button v-if="pendingPlanReminder?.planId" :disabled="busy" @tap="retryPlanReminderBinding">重试保存提醒</button>
-    </view>
-    <scroll-view
-      class="list-scroll"
-      scroll-y
-      @scrolltolower="bottomGate.onScrollToLower"
-      @scroll="bottomGate.onScroll"
-    >
-      <view class="search"><Icon name="Search" :size="18" /><input v-model="query" aria-label="搜索复盘记录" placeholder="搜索记录" confirm-type="search" /></view>
-      <view v-for="item in visible" :key="item.id" class="record" role="button" tabindex="0" :aria-label="`查看${item.company}的面试复盘`" @tap="showDetail(item)">
-        <view class="record-top"><text class="date">{{ item.date }}</text><view class="record-top-right"><text v-if="isDeleting(item)" class="deleting-hint">删除中</text><text class="source-tag">{{ item.source === 'cloud' ? '云端' : '仅本机' }}</text><Icon name="MessagesSquare" :size="20" /></view></view>
-        <text class="company">{{ item.company }}</text><text class="role">{{ item.role }}</text>
-        <text class="hint">下次想改进的事</text><text class="improve">{{ item.improve || item.next || '还没有写下具体改进，点开复盘补充。' }}</text>
-        <view class="record-actions"><text>查看复盘</text><button :disabled="isDeleting(item) || busy" @tap.stop="togglePlan(item)">{{ isInPlan(item) ? '取消学习计划' : '＋ 加入学习计划' }}</button></view>
-      </view>
-      <view v-if="cloudPage.loading" class="load-hint">加载中…</view>
-      <view v-else-if="!cloudPage.exhausted && hasSession()" class="load-hint">加载更多</view>
-      <view v-if="!visible.length" class="empty">{{ query ? '没有找到匹配的复盘记录。' : '还没有复盘记录。想记下的时候，从第一次开始。' }}</view>
-    </scroll-view>
-    <view v-if="editing" class="modal-shade" @keydown.esc="close">
-      <view class="editor-modal" role="dialog" aria-modal="true" :aria-label="draft.id ? '编辑面试复盘' : '新增面试复盘'" @tap.stop>
-        <view class="modal-head"><text class="modal-title">{{ draft.id ? '编辑面试复盘' : '新增面试复盘' }}</text><button class="close-button" :focus="editorFocused" aria-label="关闭复盘表单" @tap="close"><Icon name="X" :size="20" /></button></view>
-        <scroll-view scroll-y :show-scrollbar="false" class="editor-body">
-          <FeatureDisabledBanner v-if="featureDisabled" />
-          <LocalSaveSwitch v-model="saveLocal" :disabled="draft.source === 'local'" :show-hint="false" />
-          <view class="meta-fields">
-            <view class="meta-field">
-              <text class="meta-label">公司 <text class="required">*</text></text>
-              <input v-model="draft.company" class="meta-input" maxlength="80" aria-label="公司" placeholder="面试公司" />
-            </view>
-            <view class="meta-field">
-              <text class="meta-label">岗位 <text class="required">*</text></text>
-              <input v-model="draft.role" class="meta-input" maxlength="80" aria-label="岗位" placeholder="面试岗位" />
-            </view>
-            <view class="meta-field">
-              <text class="meta-label">面试日期</text>
-              <DatePickerField
-                v-model="draft.date"
-                class="meta-date"
-                label="面试日期"
-                hide-label
-                compact
-                placeholder="请选择面试日期"
-              />
-            </view>
-          </view>
-          <view class="form-block">
-            <text class="label">面试问题 <text class="required">*</text></text>
-            <textarea v-model="draft.questions" class="field area" maxlength="1000" aria-label="面试问题" placeholder="对方问了哪些问题？" />
-          </view>
-          <view class="form-block">
-            <text class="label">表现</text>
-            <textarea v-model="draft.answer" class="field area" maxlength="1000" aria-label="表现" placeholder="可以简短写几句" />
-          </view>
-          <view class="form-block">
-            <text class="label">下次改进</text>
-            <textarea v-model="draft.improve" class="field area" maxlength="1000" aria-label="下次改进" placeholder="保存后，可以主动加入学习计划" />
-          </view>
-        </scroll-view>
-        <text v-if="typeof error === 'string' && error" class="modal-error" role="alert">{{ error }}</text>
-        <view class="editor-actions"><button class="secondary" @tap="close">取消</button><button class="edit-action" :disabled="busy" @tap="save">保存记录</button></view>
-      </view>
-    </view>
-    <view v-if="detail" class="modal-shade" @tap.self="closeDetail" @keydown.esc="closeDetail">
-      <view class="detail-modal" role="dialog" aria-modal="true" :aria-label="`${detail.company}面试复盘`">
-        <view class="modal-head"><text class="modal-title">{{ detail.company }} · {{ detail.role }}</text><button class="close-button" :focus="closeFocused" aria-label="关闭复盘详情" @tap="closeDetail"><Icon name="X" :size="20" /></button></view>
-        <scroll-view scroll-y class="modal-body">
-          <view class="detail-field"><text class="detail-label">面试公司</text><text class="detail-value">{{ detail.company }}</text></view>
-          <view class="detail-field"><text class="detail-label">面试岗位</text><text class="detail-value">{{ detail.role }}</text></view>
-          <view class="detail-field"><text class="detail-label">面试日期</text><text class="detail-value">{{ detail.date }}</text></view>
-          <view class="detail-field detail-field-stack"><text class="detail-label">面试问题</text><text class="detail-value">{{ detail.questions || '暂未填写' }}</text></view>
-          <view class="detail-field detail-field-stack"><text class="detail-label">表现</text><text class="detail-value">{{ detail.answer || detail.wentWell || '暂未填写' }}</text></view>
-          <view class="detail-field detail-field-stack"><text class="detail-label">下次改进</text><text class="detail-value">{{ detail.improve || '暂未填写' }}</text></view>
-          <view class="detail-field"><text class="detail-label">保存位置</text><text class="detail-value">{{ detail.source === 'cloud' ? '云端' : '仅本机' }}</text></view>
-        </scroll-view>
-        <text v-if="typeof error === 'string' && error" class="modal-error" role="alert">{{ error }}</text>
-        <text v-if="reminderNotice" class="modal-notice" role="status">{{ reminderNotice }}</text>
-        <button v-if="pendingPlanReminder?.planId" class="modal-retry" :disabled="busy" @tap="retryPlanReminderBinding">重试保存提醒</button>
-        <view class="modal-actions"><button class="delete-action" aria-label="删除复盘记录" @tap="remove(detail)"><Icon name="InterviewTrash" :size="20" /></button><button class="icon-edit-action" aria-label="编辑复盘记录" @tap="open(detail)"><Icon name="InterviewEdit" :size="20" /></button><button class="plan-action" :disabled="busy" @tap="togglePlan(detail)">{{ isInPlan(detail) ? '取消学习计划' : '加入学习计划' }}</button></view>
-      </view>
-    </view>
-    <view v-if="deleting" class="modal-shade" @tap.self="cancelDelete">
-      <view class="detail-modal delete-modal" role="dialog" aria-modal="true" aria-label="删除面试复盘" @tap.stop>
-        <view class="modal-head"><text class="modal-title">删除这次复盘？</text><button class="close-button" aria-label="关闭" @tap="cancelDelete"><Icon name="X" :size="20" /></button></view>
-        <view class="delete-body">
-          <text>删除后无法恢复。</text>
-          <label v-if="deleteTarget?.source === 'cloud'" class="delete-option">
-            <checkbox :checked="deleteLinkedPlan" @tap="deleteLinkedPlan = !deleteLinkedPlan" color="#577b60" />
-            <text>同时删除已关联的生活计划</text>
-          </label>
-        </view>
-        <view class="editor-actions"><button class="secondary" @tap="cancelDelete">再想想</button><button class="edit-action danger-fill" :disabled="busy" @tap="confirmRemove">确认删除</button></view>
-      </view>
-    </view>
-  </view>
-</template>
+<template src="../../themes/shared/pages/interviews.html"></template>
 
-<style scoped>
-.review-page { min-height: 100vh; background: #f8f7f3; padding-bottom: 70rpx; }
-.intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16rpx; margin-bottom: 28rpx; }
-.intro-copy { min-width: 0; flex: 1 1 auto; }
-.title, .subtitle, .company, .role, .hint, .improve { display: block; }
-.title { color: #25332e; font-size: 40rpx; font-weight: 700; line-height: 1.3; }
-.subtitle { margin-top: 10rpx; color: #758671; font-size: 23rpx; line-height: 1.45; }
-.create { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; box-sizing: border-box; width: auto; min-height: 68rpx; margin: 0; padding: 0 22rpx; border: 0; border-radius: 15rpx; background: #577d61; color: white; font-size: 22rpx; }
-.list-scroll { height: calc(100vh - 190rpx); }
-.search { display: flex; align-items: center; gap: 16rpx; height: 76rpx; padding: 0 22rpx; border: 2rpx solid #e6e9e2; border-radius: 17rpx; background: #fff; color: #9aaa99; }
-.search input { flex: 1; min-width: 0; font-size: 23rpx; }
-.record { margin-top: 32rpx; padding: 38rpx 40rpx; border: 2rpx solid #e9ebe5; border-radius: 24rpx; background: #fff; }
-.record { cursor: pointer; }
-.record-top { display: flex; justify-content: space-between; color: #afbeaa; }
-.record-top-right { display: flex; align-items: center; gap: 12rpx; }
-.source-tag { color: #8a9a88; font-size: 20rpx; }
-.deleting-hint { color: #a85248; font-size: 20rpx; font-weight: 600; }
-.date { padding: 6rpx 12rpx; border-radius: 6rpx; background: #f6f3e9; color: #ba9b60; font-size: 19rpx; }
-.company { margin-top: 36rpx; color: #25332e; font-size: 31rpx; font-weight: 700; overflow-wrap: anywhere; }
-.role { margin-top: 17rpx; color: #6d876d; font-size: 24rpx; overflow-wrap: anywhere; }
-.hint { margin-top: 42rpx; color: #a3ae9d; font-size: 21rpx; }
-.improve { margin-top: 20rpx; color: #617a61; font-size: 24rpx; line-height: 1.75; overflow-wrap: anywhere; }
-.record-actions { display: flex; justify-content: space-between; gap: 10rpx; margin-top: 38rpx; padding-top: 26rpx; border-top: 2rpx solid #f0f2ec; }
-.record-actions button, .record-actions text { width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #628265; font-size: 23rpx; }
-.empty { margin-top: 30rpx; padding: 60rpx 20rpx; border-radius: 24rpx; background: #fff; color: #89988a; text-align: center; font-size: 23rpx; }
-.load-hint { margin: 18rpx 0; color: #9aa894; font-size: 21rpx; text-align: center; }
-.form-error { margin-bottom: 16rpx; color: #a85248; font-size: 22rpx; }
-.reminder-notice { margin-bottom: 16rpx; color: #617a61; font-size: 22rpx; }
-.retry-actions { display: flex; gap: 12rpx; margin-bottom: 16rpx; }
-.retry-actions button { margin: 0; padding: 0 18rpx; border: 2rpx solid #b9ceb8; border-radius: 12rpx; background: #fff; color: #577d61; font-size: 22rpx; }
-.modal-shade { position: fixed; z-index: 100; inset: 0; display: flex; align-items: center; justify-content: center; padding: 32rpx; background: rgba(40, 49, 42, .42); box-sizing: border-box; }
-.detail-modal { display: flex; flex-direction: column; width: 100%; max-width: 720rpx; height: auto; max-height: 80vh; border-radius: 28rpx; background: #fffefa; overflow: hidden; }
-.editor-modal { position: relative; z-index: 1; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 720rpx; height: 84vh; border-radius: 28rpx; background: #fffefa; overflow: hidden; }
-.modal-head { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12rpx; padding: 32rpx 36rpx; border-bottom: 2rpx solid #edf0e9; }
-.modal-title { flex: 1; min-width: 0; color: #303931; font-size: 27rpx; font-weight: 700; overflow-wrap: anywhere; }
-.close-button { flex: 0 0 auto; width: 52rpx; height: 52rpx; margin: 0; padding: 0; border: 0; background: transparent; }
-.detail-modal .modal-body { flex: 0 1 auto; width: 100%; height: auto; min-height: 0; max-height: calc(80vh - 240rpx); padding: 20rpx 36rpx 28rpx; box-sizing: border-box; }
-.detail-field { display: flex; align-items: flex-start; gap: 16rpx; margin: 18rpx 0; }
-.detail-field-stack { flex-direction: column; gap: 10rpx; }
-.detail-label { flex: 0 0 auto; max-width: 46%; color: #2f3d33; font-size: 26rpx; font-weight: 700; line-height: 1.7; }
-.detail-field-stack .detail-label { max-width: none; }
-.detail-value { flex: 1; min-width: 0; color: #6c816b; font-size: 26rpx; font-weight: 400; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-.detail-field-stack .detail-value { width: 100%; }
-.modal-error { display: block; padding: 10rpx 36rpx; color: #a85248; font-size: 21rpx; }
-.modal-notice { display: block; padding: 10rpx 36rpx; color: #617a61; font-size: 21rpx; }
-.modal-retry { align-self: flex-start; margin: 0 36rpx 12rpx; padding: 0 18rpx; border: 2rpx solid #b9ceb8; border-radius: 12rpx; background: #fff; color: #577d61; font-size: 21rpx; }
-.modal-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 12rpx; padding: 22rpx 28rpx; border-top: 2rpx solid #edf0e9; background: #fffefa; }
-.modal-actions button { display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex: 0 0 auto; width: auto; min-height: 76rpx; margin: 0; border-radius: 13rpx; font-size: 21rpx; line-height: 1; white-space: nowrap; }
-.modal-actions .delete-action, .modal-actions .icon-edit-action { width: 76rpx; padding: 0; border: 0; background: transparent; }
-.modal-actions .delete-action { margin-right: auto; }
-.modal-actions .plan-action { padding: 0 22rpx; border: 2rpx solid #b9ceb8; background: transparent; color: #5e7d61; }
-.modal-actions .icon-edit-action :deep(.icon-image) { filter: none; }
-.edit-action { border: 0; background: #577d61; color: #fff; }
-.modal-actions .edit-action :deep(.icon-image) { filter: brightness(0) invert(1); }
-.editor-body { flex: 1 1 0; height: 0; min-height: 0; box-sizing: border-box; padding: 18rpx 36rpx 48rpx; }
-.editor-body::-webkit-scrollbar { width: 0; height: 0; display: none; }
-.meta-fields { display: flex; flex-direction: column; gap: 16rpx; margin-top: 12rpx; }
-.meta-field { display: flex; flex-direction: row; align-items: flex-start; gap: 16rpx; width: 100%; box-sizing: border-box; }
-.meta-label {
-  flex: 0 0 140rpx;
-  width: 140rpx;
-  height: 64rpx;
-  color: #526b57;
-  font-size: 23rpx;
-  font-weight: 600;
-  line-height: 64rpx;
-}
-.meta-input {
-  flex: 1 1 0;
-  width: 0;
-  min-width: 0;
-  box-sizing: border-box;
-  height: 64rpx;
-  min-height: 64rpx;
-  max-height: 64rpx;
-  padding: 0 18rpx;
-  border: 2rpx solid #e3e8de;
-  border-radius: 12rpx;
-  background: #fffefa;
-  color: #344b39;
-  font-size: 25rpx;
-  line-height: 60rpx;
-}
-.meta-date {
-  flex: 1 1 0;
-  width: 0;
-  min-width: 0;
-  display: block;
-}
-.meta-date :deep(.date-field),
-.meta-date :deep(.date-field.trigger-only) { margin: 0; width: 100%; max-width: 100%; }
-.meta-date :deep(.date-trigger) {
-  box-sizing: border-box;
-  width: 100%;
-  height: 64rpx;
-  min-height: 64rpx;
-  max-height: 64rpx;
-  padding: 0 18rpx;
-  border-radius: 12rpx;
-}
-.meta-date :deep(.date-value) { font-size: 25rpx; line-height: 1.2; }
-.meta-date :deep(.calendar) { box-sizing: border-box; width: 100%; margin-top: 10rpx; }
-.form-block { margin-top: 8rpx; }
-.label { display: block; margin: 22rpx 0 12rpx; color: #526b57; font-size: 23rpx; font-weight: 600; }
-.required { color: #bb7865; }
-.field { box-sizing: border-box; width: 100%; min-height: 88rpx; padding: 20rpx 22rpx; border: 2rpx solid #e3e8de; border-radius: 14rpx; background: #fffefa; color: #344b39; font-size: 26rpx; line-height: 1.4; }
-.area { height: 180rpx; line-height: 1.55; }
-.editor-actions { position: relative; z-index: 1; display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 16rpx; box-sizing: border-box; min-height: 116rpx; padding: 20rpx 36rpx; border-top: 2rpx solid #edf0e9; background: #fffefa; }
-.editor-actions button { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: auto; min-height: 76rpx; margin: 0; padding: 0 26rpx; border-radius: 14rpx; font-size: 23rpx; line-height: 1; text-align: center; }
-.editor-actions .secondary { border: 0; background: transparent; color: #6a7d68; }
-.editor-actions .edit-action { min-width: 170rpx; min-height: 54rpx; border: 2rpx solid #577d61; background: transparent; color: #577d61; font-weight: 600; }
-.danger-fill { border-color: #a95447 !important; background: #a95447 !important; color: #fff !important; }
-.delete-body { padding: 28rpx 36rpx; color: #65705c; font-size: 26rpx; line-height: 1.7; }
-.delete-option { display: flex; align-items: center; gap: 12rpx; margin-top: 24rpx; color: #526b57; font-size: 24rpx; }
-.create::after, .record-actions button::after, .secondary::after, .editor-actions button::after, .modal-actions button::after, .close-button::after { border: 0; }
-</style>
+<style scoped src="../../themes/default/v1/pages/interviews.css"></style>
+<style scoped src="../../themes/moon/v1/pages/interviews.css"></style>
+<style scoped src="../../themes/sunny/v1/pages/interviews.css"></style>
+<style scoped src="../../themes/sea/v1/pages/interviews.css"></style>

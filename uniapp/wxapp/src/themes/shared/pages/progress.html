@@ -1,0 +1,49 @@
+
+  <view :class="themeClass" class="page">
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/write.jpeg" />
+    <SaveStateHint :kind="saveKind" :operation-id="operationId" />
+
+    <view class="panel form-grid progress-form">
+      <DatePickerField
+        class="inline-date"
+        :model-value="draft.occurred_on"
+        label="发生日期"
+        inline
+        floating
+        compact
+        disable-future
+        placeholder="请选择日期"
+        @update:model-value="setOccurred"
+      />
+      <text v-if="isFutureProgressDate(draft.occurred_on)" class="future-date-hint">已选日期晚于上海时间今天，请重新选择</text>
+      <view class="form-field form-field-inline">
+        <text class="field-label">进展类型</text>
+        <OptionSelect class="field-select" v-model="draft.kind" :options="kinds" aria-label="进展类型" />
+      </view>
+      <view class="form-field form-field-inline">
+        <text class="field-label">当时阶段</text>
+        <StatusSelect class="field-select" v-model="draft.stage" :options="stages" aria-label="当时阶段" />
+      </view>
+      <view class="form-field">
+        <text class="field-label">进展或结果 *</text>
+        <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.note" maxlength="5000" placeholder="例如：收到面试通知，约定下周二沟通" />
+      </view>
+      <view class="form-field status-toggle">
+        <text class="field-label">同时更新当前状态</text>
+        <view class="compact-switch-wrap">
+          <switch
+            class="compact-switch"
+            :checked="draft.update_current_status"
+            @change="draft.update_current_status = $event.detail.value"
+            :color="themeClass === 'hz-theme-sea-v1' ? '#00635f' : themeClass === 'hz-theme-sunny-v1' ? '#b53125' : moonActive ? '#7851ae' : '#577b60'"
+          />
+        </view>
+      </view>
+      <view v-if="error" class="form-error">{{ error }}</view>
+      <view class="form-actions progress-actions">
+        <button v-if="error && error.includes('登录')" class="outline-button" @tap="uni.navigateTo({url:'/pages/login/index'})">重新登录</button>
+        <button v-if="operationId" class="outline-button" @tap="checkOperation">查询原提交状态</button>
+        <button class="progress-save-button" :disabled="busy" @tap="save">{{ busy ? '保存中' : '保存' }}</button>
+      </view>
+    </view>
+  </view>

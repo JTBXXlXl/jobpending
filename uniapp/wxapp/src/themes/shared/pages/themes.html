@@ -1,0 +1,34 @@
+  <view :class="themeClass" class="page theme-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/read.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/read.jpg" />
+    <view class="theme-intro">
+      <text class="theme-title">挑选喜欢的主题</text>
+      <text class="theme-caption">切换外观不会改变你的记录和草稿。</text>
+    </view>
+    <text v-if="themeState.notice" class="theme-note" role="status">{{ themeState.notice }}</text>
+    <view v-if="themeState.catalogStatus === 'unavailable'" class="theme-notice">游客选择仅保存在本机，登录后使用账号主题。</view>
+    <view v-else-if="themeState.catalogStatus === 'loading'" class="theme-notice" role="status">正在读取可用主题…</view>
+    <view v-else-if="themeState.catalogStatus === 'error'" class="theme-notice">主题列表加载失败，当前显示保持不变。<button @tap="themeController.loadCatalog">重试</button></view>
+    <view v-for="release in supported" :key="themeKey(release)" class="theme-release" :class="{ 'theme-selected': themeKey(release) === themeKey(themeState.effective) }">
+      <image class="theme-thumbnail" :class="'cover-' + release.theme_id" :src="release.theme_id === 'sunny' ? '/static/themes/sunny/ride.jpg' : release.theme_id === 'moon' ? '/static/themes/moon/roof.jpeg' : release.preview" :mode="release.theme_id === 'moon' ? 'aspectFill' : 'aspectFit'" :alt="release.name + '封面'" />
+      <view class="theme-release-heading"><text>{{ release.name }}</text><text v-if="themeKey(release) === themeKey(themeState.effective)" class="theme-current">✓ 当前使用</text></view>
+      <text class="theme-description">{{ release.description }}</text>
+      <view class="theme-controls">
+        <button class="theme-preview-button" :class="'preview-' + release.theme_id" tabindex="0" @tap="openPreview(release)">查看预览</button>
+        <button v-if="themeKey(release) !== themeKey(themeState.effective)" class="theme-action theme-switch" :disabled="themeState.busy || !!themeState.pending || !['ready','unavailable'].includes(themeState.catalogStatus)" @tap="apply(release)">使用此主题</button>
+      </view>
+    </view>
+    <view v-if="themeState.error" class="form-error" role="status">{{ themeState.error }}</view>
+    <button v-if="themeState.pending" class="theme-action" :disabled="themeState.busy" @tap="themeController.retryPending">{{ themeState.busy ? '正在确认…' : '确认原操作结果' }}</button>
+    <view v-if="preview" :class="themeClass" class="theme-preview-mask" @keydown.esc.prevent="closePreview">
+      <view class="theme-preview-backdrop" @tap="closePreview"></view>
+      <view class="theme-preview-dialog" role="dialog" aria-modal="true" aria-label="主题静态预览">
+        <text class="theme-preview-title">{{ preview.name }}</text><text class="theme-note">首页预览 · 示例数据</text>
+        <image class="theme-preview-image" :style="preview.theme_id !== 'default' ? { height: '47vh' } : {}" :src="preview.preview" mode="aspectFit" alt="示例首页的标题、卡片与导航排版" />
+        <text class="theme-note">应用后可随时切回，不影响记录和草稿。</text>
+        <view class="theme-preview-actions">
+          <button class="theme-preview-close" tabindex="0" @tap="closePreview">取消预览</button>
+          <button class="theme-action" :disabled="themeState.busy || !!themeState.pending || themeKey(preview) === themeKey(themeState.effective) || !['ready', 'unavailable'].includes(themeState.catalogStatus)" @tap="apply(preview)">{{ themeState.busy ? '正在应用…' : themeKey(preview) === themeKey(themeState.effective) ? '当前使用' : themeState.catalogStatus === 'unavailable' ? '在本机应用' : '应用主题' }}</button>
+        </view>
+      </view>
+    </view>
+  </view>

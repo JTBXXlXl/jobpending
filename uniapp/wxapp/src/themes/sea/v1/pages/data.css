@@ -1,0 +1,228 @@
+
+.hz-theme-sea-v1 .data-page,
+.hz-theme-sea-v1.data-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 8rpx 32rpx 56rpx;
+  background: #afe6d4;
+  color: #072f3b;
+}
+.hz-theme-sea-v1 .data-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 72rpx;
+  margin: 4rpx 0 26rpx;
+  padding-right: 88rpx;
+}
+.hz-theme-sea-v1 .data-hero-desc {
+  display: block;
+  color: #072f3b;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+.hz-theme-sea-v1 .trash-entry {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 254, 250, 0.92);
+  box-shadow: 0 8rpx 24rpx rgba(49, 75, 55, 0.08);
+}
+.hz-theme-sea-v1 .trash-badge {
+  position: absolute;
+  top: 6rpx;
+  right: 4rpx;
+  min-width: 28rpx;
+  height: 28rpx;
+  padding: 0 6rpx;
+  border-radius: 999rpx;
+  background: #afe6d4;
+  color: #072f3b;
+  font-size: 16rpx;
+  font-weight: 650;
+  line-height: 28rpx;
+  text-align: center;
+}
+.hz-theme-sea-v1 .login-panel,
+.hz-theme-sea-v1 .card,
+.hz-theme-sea-v1 .recycle-card {
+  margin-bottom: 18rpx;
+  border-radius: 24rpx;
+  background: #fffef9;
+  border: 2rpx solid #357974;
+}
+.hz-theme-sea-v1 .login-panel,
+.hz-theme-sea-v1 .card {
+  padding: 34rpx 32rpx 30rpx;
+}
+.hz-theme-sea-v1 .login-title,
+.hz-theme-sea-v1 .card-title {
+  display: block;
+  color: #072f3b;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.hz-theme-sea-v1 .login-desc,
+.hz-theme-sea-v1 .card-desc {
+  display: block;
+  margin-top: 10rpx;
+  color: #284e58;
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+.hz-theme-sea-v1 .login-panel .primary-button { margin-top: 28rpx; }
+.hz-theme-sea-v1 .card-kicker {
+  display: block;
+  margin-bottom: 10rpx;
+  color: #284e58;
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+}
+.hz-theme-sea-v1 .card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-top: 26rpx;
+}
+.hz-theme-sea-v1 .recycle-card {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  width: 100%;
+  margin: 8rpx 0 0;
+  padding: 28rpx 26rpx;
+  text-align: left;
+}
+.hz-theme-sea-v1 .recycle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 20rpx;
+  background: #fffef9;
+}
+.hz-theme-sea-v1 .recycle-copy { flex: 1; min-width: 0; }
+.hz-theme-sea-v1 .recycle-title {
+  display: block;
+  color: #072f3b;
+  font-size: 28rpx;
+  font-weight: 650;
+}
+.hz-theme-sea-v1 .recycle-desc {
+  display: block;
+  margin-top: 6rpx;
+  color: #284e58;
+  font-size: 21rpx;
+}
+.hz-theme-sea-v1 .recycle-caret {
+  flex: 0 0 auto;
+  color: #284e58;
+  font-size: 36rpx;
+  line-height: 1;
+}
+.hz-theme-sea-v1 .primary-button,
+.hz-theme-sea-v1 .text-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.hz-theme-sea-v1 .primary-button {
+  width: 100%;
+  min-height: 78rpx;
+  border: 0;
+  background: #afe6d4;
+  color: #072f3b;
+}
+.hz-theme-sea-v1 .primary-button.soft {
+  background: #fffef9;
+  color: #284e58;
+}
+.hz-theme-sea-v1 .primary-button.compact {
+  width: auto;
+  min-width: 180rpx;
+  min-height: 68rpx;
+  padding: 0 24rpx;
+}
+.hz-theme-sea-v1 .text-button {
+  width: 100%;
+  min-height: 64rpx;
+  border: 0;
+  background: transparent;
+  color: #284e58;
+}
+.hz-theme-sea-v1 .text-button.block { justify-content: flex-start; padding: 0; }
+.hz-theme-sea-v1 .hint {
+  display: block;
+  margin-top: 14rpx;
+  color: #284e58;
+  font-size: 21rpx;
+  line-height: 1.5;
+}
+.hz-theme-sea-v1 .form-error {
+  margin: 8rpx 0 16rpx;
+  color: #a5281c;
+  font-size: 22rpx;
+}
+.hz-theme-sea-v1 .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx;
+  background: rgba(12,35,65,.44);
+}
+.hz-theme-sea-v1 .import-modal {
+  width: 100%;
+  max-width: 680rpx;
+  padding: 34rpx;
+  border-radius: 24rpx;
+  background: #fffef9;
+}
+.hz-theme-sea-v1 .import-title {
+  display: block;
+  color: #072f3b;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+.hz-theme-sea-v1 .import-desc {
+  display: block;
+  margin: 12rpx 0 22rpx;
+  color: #284e58;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+.hz-theme-sea-v1 .import-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12rpx;
+  margin-top: 22rpx;
+}
+.hz-theme-sea-v1 .primary-button::after,
+.hz-theme-sea-v1 .text-button::after,
+.hz-theme-sea-v1 .trash-entry::after,
+.hz-theme-sea-v1 .recycle-card::after {
+  border: 0;
+}
+.hz-theme-sea-v1.page .primary-button { background:#afe6d4;color:#072f3b;border:2rpx solid #357974;border-radius:36rpx;font-weight:700 }
+.hz-theme-sea-v1.page .trash-entry { background:#cceee5;border-radius:24rpx;color:#072f3b }

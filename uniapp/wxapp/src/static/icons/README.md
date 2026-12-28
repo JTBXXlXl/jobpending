@@ -17,7 +17,7 @@
 
 `tab/toolbox.png` 与 `tab/toolbox-active.png` 是本项目绘制的四格工具箱图标，分别使用默认灰和强调绿。
 
-所有页面的垃圾桶图标统一使用用户提供的红色 `iconfont/trash.svg`，运行 `node scripts/rasterize-trash-icon.mjs` 可重新生成小程序使用的 PNG。面试复盘和完整经历也复用此图标。
+所有页面的垃圾桶图标统一使用用户提供的垃圾桶轮廓（`iconfont/trash.svg`），颜色统一为与编辑进展一致的绿色 `#638773`，运行 `node scripts/rasterize-trash-icon.mjs` 可重新生成小程序使用的 PNG。面试复盘和完整经历也复用此图标。
 `interview/` 存放用户提供的面试复盘详情编辑 SVG 及其 PNG；运行 `node scripts/rasterize-interview-icons.mjs` 可重新生成 PNG。
 `stories/` 存放用户提供的完整经历复制与编辑 SVG，以及供小程序使用的 PNG；运行 `node scripts/rasterize-story-icons.mjs` 可重新生成 PNG。
 

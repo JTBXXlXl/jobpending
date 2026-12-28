@@ -1,0 +1,15 @@
+
+  <view class="local-save-row" :class="[themeClass, { compact: props.compact }]">
+    <view class="local-save-copy">
+      <text class="local-save-label">{{ props.label }}</text>
+      <text v-if="props.showHint && (modelValue ? props.hintOn : props.hintOff)" class="local-save-hint">{{ modelValue ? props.hintOn : props.hintOff }}</text>
+    </view>
+    <view class="local-save-switch" :class="{ compact: props.compact }">
+      <switch
+        :checked="modelValue"
+        :disabled="disabled"
+        :color="themeClass === 'hz-theme-sea-v1' ? '#00635f' : themeClass === 'hz-theme-sunny-v1' ? '#b53125' : moonActive ? '#7851ae' : '#577b60'"
+        @change="emit('update:modelValue', $event.detail.value)"
+      />
+    </view>
+  </view>

@@ -1,0 +1,18 @@
+<view :class="[themeClass, { showing: demo }]" v-if="steps[step]" class="guide-layer" @touchmove.stop.prevent="noop" @keydown.esc="finishGuide">
+  <view class="coach" :class="{ above: above && !demo }" aria-live="polite">
+    <image class="guide-sticker" src="/static/guide.png" mode="aspectFit" aria-hidden="true" />
+    <text class="guide-title">{{ step + 1 }}/{{ steps.length }}　{{ steps[step].title }}</text>
+    <view v-if="demo" class="guide-example">
+      <text class="example-heading">{{ examples[steps[step].id][0] }}</text>
+      <text>{{ examples[steps[step].id][1] }}</text>
+      <text>{{ examples[steps[step].id][2] }}</text>
+    </view>
+    <text v-if="demo" class="guide-tip">{{ examples[steps[step].id][3] }}</text>
+    <text v-else class="guide-tip">{{ steps[step].tip }}</text>
+    <view class="guide-controls">
+      <button class="skip" @tap="finishGuide">跳过</button>
+      <button v-if="demo || step" class="previous" @tap="demo ? goStep(step) : goStep(step - 1)">上一步</button>
+      <button class="forward" @tap="goStep(step + 1)">{{ step + 1 === steps.length ? '完成引导' : '下一步' }}</button>
+    </view>
+  </view>
+</view>

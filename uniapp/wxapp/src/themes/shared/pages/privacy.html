@@ -1,0 +1,13 @@
+
+  <view :class="themeClass" class="page privacy-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/read.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/read.jpg" />
+    <view class="panel privacy-card">
+      <text class="privacy-title">候职录用户隐私保护指引</text>
+      <text v-for="line in PRIVACY_GUIDE_META" :key="line" class="meta-line">{{ line }}</text>
+      <text v-for="line in PRIVACY_GUIDE_INTRO" :key="line" class="privacy-paragraph">{{ line }}</text>
+      <view v-for="section in PRIVACY_GUIDE_SECTIONS" :key="section.title" class="privacy-section">
+        <text class="panel-title">{{ section.title }}</text>
+        <text v-for="paragraph in section.paragraphs" :key="paragraph" class="privacy-paragraph">{{ paragraph }}</text>
+      </view>
+    </view>
+  </view>

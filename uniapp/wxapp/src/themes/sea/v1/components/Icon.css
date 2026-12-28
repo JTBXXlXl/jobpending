@@ -1,0 +1,13 @@
+
+.hz-theme-sea-v1 .icon-image,
+.hz-theme-sea-v1.icon-image { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+.hz-theme-sea-v1 .glyph,
+.hz-theme-sea-v1.glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  text-align: center;
+}
+.hz-theme-sea-v1.icon-image { filter: brightness(.34); }

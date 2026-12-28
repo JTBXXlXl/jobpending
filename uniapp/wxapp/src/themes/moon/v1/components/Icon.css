@@ -1,0 +1,14 @@
+
+.hz-theme-moon-v1 .icon-image,
+.hz-theme-moon-v1.icon-image { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+.hz-theme-moon-v1 .glyph,
+.hz-theme-moon-v1.glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.hz-theme-moon-v1.icon-image { filter: brightness(.38) hue-rotate(136deg) saturate(1.8); }

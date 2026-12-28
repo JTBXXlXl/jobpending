@@ -1,0 +1,22 @@
+/* 沿用项目原型的视觉变量，应用展示名称为候职录。 */
+.hz-theme-default-v1 {
+  --green: #638773;
+  --dark: #28392f;
+  --muted: #8c948e;
+  --bg: #f6f7f2;
+  --line: #e7ebe5;
+  --border: #edf0e9;
+  --peach: #f6e9d9;
+  --card: #fff;
+  --radius: 36rpx;
+  --accent: #638773;
+}
+.hz-theme-default-v1.page {
+  background: var(--bg);
+  color: var(--dark);
+  font-size: 28rpx;
+  line-height: 1.6;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  tap-highlight-color: transparent;
+}

@@ -1,0 +1,72 @@
+
+  <view :class="themeClass" class="page stories-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/sort.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/sort.jpg" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/tools.jpeg" />
+    <view class="stories-intro">
+      <view class="stories-intro-copy">
+        <text class="stories-subtitle">整理那些做得不错的事。</text>
+      </view>
+      <button class="stories-create" @tap="edit(null)"><text v-if="themeClass === 'hz-theme-sea-v1'" class="sea-plus">＋</text><text v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-plus">＋</text><Icon v-else name="Plus" :size="15" />添加经历</button>
+    </view>
+    <view v-if="error && mode === 'list'" class="error" role="alert">{{ error }}</view>
+    <scroll-view class="filters" scroll-x>
+      <button
+        v-for="value in categories"
+        :key="value"
+        class="filter"
+        :class="{ active: category === value }"
+        @tap="category = value"
+      >{{ value }}</button>
+    </scroll-view>
+    <view class="search">
+      <Icon name="Search" :size="18" />
+      <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="query" aria-label="搜索职业经历" placeholder="搜索记录" confirm-type="search" />
+    </view>
+    <scroll-view
+      class="list-scroll"
+      scroll-y
+      @scrolltolower="bottomGate.onScrollToLower"
+      @scroll="bottomGate.onScroll"
+    >
+      <view class="list-content">
+        <view
+          v-for="item in visible"
+          :key="item.id"
+          class="record"
+          role="button"
+          tabindex="0"
+          :aria-label="`查看${item.title}的完整经历`"
+          @tap="detail(item)"
+        >
+          <view class="record-top">
+            <text class="badge">{{ item.category }}</text>
+            <view class="record-top-right">
+              <text v-if="isDeleting(item)" class="deleting-hint">删除中</text>
+              <text class="source-tag">{{ item.source === 'cloud' ? '云端' : '仅本机' }}</text>
+            </view>
+          </view>
+          <text class="record-title">{{ item.title }}</text>
+          <view class="record-actions">
+            <text>查看完整经历</text>
+            <button class="record-copy" aria-label="复制经历" :disabled="isDeleting(item)" @tap.stop="copy(item)"><Icon name="StoryCopy" :size="15" />复制经历</button>
+          </view>
+        </view>
+        <view v-if="cloudPage.loading" class="load-hint">加载中…</view>
+        <view v-else-if="!cloudPage.exhausted && hasSession()" class="load-hint">加载更多</view>
+        <view v-if="!visible.length" class="empty">
+          <Icon name="Layers3" :size="36" />
+          <text class="empty-title">{{ query || category !== '全部' ? '没有找到匹配的记录' : '第一条记录，从这里开始' }}</text>
+          <text class="empty-copy">不着急，想记下的时候再来。</text>
+          <button class="outline" @tap="edit(null)">＋ 新增记录</button>
+        </view>
+      </view>
+    </scroll-view>
+    <view v-if="mode !== 'list'" class="modal-backdrop"><view class="modal" :class="{ 'detail-modal': mode === 'detail', 'edit-modal': mode === 'edit', 'delete-modal': mode === 'delete' }" role="dialog" aria-modal="true"><view class="modal-header"><view class="modal-heading"><text>{{ mode === 'edit' ? draft.id ? '编辑经历' : '添加经历' : mode === 'detail' ? '完整经历' : '删除经历' }}</text></view><button aria-label="关闭弹窗" @tap="back"><Icon name="X" :size="20" /></button></view>
+      <scroll-view v-if="mode === 'edit'" scroll-y class="modal-body"><view class="modal-form-content"><view v-if="error" class="error" role="alert">{{ error }}</view><LocalSaveSwitch v-model="saveLocal" :disabled="draft.source === 'local'" :show-hint="false" /><view class="form-field form-field-inline"><text class="inline-label">标题 <text class="required">*</text></text><input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.title" maxlength="100" aria-label="标题" placeholder="例如：让新用户更快完成第一次记录" /></view><view class="form-field form-field-inline"><text class="inline-label">分类</text><view class="category-select"><button class="field-select" @tap="categoryOpen = !categoryOpen"><text>{{ draft.category || '请选择分类' }}</text><text class="category-caret">{{ categoryOpen ? '▴' : '▾' }}</text></button><view v-if="categoryOpen" class="category-options"><button v-for="option in categoryOptions" :key="option" :class="['category-option', { active: draft.category === option }]" @tap="selectCategory(option)">{{ option }}</button></view></view></view><view class="form-field"><text>当时的背景</text><textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.situation" maxlength="1000" placeholder="当时遇到了什么情况？" /></view><view class="form-field"><text>我的任务</text><textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.task" maxlength="1000" placeholder="你负责什么？" /></view><view class="form-field"><text>我做了什么 *</text><textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.action" maxlength="2000" placeholder="写下具体行动" /></view><view class="form-field"><text>最后的成果</text><textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.result" maxlength="1000" placeholder="有哪些结果或收获？" /></view><button v-if="draft.id" class="danger-link" @tap="remove">删除这条记录</button></view></scroll-view>
+      <scroll-view v-else-if="mode === 'detail'" scroll-y class="modal-body"><view class="modal-form-content"><view v-for="field in [['经历标题', draft.title], ['分类', draft.category], ['当时的背景', draft.situation], ['我的任务', draft.task], ['我做了什么', draft.action], ['最后的成果', draft.result], ['保存位置', draft.source === 'cloud' ? '云端' : '仅本机']]" :key="field[0]" class="detail-field"><text class="detail-label">{{ field[0] }}</text><text class="detail-value">{{ field[1] || '暂未填写' }}</text></view></view></scroll-view>
+      <view v-else class="modal-body delete-body">
+        <text>删除后无法恢复。确定不再需要这条记录了吗？</text>
+      </view>
+      <view class="modal-footer" :class="{ 'edit-footer': mode === 'edit', 'detail-footer': mode === 'detail' }"><template v-if="mode === 'edit'"><button class="outline" @tap="back">取消</button><button class="create" :disabled="busy" @tap="save">保存记录</button></template><template v-else-if="mode === 'detail'"><button class="detail-icon-action" aria-label="删除经历" @tap="remove"><Icon name="InterviewTrash" :size="14" /></button><view class="detail-footer-spacer" /><button class="detail-icon-action" aria-label="复制经历" @tap="copy(draft)"><Icon name="StoryCopy" :size="14" /></button><button class="detail-icon-action" aria-label="编辑经历" @tap="edit(draft)"><Icon name="StoryEdit" :size="28" /></button></template><template v-else><button class="outline" @tap="mode = deleting ? 'detail' : 'list'">再想想</button><button class="delete-button" :disabled="busy" @tap="confirmRemove">确认删除</button></template></view>
+    </view></view>
+  </view>

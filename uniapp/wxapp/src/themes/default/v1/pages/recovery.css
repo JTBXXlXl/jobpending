@@ -1,0 +1,36 @@
+
+.hz-theme-default-v1 .recovery-heading,
+.hz-theme-default-v1.recovery-heading {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  width: 100%;
+}
+.hz-theme-default-v1 .recovery-heading .title,
+.hz-theme-default-v1.recovery-heading .title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.hz-theme-default-v1 .recovery-refresh,
+.hz-theme-default-v1.recovery-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 64rpx;
+  height: 64rpx;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  background-color: transparent;
+}
+.hz-theme-default-v1 .recovery-refresh[disabled],
+.hz-theme-default-v1.recovery-refresh[disabled] {
+  opacity: 0.45;
+}
+.hz-theme-default-v1 .recovery-refresh::after,
+.hz-theme-default-v1.recovery-refresh::after {
+  border: 0;
+}

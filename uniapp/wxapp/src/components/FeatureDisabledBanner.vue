@@ -1,4 +1,5 @@
 <script setup>
+import { themeClass } from '../themes/runtime.js'
 defineProps({
   text: {
     type: String,
@@ -7,20 +8,9 @@ defineProps({
 })
 </script>
 
-<template>
-  <view class="feature-disabled-banner" role="status">
-    <text>{{ text }}</text>
-  </view>
-</template>
+<template src="../themes/shared/components/FeatureDisabledBanner.html"></template>
 
-<style scoped>
-.feature-disabled-banner {
-  margin: 0 0 18rpx;
-  padding: 18rpx 22rpx;
-  border-radius: 14rpx;
-  background: #eceee9;
-  color: #6f7a6e;
-  font-size: 22rpx;
-  line-height: 1.55;
-}
-</style>
+<style scoped src="../themes/default/v1/components/FeatureDisabledBanner.css"></style>
+<style scoped src="../themes/moon/v1/components/FeatureDisabledBanner.css"></style>
+<style scoped src="../themes/sunny/v1/components/FeatureDisabledBanner.css"></style>
+<style scoped src="../themes/sea/v1/components/FeatureDisabledBanner.css"></style>

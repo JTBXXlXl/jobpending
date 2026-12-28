@@ -1,9 +1,11 @@
 <script>
 import { guardCurrentPage, installAuthGuard } from './lib/auth-guard.js'
 import { recordReminderEntry } from './lib/reminder-landing.js'
+import { resumeTheme } from './themes/runtime.js'
 
 export default {
   onLaunch() {
+    resumeTheme()
     installAuthGuard()
     // #ifdef APP-PLUS
     // 安卓 WebView 触控与绘制更跟手：关掉弹性滚动并尽快结束启动等待
@@ -16,6 +18,7 @@ export default {
     // #endif
   },
   onShow(options) {
+    resumeTheme()
     recordReminderEntry(options)
     guardCurrentPage()
   },
@@ -23,5 +26,9 @@ export default {
 </script>
 
 <style>
-@import './styles/demo.css';
+@import './themes/default/v1/base.css';
+@import './themes/moon/v1/base.css';
+@import './themes/sunny/v1/base.css';
+@import './themes/sea/v1/base.css';
+.page button.guide-focus { z-index: 901!important; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ffb337!important; }
 </style>

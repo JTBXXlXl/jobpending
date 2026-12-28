@@ -1,0 +1,52 @@
+
+  <view :class="themeClass" class="page help-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/read.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/read.jpg" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/read.jpeg" />
+    <text class="help-heading">选择想了解的内容</text>
+    <view class="help-list">
+      <button class="help-row guide-entry" @tap="startGuide">
+        <view class="help-row-copy"><text class="help-title">新手引导</text><text class="help-hint">在实际页面查看操作指引</text></view>
+        <view class="help-chevron" aria-hidden="true" />
+      </button>
+      <button
+        v-for="section in sections"
+        :id="`help-open-${section.key}`"
+        :key="section.key"
+        class="help-row"
+        hover-class="help-row-hover"
+        role="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        :aria-label="`查看${section.title}说明`"
+        @tap="openHelp(section)"
+        @keydown.enter.prevent="openHelp(section)"
+        @keydown.space.prevent="openHelp(section)"
+      >
+        <view class="help-row-copy">
+          <text class="help-title">{{ section.title }}</text>
+          <text class="help-hint">{{ section.hint }}</text>
+        </view>
+        <view class="help-chevron" aria-hidden="true" />
+      </button>
+    </view>
+
+    <view v-if="activeSection" class="help-backdrop" @tap="closeHelp" @keydown.esc.stop.prevent="closeHelp" @keydown.tab.prevent="focusElement('help-close')">
+      <view class="help-dialog" role="dialog" aria-modal="true" :aria-label="`${activeSection.title}说明`" @tap.stop>
+        <view class="help-dialog-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" />
+          <view class="help-dialog-heading">
+            <text class="help-dialog-title">{{ activeSection.title }}</text>
+            <text class="help-dialog-hint">{{ activeSection.hint }}</text>
+          </view>
+          <button id="help-close" class="help-close" aria-label="关闭说明" tabindex="0" @tap="closeHelp">关闭</button>
+        </view>
+        <scroll-view class="help-dialog-scroll" scroll-y>
+          <view class="help-dialog-content">
+            <view v-for="item in activeSection.items" :key="item.name" class="help-item">
+              <text class="item-name">{{ item.name }}</text>
+              <text class="item-detail">{{ item.detail }}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </view>

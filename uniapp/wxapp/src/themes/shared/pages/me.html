@@ -1,0 +1,131 @@
+
+  <view :class="themeClass" class="page me-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/station.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/post.jpg" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/hug.jpeg" />
+    <view class="me-account-panel">
+    <view class="me-profile-card">
+      <view class="me-grass" aria-hidden="true">
+        <view class="me-grass-stem"></view>
+        <view class="me-grass-leaf me-grass-left"></view>
+        <view class="me-grass-leaf me-grass-right"></view>
+        <view class="me-grass-leaf me-grass-top"></view>
+      </view>
+      <button class="me-avatar" aria-label="编辑头像和资料" @tap="onProfileTap">
+        <image v-if="hasCloudAvatar" class="me-avatar-image" :src="avatarLocal" mode="aspectFill" />
+        <image v-else-if="themeClass === 'hz-theme-sea-v1'" class="me-avatar-image" src="/static/themes/sea/avatar.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="me-avatar-image" src="/static/themes/sunny/avatar.jpg" /><image v-else-if="moonActive" class="me-avatar-image" src="/static/themes/moon/user.png" mode="aspectFit" />
+        <text v-else>{{ avatarLetter }}</text>
+      </button>
+      <button class="me-profile-main" aria-label="编辑昵称和资料" @tap="onProfileTap">
+        <text class="me-profile-name">{{ displayName }}</text>
+        <text v-if="avatarReviewing" class="me-profile-status me-review-status">{{ avatarReviewHint || CONTENT_SAFETY_MESSAGES.AVATAR_REVIEWING }}</text>
+        <text v-else-if="!loggedIn" class="me-profile-status">未登录</text>
+      </button>
+      <button class="me-edit-button" @tap="onProfileTap"><Icon name="Pencil" :size="15" /> 编辑资料</button>
+    </view>
+
+    <view v-if="cloudError" class="form-error">{{ cloudError }}</view>
+    <view v-if="storageStatus.warning" class="storage-warning">{{ storageStatus.warning }}</view>
+
+    <view v-if="showProfileStats" class="me-stats" :aria-label="loggedIn ? '云端投递记录统计' : '本地存储的投递卡统计'" :aria-busy="statsLoading">
+      <view class="me-stat"><text class="me-stat-value">{{ stats.total }}</text><text class="me-stat-label">{{ loggedIn ? '投递记录' : '本地存储' }}</text></view>
+      <view class="me-stat"><text class="me-stat-value">{{ stats.applied }}</text><text class="me-stat-label">已投递简历</text></view>
+      <view class="me-stat"><text class="me-stat-value">{{ stats.pending }}</text><text class="me-stat-label">待跟进</text></view>
+    </view>
+    <text v-if="showProfileStats && statsLoading" class="me-local-note">正在加载统计…</text>
+    <view v-if="showProfileStats && loggedIn && statsError" class="form-error"><text>{{ statsError }}</text><button @tap="refreshStats">重试</button></view>
+
+    <view class="me-settings">
+      <button class="me-setting-row me-theme-entry" @tap="go('themes')"><view class="me-setting-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-setting" src="/static/themes/sea/avatar.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-setting" src="/static/themes/sunny/avatar.jpg" /><Icon v-else name="Layers3" :size="19" /></view><text class="me-setting-title">外观与主题</text><text class="me-theme-name">{{ effectiveThemeName }}</text></button>
+      <button class="me-setting-row me-reminder-entry" tabindex="0" @tap="reminderOpen = true"><view class="me-setting-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-setting" src="/static/themes/sea/date.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-setting" src="/static/themes/sunny/date.jpg" /><Icon v-else name="Bell" :size="19" /></view><text class="me-setting-title">订阅消息推送</text></button>
+      <button class="me-setting-row" @tap="go('data')"><view class="me-setting-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-setting" src="/static/themes/sea/toolbox.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-setting" src="/static/themes/sunny/toolbox.jpg" /><Icon v-else name="Data" :size="19" /></view><text class="me-setting-title">数据管理</text></button>
+      <button class="me-setting-row" :class="{ 'guide-focus': guideTarget === 'help' }" @tap="guideStep >= 0 ? showDemo() : go('help')"><view class="me-setting-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-setting" src="/static/themes/sea/skills.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-setting" src="/static/themes/sunny/skills.jpg" /><Icon v-else name="MeBook" :size="19" /></view><text class="me-setting-title">使用说明</text></button>
+      <button class="me-setting-row" @tap="go('recovery')"><view class="me-setting-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-setting" src="/static/themes/sea/case.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-setting" src="/static/themes/sunny/letter.jpg" /><Icon v-else name="Bell" :size="19" /></view><text class="me-setting-title">站内信</text></button>
+      <button class="me-setting-row" :open-type="isMiniProgram || isApp ? 'feedback' : ''" @tap="openFeedback"><view class="me-setting-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-setting" src="/static/themes/sea/ticket.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-setting" src="/static/themes/sunny/bird.jpg" /><Icon v-else name="Pencil" :size="19" /></view><text class="me-setting-title">意见反馈</text></button>
+      <!-- #ifdef MP-WEIXIN -->
+      <button class="me-setting-row me-share-entry" open-type="share"><view class="me-setting-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-setting" src="/static/themes/sea/home.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-setting" src="/static/themes/sunny/home.jpg" /><Icon v-else name="Share" :size="19" /></view><text class="me-setting-title">分享</text></button>
+      <!-- #endif -->
+    </view>
+
+    </view>
+
+    <text v-if="!loggedIn && state.jobs.length" class="me-local-note">本地存储的投递卡只保存在当前设备。</text>
+    <button v-if="loggedIn" class="me-logout-button" :disabled="loggingOut" @tap="logout">退出登录</button>
+
+    <ReminderDialog v-if="reminderOpen" :logged-in="loggedIn" @close="closeReminderDialog" />
+
+    <view v-if="profileOpen" class="profile-modal-backdrop" @tap="closeProfileModal">
+      <view class="profile-modal" role="dialog" aria-modal="true" aria-label="编辑资料" @tap.stop>
+        <view class="profile-modal-head">
+          <text>编辑资料</text>
+          <button aria-label="关闭" :disabled="profileBusy" @tap="closeProfileModal"><Icon name="X" :size="18" /></button>
+        </view>
+
+        <view class="profile-modal-body">
+          <button v-if="loggedIn" class="me-cancel-button" :disabled="cancelling || profileBusy" @tap="cancelAccount">注销账号</button>
+          <view class="profile-avatar-block">
+            <button
+              class="profile-avatar-pick"
+              :open-type="useChooseAvatar ? 'chooseAvatar' : ''"
+              :disabled="profileBusy"
+              @chooseavatar="onChooseAvatar"
+              @tap="onAvatarPickTap"
+            >
+              <image v-if="modalAvatarSrc" class="profile-avatar-image" :src="modalAvatarSrc" mode="aspectFill" />
+              <view v-else class="profile-avatar-placeholder">
+                <text class="profile-avatar-letter">{{ (draftName || displayName).trim().slice(0, 1) || '访' }}</text>
+              </view>
+              <view class="profile-avatar-badge">换头像</view>
+            </button>
+            <text v-if="avatarReviewing" class="profile-review-hint">{{ avatarReviewHint || CONTENT_SAFETY_MESSAGES.AVATAR_REVIEWING }}</text>
+            <button
+              v-if="loggedIn && !avatarReviewing && (modalAvatarSrc || cloudProfile?.avatar_url)"
+              class="profile-text-link"
+              :disabled="profileBusy"
+              @tap="markClearAvatar"
+            >清除头像</button>
+          </view>
+
+          <view class="profile-field">
+            <view class="profile-name-row">
+              <text class="profile-label">昵称</text>
+              <!-- #ifdef MP-WEIXIN -->
+              <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''"
+                class="profile-input"
+                type="nickname"
+                maxlength="80"
+                :value="draftName"
+                :disabled="profileBusy"
+                placeholder="点选后可选用微信昵称"
+                @input="onNicknameInput"
+                @change="onNicknameChange"
+                @blur="onNicknameBlur"
+                @nicknamereview="onNicknameReview"
+              />
+              <!-- #endif -->
+              <!-- #ifndef MP-WEIXIN -->
+              <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''"
+                class="profile-input"
+                type="text"
+                maxlength="80"
+                :value="draftName"
+                :disabled="profileBusy"
+                placeholder="怎么称呼你"
+                @input="onNicknameInput"
+                @blur="onNicknameBlur"
+              />
+              <!-- #endif -->
+            </view>
+          </view>
+
+          <text v-if="profileError" class="form-error profile-error">{{ profileError }}</text>
+        </view>
+
+        <view class="profile-modal-foot">
+          <button class="profile-cancel" :disabled="profileBusy" @tap="closeProfileModal">取消</button>
+          <button class="profile-save" :disabled="profileBusy" @tap="submitProfile">{{ profileBusy ? '保存中…' : '保存资料' }}</button>
+        </view>
+      </view>
+    </view>
+  <GuideOverlay v-if="guideStep >= 0" :step="guideStep" :above="guideAbove" />
+  <BottomNav active="me" />
+  </view>

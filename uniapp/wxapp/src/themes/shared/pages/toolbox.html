@@ -1,0 +1,34 @@
+
+  <view :class="themeClass" class="page toolbox-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/station.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/post.jpg" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/tools.jpeg" />
+    <view class="toolbox-intro">
+      <text class="toolbox-eyebrow">为每一步准备的小工具</text>
+      <text class="toolbox-title">把求职的事，一点点理顺</text>
+    </view>
+    <view class="toolbox-search">
+      <Icon name="Search" :size="20" />
+      <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="query" aria-label="搜索工具" placeholder="找一个需要的小工具" confirm-type="search" />
+    </view>
+    <view v-if="visibleTools.length" class="toolbox-group-head"><view class="toolbox-group-icon"><Icon name="ToolBriefcase" :size="20" /></view><view><text class="toolbox-group-title">求职与记录</text><text class="toolbox-group-desc">从投递到下一步，都有地方安放</text></view></view>
+    <view v-if="visibleTools.length" class="toolbox-grid">
+      <button v-for="tool in visibleTools" :key="tool.id" class="toolbox-tile" :class="{ 'guide-focus': guideTarget === 'cards' && tool.id === 'cards' }" @tap="guideStep >= 0 ? showDemo() : openTool(tool)">
+        <view class="toolbox-tile-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-tool" mode="aspectFit" :src="'/static/themes/sea/stickers/' + tool.id + '.png'" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-tool" mode="aspectFit" :src="'/static/themes/sunny/' + (tool.id === 'followups' ? 'date' : tool.id === 'plan' ? 'calendar' : tool.id === 'data' ? 'toolbox' : tool.id) + '.jpg'" /><image v-else-if="moonActive" class="moon-art-icon" mode="aspectFit" :src="moonToolIcons[tool.id]" /><Icon v-else :name="tool.icon" :size="22" /></view>
+        <text class="toolbox-tile-title">{{ tool.title }}</text>
+        <text class="toolbox-tile-desc">{{ tool.desc }}</text>
+        <text class="toolbox-tile-action">打开工具 ›</text>
+      </button>
+    </view>
+    <view v-if="visibleLifeTools.length" class="toolbox-group-head"><view class="toolbox-group-icon life"><Icon name="ToolHeart" :size="20" /></view><view><text class="toolbox-group-title">健康与生活管理</text><text class="toolbox-group-desc">日子是自己的，按自己的节奏来</text></view></view>
+    <view v-if="visibleLifeTools.length" class="toolbox-grid">
+      <button v-for="tool in visibleLifeTools" :key="tool.id" class="toolbox-tile" @tap="openTool(tool)">
+        <view class="toolbox-tile-icon life"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-tool" mode="aspectFit" :src="'/static/themes/sea/stickers/' + tool.id + '.png'" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-tool" mode="aspectFit" :src="'/static/themes/sunny/' + (tool.id === 'followups' ? 'date' : tool.id === 'plan' ? 'calendar' : tool.id === 'data' ? 'toolbox' : tool.id) + '.jpg'" /><image v-else-if="moonActive" class="moon-art-icon" mode="aspectFit" :src="moonToolIcons[tool.id]" /><Icon v-else :name="tool.icon" :size="22" /></view>
+        <text class="toolbox-tile-title">{{ tool.title }}</text>
+        <text class="toolbox-tile-desc">{{ tool.desc }}</text>
+        <text class="toolbox-tile-action">打开工具 ›</text>
+      </button>
+    </view>
+    <view v-if="!visibleTools.length && !visibleLifeTools.length" class="toolbox-empty"><text>没有找到相关工具</text><button @tap="query = ''">清空搜索</button></view>
+  <GuideOverlay v-if="guideStep >= 0" :step="guideStep" :above="guideAbove" />
+  <BottomNav active="toolbox" />
+  </view>

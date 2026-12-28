@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readPresentation as readFileSync } from '../scripts/theme-source.mjs'
 
 const coreApi = readFileSync(new URL('../src/lib/core-api.js', import.meta.url), 'utf8')
 const request = readFileSync(new URL('../src/lib/request.js', import.meta.url), 'utf8')

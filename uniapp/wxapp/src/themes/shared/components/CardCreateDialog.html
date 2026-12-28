@@ -1,0 +1,47 @@
+
+  <view :class="themeClass" class="create-overlay">
+    <view class="create-dialog" role="dialog" aria-modal="true" aria-label="添加投递记录" tabindex="0" @keydown.esc.stop="close">
+      <view class="create-header"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" /><text>添加投递记录</text><button aria-label="关闭弹窗" :disabled="busy" @tap="close"><Icon name="X" :size="19" /></button></view>
+      <scroll-view scroll-y class="create-body"><view class="create-fields">
+        <SaveStateHint :kind="saveKind" :operation-id="operationId" />
+        <view class="form-field form-field-inline">
+          <text class="field-label">标题</text>
+          <view class="title-content">
+            <view v-if="titleEditing" class="title-input-box">
+              <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.title" :focus="titleEditing" maxlength="120" aria-label="修改标题" placeholder="请输入标题" />
+              <button class="title-reset" :disabled="busy" @tap.stop="resetTitle">恢复默认</button>
+            </view>
+            <text v-else class="title-preview">{{ generatedTitle || '填写公司和岗位后自动生成' }}</text>
+            <button v-if="!titleEditing" class="title-edit" aria-label="修改标题" :disabled="busy" @tap="editTitle"><image src="/static/icons/card-title-edit.png" mode="aspectFit" /></button>
+          </view>
+        </view>
+        <view class="form-field form-field-inline"><text class="field-label">公司 *</text><input v-model="draft.company" maxlength="120" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">岗位 *</text><input v-model="draft.role" maxlength="120" /></view>
+        <view class="form-field form-field-inline">
+          <text class="field-label">当前状态</text>
+          <StatusSelect class="status-field" v-model="draft.status" />
+        </view>
+        <DatePickerField
+          v-model="draft.applied_on"
+          class="inline-date"
+          label="投递日期"
+          inline
+          floating
+          compact
+          placeholder="请选择投递日期"
+        />
+        <view class="form-field form-field-inline"><text class="field-label">投递渠道</text><ApplicationChannelField class="channel-input" v-model="draft.source" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">工作地点</text><input v-model="draft.location" maxlength="120" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">薪资范围</text><input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" :key="salaryKey" :value="draft.salary" :controlled="true" maxlength="120" placeholder="例如：10-15k" @input="onSalaryInput" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">岗位链接</text><input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="draft.url" maxlength="2048" placeholder="https://" /></view>
+        <view class="form-field form-field-inline"><text class="field-label">简历版本</text><input v-model="draft.resume_version" maxlength="120" /></view>
+        <text v-if="draft.status === 'applied' && !draft.applied_on" class="hint-text">已投递但未填投递日期，可保存；建议稍后补充实际日期。</text>
+        <view class="form-field form-field-stack"><text class="field-label">面试材料</text><textarea v-model="draft.material" maxlength="5000" /></view>
+        <view class="form-field form-field-stack"><text class="field-label">备注</text><textarea v-model="draft.note" maxlength="5000" /></view>
+        <view v-if="error" class="form-error" role="alert">{{ error }}</view>
+        <button v-if="error.includes('登录')" class="outline-button create-extra" @tap="uni.navigateTo({url:'/pages/login/index'})">重新登录</button>
+        <button v-if="operationId" class="outline-button create-extra" :disabled="busy" @tap="checkOperation">查询原提交状态</button>
+      </view></scroll-view>
+      <view class="create-footer"><button class="create-cancel" :disabled="busy" @tap="close">取消</button><button class="create-save" :disabled="busy" @tap="save">{{ busy ? '保存中…' : '保存记录' }}</button></view>
+    </view>
+  </view>

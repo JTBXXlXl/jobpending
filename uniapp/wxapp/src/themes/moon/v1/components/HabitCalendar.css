@@ -1,0 +1,176 @@
+
+.hz-theme-moon-v1 .habit-calendar-period,
+.hz-theme-moon-v1.habit-calendar-period { display: flex; gap: 12rpx; margin: 0 0 18rpx; }
+.hz-theme-moon-v1 .habit-calendar-period button,
+.hz-theme-moon-v1.habit-calendar-period button { flex: 1; margin: 0; padding: 8rpx 12rpx; border: 0; border-radius: 14rpx; background: #e6d9fc; color: #463267; font-size: 23rpx; }
+.hz-theme-moon-v1 .habit-calendar-period button.selected,
+.hz-theme-moon-v1.habit-calendar-period button.selected { background: #d9c6f6; color: #241c42; font-weight: 650; }
+.hz-theme-moon-v1 .habit-calendar,
+.hz-theme-moon-v1.habit-calendar {
+  margin-top: 8rpx;
+  padding: 4rpx 0 0;
+}
+.hz-theme-moon-v1 .habit-calendar-head,
+.hz-theme-moon-v1.habit-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 18rpx;
+}
+.hz-theme-moon-v1 .habit-calendar-nav,
+.hz-theme-moon-v1.habit-calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 56rpx;
+  width: 56rpx;
+  height: 56rpx;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14rpx;
+  background: #e6d9fc;
+  color: #463267;
+  font-size: 36rpx;
+  line-height: 1;
+}
+.hz-theme-moon-v1 .habit-calendar-nav.disabled,
+.hz-theme-moon-v1.habit-calendar-nav.disabled,
+.hz-theme-moon-v1 .habit-calendar-nav[disabled],
+.hz-theme-moon-v1.habit-calendar-nav[disabled] {
+  opacity: 1;
+  color: #59466e;
+  background: #e1d8ef;
+}
+.hz-theme-moon-v1 .habit-calendar-title-wrap,
+.hz-theme-moon-v1.habit-calendar-title-wrap {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.hz-theme-moon-v1 .habit-calendar-title,
+.hz-theme-moon-v1.habit-calendar-title {
+  display: block;
+  color: #241c42;
+  font-size: 28rpx;
+  font-weight: 650;
+}
+.hz-theme-moon-v1 .habit-calendar-meta,
+.hz-theme-moon-v1.habit-calendar-meta {
+  display: block;
+  margin-top: 6rpx;
+  color: #62527c;
+  font-size: 20rpx;
+}
+.hz-theme-moon-v1 .habit-calendar-weekdays,
+.hz-theme-moon-v1.habit-calendar-weekdays,
+.hz-theme-moon-v1 .habit-calendar-grid,
+.hz-theme-moon-v1.habit-calendar-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.hz-theme-moon-v1 .habit-calendar-weekday,
+.hz-theme-moon-v1.habit-calendar-weekday,
+.hz-theme-moon-v1 .habit-calendar-cell,
+.hz-theme-moon-v1.habit-calendar-cell { box-sizing: border-box; flex: 0 0 14.285714%; width: 14.285714%; padding: 0 3rpx; }
+.hz-theme-moon-v1 .habit-calendar-weekday,
+.hz-theme-moon-v1.habit-calendar-weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40rpx;
+  color: #62527c;
+  font-size: 20rpx;
+}
+.hz-theme-moon-v1 .habit-calendar-cell,
+.hz-theme-moon-v1.habit-calendar-cell {
+  min-width: 0;
+  min-height: 88rpx;
+}
+.hz-theme-moon-v1 .habit-calendar-day,
+.hz-theme-moon-v1.habit-calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6rpx;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 88rpx;
+  padding: 8rpx 0 10rpx;
+  border: 2rpx solid transparent;
+  border-radius: 18rpx;
+  color: #463267;
+  line-height: 1.1;
+}
+.hz-theme-moon-v1 .habit-calendar-day-num,
+.hz-theme-moon-v1.habit-calendar-day-num {
+  color: inherit;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+.hz-theme-moon-v1 .habit-calendar-mark,
+.hz-theme-moon-v1.habit-calendar-mark {
+  color: #62527c;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+.hz-theme-moon-v1 .habit-calendar-dot,
+.hz-theme-moon-v1.habit-calendar-dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-top: 12rpx;
+  border-radius: 50%;
+  background: #d9c6f6;
+}
+.hz-theme-moon-v1 .habit-calendar-day.checked,
+.hz-theme-moon-v1.habit-calendar-day.checked {
+  background: #e6d9fc;
+}
+.hz-theme-moon-v1 .habit-calendar-day.today,
+.hz-theme-moon-v1.habit-calendar-day.today {
+  border-color: #c5afe6;
+}
+.hz-theme-moon-v1 .habit-calendar-day.selected,
+.hz-theme-moon-v1.habit-calendar-day.selected {
+  border-color: #8964b7;
+  background: #e6d9fc;
+}
+.hz-theme-moon-v1 .habit-calendar-day.future,
+.hz-theme-moon-v1.habit-calendar-day.future {
+  opacity: 1;
+  background: #e1d8ef;
+  color: #59466e;
+}
+.hz-theme-moon-v1 .habit-calendar-legend,
+.hz-theme-moon-v1.habit-calendar-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12rpx;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx solid #c5afe6;
+  color: #62527c;
+  font-size: 20rpx;
+}
+.hz-theme-moon-v1 .habit-calendar-today,
+.hz-theme-moon-v1.habit-calendar-today {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0 4rpx;
+  border: 0;
+  background: transparent;
+  color: #463267;
+  font-size: 20rpx;
+  font-weight: 550;
+}
+.hz-theme-moon-v1 .habit-calendar-nav::after,
+.hz-theme-moon-v1.habit-calendar-nav::after,
+.hz-theme-moon-v1 .habit-calendar-today::after,
+.hz-theme-moon-v1.habit-calendar-today::after {
+  border: 0;
+}

@@ -1,0 +1,50 @@
+{
+  "globalStyle": {
+    "navigationBarBackgroundColor": "#f6f7f2",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "候职录",
+    "backgroundColor": "#f6f7f2",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#929c93",
+    "selectedColor": "#638773",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black"
+  },
+  "routes": {
+    "pages/home/index": {},
+    "pages/toolbox/index": {},
+    "pages/cards/index": {},
+    "pages/interviews/index": {},
+    "pages/stories/index": {
+      "navigationBarBackgroundColor": "#f8f7f3",
+      "backgroundColor": "#f8f7f3"
+    },
+    "pages/skills/index": {
+      "navigationBarBackgroundColor": "#f8f7f3",
+      "backgroundColor": "#f8f7f3"
+    },
+    "pages/followups/index": {},
+    "pages/me/index": {},
+    "pages/help/index": {},
+    "pages/data/index": {
+      "navigationBarBackgroundColor": "#f8f7f3",
+      "backgroundColor": "#f8f7f3"
+    },
+    "pages/trash/index": {
+      "navigationBarBackgroundColor": "#f8f7f3",
+      "backgroundColor": "#f8f7f3"
+    },
+    "pages/life/index": {},
+    "pages/recovery/index": {},
+    "pages/login/index": {},
+    "pages/agreement/index": {},
+    "pages/card-edit/index": {},
+    "pages/card-detail/index": {},
+    "pages/progress/index": {},
+    "pages/action/index": {},
+    "pages/privacy/index": {},
+    "pages/themes/index": {}
+  }
+}

@@ -1,0 +1,482 @@
+
+  <view :class="themeClass" class="page life-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" :src="mode === 'habit' ? '/static/themes/sea/walk.jpg' : mode === 'plan' ? '/static/themes/sea/write.jpg' : '/static/themes/sea/station.jpg'" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" :src="mode === 'habit' ? '/static/themes/sunny/water.jpg' : mode === 'plan' ? '/static/themes/sunny/write.jpg' : '/static/themes/sunny/rest.jpg'" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" :src="mode === 'mood' ? '/static/themes/moon/hug.jpeg' : mode === 'habit' ? '/static/themes/moon/tea.jpeg' : '/static/themes/moon/read.jpeg'" />
+    <view class="life-intro" :class="{ 'habit-intro': mode === 'habit', 'mood-intro': mode === 'mood', 'plan-intro': mode === 'plan' }">
+      <view class="life-intro-copy"><text v-if="mode === 'plan'" class="life-kicker">ONE THING AT A TIME</text>
+      <text class="life-title">{{ mode === 'plan' ? '今天，按自己的节奏来' : pageTitle }}</text>
+      <text v-if="mode !== 'plan'" class="life-desc">{{ mode === 'habit' ? '照顾身体，也照顾节奏。' : '给今天的心情留个位置。' }}</text></view>
+      <button
+        v-if="mode === 'plan'"
+        class="plan-create-button"
+        hover-class="tap-fast-hover"
+        hover-start-time="0"
+        hover-stay-time="60"
+        @tap="openPlan()"
+      ><text class="plan-create-plus">+</text><text>添加事项</text></button>
+      <view v-if="mode === 'habit'" class="habit-intro-actions">
+        <button
+          v-if="localHabitShadowCount"
+          class="habit-cleanup-button"
+          :disabled="busy"
+          @tap="cleanupLocalHabitShadows"
+        >清理重复 {{ localHabitShadowCount }}</button>
+        <button class="habit-new-button" @tap="openHabit(null, $event)">添加习惯</button>
+      </view>
+      <button v-if="mode === 'mood'" class="mood-create-button" @tap="openMood()">记录心情</button>
+    </view>
+    <FeatureDisabledBanner v-if="featureDisabled && mode === 'mood'" />
+    <SaveStateHint :kind="saveKind" :operation-id="pendingOperationId" />
+    <view v-if="mode === 'plan' && planReminderPending?.planId" class="life-panel">
+      <text class="life-label">{{ planReminderMessage || '事项已保存' }}</text>
+      <button class="life-link-button" :disabled="busy" @tap="retryPlanReminderBinding">继续设置提醒</button>
+    </view>
+    <view v-if="mode === 'plan' && dailyReminderPending?.planId" class="life-panel">
+      <text class="life-label">{{ planReminderMessage || '事项已保存' }}</text>
+      <button class="life-link-button" :disabled="busy" @tap="retryDailyReminderRegistration">继续设置提醒</button>
+    </view>
+    <button v-if="pendingOperationId" class="life-link-button" :disabled="busy" @tap="checkPendingOperation">查询原提交状态</button>
+    <view v-if="error && !(mode === 'habit' && habitEditing) && !(mode === 'mood' && moodEditing) && !(mode === 'plan' && planEditing)" class="form-error" role="alert">{{ error }}</view>
+
+    <template v-if="mode === 'plan'">
+      <view
+        class="life-panel life-week-panel"
+        :class="{ open: weekCalendarOpen }"
+        @tap="onWeekPanelBlankTap"
+      >
+        <view class="life-week-heading">
+          <button
+            class="life-week-nav"
+            hover-class="tap-fast-hover"
+            hover-start-time="0"
+            hover-stay-time="60"
+            aria-label="上一周"
+            @tap.stop="shiftWeek(-7)"
+          >‹</button>
+          <view class="life-week-heading-main">
+            <button
+              class="life-month-title"
+              :class="{ open: weekCalendarOpen }"
+              hover-class="tap-fast-hover"
+              hover-start-time="0"
+              hover-stay-time="60"
+              :aria-expanded="weekCalendarOpen"
+              aria-label="展开或收起月份日历"
+              @tap.stop="toggleWeekCalendar"
+            >{{ monthLabel }}</button>
+            <button
+              class="life-today-link"
+              hover-class="tap-fast-hover"
+              hover-start-time="0"
+              hover-stay-time="60"
+              @tap.stop="selectedDate = today(); closeWeekCalendar()"
+            >回到今天</button>
+          </view>
+          <button
+            class="life-week-nav"
+            hover-class="tap-fast-hover"
+            hover-start-time="0"
+            hover-stay-time="60"
+            aria-label="下一周"
+            @tap.stop="shiftWeek(7)"
+          >›</button>
+        </view>
+        <view class="life-week-body">
+          <view class="life-week-strip" :class="{ collapsed: weekCalendarOpen }" :aria-hidden="weekCalendarOpen">
+            <button
+              v-for="(day, index) in weekDates"
+              :key="day"
+              hover-class="tap-fast-hover"
+              hover-start-time="0"
+              hover-stay-time="60"
+              :class="{ selected: selectedDate === day, today: today() === day }"
+              :disabled="weekCalendarOpen"
+              @tap.stop="selectWeekDay(day)"
+            >
+              <text>{{ ['一', '二', '三', '四', '五', '六', '日'][index] }}</text>
+              <view class="life-week-daynum">{{ Number(day.slice(-2)) }}</view>
+              <view class="life-week-dot" :class="{ filled: planMarkedDates.includes(day) }" aria-hidden="true" />
+            </button>
+          </view>
+          <view v-show="weekCalendarOpen" class="life-week-month-expand" @tap.stop>
+            <DatePickerField
+              v-model="selectedDate"
+              class="life-week-date-picker"
+              label="选择日期"
+              hide-label
+              hide-trigger
+              compact
+              :clearable="false"
+              :marked-dates="planMarkedDates"
+              :default-open="weekCalendarOpen"
+              @open-change="onWeekPickerOpenChange"
+            />
+          </view>
+        </view>
+        <view v-if="calendarMarksError" class="life-calendar-error" role="alert"><text>{{ calendarMarksError }}</text><button @tap.stop="loadCalendarCloudPlans">重试</button></view>
+      </view>
+      <scroll-view class="life-list-scroll" scroll-y @scrolltolower="planBottomGate.onScrollToLower" @scroll="planBottomGate.onScroll">
+        <view class="life-list">
+          <view class="life-list-head"><text class="life-section-title">{{ planListTitle }}</text><text class="life-count">{{ dailyPlans.filter(item => item.done).length }} / {{ dailyPlans.length }}</text></view>
+          <view class="life-filters"><button v-for="category in ['全部', ...planCategories]" :key="category" :class="{ active: categoryFilter === category }" @tap="categoryFilter = category">{{ category }}</button></view>
+          <text v-if="!dailyPlans.length" class="life-empty">还没有计划，先写下一件想做的事。</text>
+          <text v-else-if="!visiblePlans.length" class="life-empty">这个分类还没有事项。</text>
+          <view v-for="item in visiblePlans" :key="item.id" class="life-row">
+            <button class="life-check" :aria-label="item.done ? '标记未完成' : '标记完成'" @tap="togglePlan(item)"><view class="life-check-box" :class="{ done: item.done }">{{ item.done ? '✓' : '' }}</view></button>
+            <view class="life-row-copy"><text class="life-row-title" :class="{ done: item.done }">{{ item.title }}</text><text class="life-row-sub">{{ item.category || '生活' }}{{ item.time ? ` · ${item.time}` : '' }}{{ item.important ? ' · 重要' : '' }} · {{ item.source === 'cloud' ? '云端' : '仅本机' }}</text></view>
+            <button class="life-edit" :aria-label="`编辑${item.title}`" @tap="openPlan(item)"><Icon name="PlanPencil" :size="13" /></button>
+            <button class="life-edit" :aria-label="`删除${item.title}`" :disabled="busy" @tap="confirmRemove('plan', item)"><Icon name="Trash" :size="13" /></button>
+          </view>
+          <view v-if="cloudPlanPage.loading" class="load-hint">加载中…</view>
+          <view v-else-if="!cloudPlanPage.exhausted && hasSession()" class="load-hint">滑到底部再滑一次，加载更多</view>
+        </view>
+      </scroll-view>
+      <view class="life-panel">
+        <view class="life-section-head"><text class="life-section-title">记得跟进</text><Icon name="BriefcaseBusiness" :size="20" /></view>
+        <text class="life-empty">投递跟进请到「计划」页查看与处理。</text>
+        <button class="life-link-button" @tap="uni.switchTab({ url: '/pages/followups/index' })">打开计划</button>
+      </view>
+      <view class="life-panel plan-care">
+        <view class="life-section-head"><text class="life-section-title">照顾自己，不用等到有空</text><button class="life-text-link" @tap="uni.navigateTo({ url: '/pages/life/index?tool=habit' })">习惯记录 ›</button></view>
+        <view v-if="visibleHabits.length" class="life-habit-mini-grid">
+          <button
+            v-for="item in visibleHabits.slice(0, 4)"
+            :key="item.id"
+            :class="{ checked: habitCheckedDays(item).includes(today()) }"
+            :disabled="isDeletingHabit(item)"
+            @tap="toggleHabit(item)"
+          >
+            <Icon :name="item.icon || 'ToolHeart'" :size="18" />
+            <view><text>{{ item.title }}</text><text class="habit-goal">{{ item.goal }}</text></view>
+            <Icon :name="habitCheckedDays(item).includes(today()) ? 'Check' : 'Plus'" :size="14" />
+          </button>
+        </view>
+        <view v-else class="life-habit-mini-empty">
+          <text>还没有自己的习惯。</text>
+          <button class="life-text-link" @tap="uni.navigateTo({ url: '/pages/life/index?tool=habit' })">去添加 ›</button>
+        </view>
+      </view>
+    </template>
+
+    <template v-else-if="mode === 'habit'">
+      <view class="life-banner habit-banner"><Icon name="HabitHeartHandshake" :size="25" /><view><text>今天照顾了自己 {{ checkedToday }} 次。</text></view></view>
+      <view v-if="pendingHabitCheckCount" class="life-banner habit-sync-banner">
+        <text>有 {{ pendingHabitCheckCount }} 次打卡还在本机，联网后会同步到云端。</text>
+        <button class="life-text-link" :disabled="busy" @tap="syncPendingHabitChecks">现在同步</button>
+      </view>
+      <view class="life-habit-grid">
+        <view v-for="item in visibleHabits" :key="item.id" class="life-habit-card" :class="{ open: habitCalendarOpenId === item.id }">
+          <view class="life-habit-top">
+            <view class="life-habit-leading">
+              <view class="life-habit-icon"><Icon :name="item.icon || 'ToolHeart'" :size="23" /></view>
+              <view class="life-habit-copy">
+                <text class="life-habit-title">{{ item.title }}</text>
+                <text class="life-habit-goal">{{ item.goal }}</text>
+              </view>
+            </view>
+            <view class="habit-top-right">
+              <text v-if="isDeletingHabit(item)" class="deleting-hint">删除中</text>
+              <text class="source-tag">{{ item.source === 'cloud' ? '云端' : '仅本机' }}</text>
+              <button class="habit-edit-button" aria-label="编辑习惯" :disabled="isDeletingHabit(item)" @tap="openHabit(item, $event)"><Icon name="HabitPencil" :size="18" /></button>
+            </view>
+          </view>
+          <view v-if="habitCalendarOpenId !== item.id"
+            class="life-habit-week-toggle" role="button" :aria-expanded="false" aria-label="展开打卡日期查询"
+            :aria-disabled="isDeletingHabit(item) ? 'true' : 'false'" @tap="toggleHabitCalendar(item)">
+            <view class="life-habit-week">
+              <view v-for="day in recentDates" :key="day">
+                <text>{{ ['日', '一', '二', '三', '四', '五', '六'][new Date(`${day}T12:00:00`).getDay()] }}</text>
+                <text :class="{ done: habitCheckedDays(item).includes(day), current: day === today() }">{{ habitCheckedDays(item).includes(day) ? '✓' : Number(day.slice(-2)) }}</text>
+              </view>
+            </view>
+          </view>
+          <view v-else class="life-habit-history">
+            <button class="life-habit-week-toggle" :aria-expanded="true" aria-label="收起打卡日期查询" @tap="toggleHabitCalendar(item)">收起日期查询</button>
+            <HabitCalendar
+              :checked-days="item.source === 'cloud' ? habitCalendarCheckedDays(item) : habitLogs(item)"
+              :selected="today()"
+              :loading="item.source === 'cloud' && habitHistoryLoading"
+              :error="item.source === 'cloud' ? habitHistoryError : ''"
+              @range-change="range => loadHabitHistory(item, range)"
+            />
+          </view>
+          <button class="life-habit-check" :class="{ done: habitCheckedDays(item).includes(today()) }" :disabled="isDeletingHabit(item)" :aria-pressed="habitCheckedDays(item).includes(today())" @tap="toggleHabit(item)">{{ habitCheckedDays(item).includes(today()) ? '✓  今天已完成 · 点击可取消' : '＋  记下今天的完成' }}</button>
+          <text class="life-habit-streak">已连续打卡 {{ displayHabitStreak(item) }} 天</text>
+        </view>
+        <view v-if="!visibleHabits.length" class="life-habit-empty"><text>还没有习惯记录。</text><button @tap="openHabit(null, $event)">添加习惯</button></view>
+      </view>
+    </template>
+
+    <template v-else>
+      <view class="mood-banner">
+        <Icon name="ShieldCheck" :size="18" />
+        <text class="mood-banner-copy">心情没有标准答案。记录只是为了认识自己。</text>
+        <button class="mood-privacy-button" @tap="toggleMoodPrivacy">{{ moodPrivacy ? '显示内容' : '隐藏内容' }}</button>
+      </view>
+      <view
+        class="life-panel life-mood-timeline"
+        :class="{ open: moodCalendarOpen }"
+        role="button"
+        :aria-expanded="moodCalendarOpen"
+        aria-label="展开或收起心情月份预览"
+        @tap="toggleMoodCalendar"
+      >
+        <view class="mood-timeline-head" @tap.stop>
+          <text class="mood-timeline-hint">已连续记录 {{ moodStreakDays }} 天</text>
+          <button class="mood-timeline-today" @tap="goMoodToday">回到今天</button>
+        </view>
+        <view v-if="!moodCalendarOpen" class="life-mood-days" @tap.stop>
+          <view
+            v-for="day in moodPreviewDates"
+            :key="day"
+            class="life-mood-day"
+            :class="{ future: day > today() }"
+            @tap="day > today() || openMoodForDay(day)"
+          >
+            <text>{{ day.slice(5).replace('-', '/') }}</text>
+            <image v-if="moodForDay(day)" class="life-mood-day-icon" :class="{ recorded: Boolean(moodForDay(day)) }" :src="themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/' + moodForDay(day) + '.jpg' : moonActive ? '/static/themes/moon/' + moodForDay(day) + '.png' : moodOption(moodForDay(day))?.icon" mode="aspectFit" />
+            <image v-else class="life-mood-day-icon" src="/static/icons/mood-unrecorded.png" mode="aspectFit" aria-hidden="true" />
+            <text :class="{ recorded: Boolean(moodForDay(day)), selected: day === moodCalendarSelected }">{{ moodPrivacy ? (moodForDay(day) ? '已隐藏' : '未记录') : (moodOption(moodForDay(day))?.shortLabel || '未记录') }}</text>
+          </view>
+        </view>
+        <view v-else class="mood-calendar-wrap" @tap.stop>
+          <MoodCalendar
+            :markers="moodMarkers"
+            :privacy="moodPrivacy"
+            :selected="moodCalendarSelected"
+            :loading="moodCalendarLoading"
+            :error="moodCalendarError"
+            @select="selectMoodCalendarDay"
+            @range-change="loadMoodCalendar"
+          />
+        </view>
+      </view>
+      <view v-if="!moodPrivacy" class="mood-search"><Icon name="Search" :size="17" /><input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="moodQuery" aria-label="搜索心情记录" placeholder="搜索记录" confirm-type="search" /></view>
+      <scroll-view
+        class="life-list-scroll mood-list-scroll"
+        scroll-y
+        @scrolltolower="moodBottomGate.onScrollToLower"
+        @scroll="moodBottomGate.onScroll"
+      >
+        <view v-for="item in visibleMoods" :key="item.id" class="mood-card">
+          <view class="mood-card-top"><text class="mood-date">{{ item.date }}</text><image class="mood-card-icon" :src="themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/' + item.mood + '.jpg' : moonActive ? '/static/themes/moon/' + item.mood + '.png' : moodOption(item.mood)?.icon" mode="aspectFit" /></view>
+          <template v-if="moodPrivacy"><view class="mood-hidden"><text>内容已隐藏</text></view></template>
+          <template v-else>
+            <view class="mood-card-heading">
+              <text class="mood-card-title">{{ item.note || '今天没有留下文字。' }}</text>
+              <text class="mood-card-mood">{{ moodOption(item.mood)?.label || '' }}</text>
+            </view>
+            <view v-if="item.credit" class="mood-credit"><Icon name="Leaf" :size="15" /><text>{{ item.credit }}</text></view>
+            <view class="mood-card-actions">
+              <button @tap="openMood(item)">编辑记录</button>
+              <button class="mood-delete" aria-label="删除心情记录" @tap="removeMood(item)"><Icon name="Trash" :size="16" /></button>
+            </view>
+          </template>
+        </view>
+        <view v-if="!visibleMoods.length" class="mood-empty">
+          <image class="mood-empty-icon" :src="themeClass === 'hz-theme-sea-v1' ? '/static/themes/sea/rest.jpg' : themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/good.jpg' : moonActive ? '/static/themes/moon/good.png' : '/static/icons/mood-good.png'" mode="aspectFit" aria-hidden="true" />
+          <text class="mood-empty-title">{{ moodQuery ? '没有找到匹配的记录' : '第一条记录，从这里开始' }}</text>
+          <text>不着急，想记下的时候再来。</text>
+          <button
+            class="mood-empty-button"
+            hover-class="tap-fast-hover"
+            hover-start-time="0"
+            hover-stay-time="60"
+            @tap="openMood()"
+          >记录心情</button>
+        </view>
+        <view v-else-if="moodListLoading" class="load-hint">加载中…</view>
+        <view v-else-if="moodCanLoadMore" class="load-hint">加载更多</view>
+      </scroll-view>
+    </template>
+    <view v-if="mode === 'habit' && habitEditing" class="habit-modal-backdrop" @keydown.esc="closeHabit">
+      <view class="habit-modal-mask" aria-hidden="true" @tap="closeHabit" />
+      <view class="habit-modal" role="dialog" aria-modal="true" :aria-label="habitEditId ? '编辑健康习惯打卡' : '新增健康习惯打卡'">
+        <view class="habit-modal-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" /><text>{{ habitEditId ? '编辑健康习惯打卡' : '新增健康习惯打卡' }}</text><button aria-label="关闭" @tap="closeHabit">×</button></view>
+        <scroll-view scroll-y enable-flex class="habit-modal-body">
+          <FeatureDisabledBanner v-if="featureDisabled" />
+          <SaveStateHint :kind="saveKind" :operation-id="pendingOperationId" />
+          <LocalSaveSwitch v-model="habitSaveLocal" :disabled="habitEditSource === 'local'" :show-hint="false" />
+          <text class="habit-field-label">图标</text>
+          <view class="habit-icon-grid" role="radiogroup" aria-label="选择习惯图标">
+            <button
+              v-for="option in habitIconOptions"
+              :key="option.value"
+              class="habit-icon-option"
+              :class="{ selected: habitIcon === option.value }"
+              role="radio"
+              :aria-checked="habitIcon === option.value"
+              :aria-label="option.label"
+              @tap="habitIcon = option.value"
+            >
+              <text v-if="themeClass === 'hz-theme-sunny-v1' && habitIcon === option.value" class="sunny-check" aria-hidden="true">✓</text>
+              <text v-if="themeClass === 'hz-theme-sea-v1' && habitIcon === option.value" class="sea-check">✓</text>
+              <view class="habit-icon-glyph" :style="{ transform: `scale(${option.scale || 1})` }">
+                <Icon :name="option.value" :size="22" />
+              </view>
+            </button>
+          </view>
+          <text class="habit-field-label">习惯名称 <text>*</text></text>
+          <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="habitTitle" class="habit-modal-input" maxlength="40" :focus="habitEditing && !isMiniProgram" placeholder="例如：出去走走" />
+          <text class="habit-field-label">一个轻松的目标 <text>*</text></text>
+          <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="habitGoal" class="habit-modal-input" maxlength="80" placeholder="例如：在户外待 20 分钟" />
+        </scroll-view>
+        <view v-if="error || pendingOperationId" class="habit-modal-feedback">
+          <text v-if="error" class="form-error" role="alert">{{ error }}</text>
+          <button v-if="pendingOperationId" class="life-link-button" :disabled="busy" @tap="checkPendingOperation">查询原提交状态</button>
+        </view>
+        <view class="habit-modal-foot">
+          <button v-if="habitEditId" class="habit-delete-icon" aria-label="删除这条记录" :disabled="busy" @tap="removeHabit"><Icon name="Trash" :size="16" /></button>
+          <view class="habit-modal-foot-spacer" />
+          <button class="habit-cancel" @tap="closeHabit">取消</button>
+          <button class="habit-save" :disabled="busy || Boolean(pendingOperationId)" @tap="saveHabit"><text v-if="busy">保存中…</text><text v-else>保存记录</text></button>
+        </view>
+      </view>
+    </view>
+    <view v-if="mode === 'mood' && moodEditing" class="habit-modal-backdrop" @keydown.esc="closeMood">
+      <view class="habit-modal-mask" aria-hidden="true" @tap="closeMood" />
+      <view class="habit-modal mood-modal mood-edit-modal" role="dialog" aria-modal="true" :aria-label="moodDraft.id ? '编辑心情记录' : '新增心情记录'">
+        <view class="habit-modal-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" /><text>{{ moodDraft.id ? '编辑心情记录' : '新增心情记录' }}</text><button aria-label="关闭" @tap="closeMood"><Icon name="X" :size="18" /></button></view>
+        <view class="mood-modal-body mood-edit-body">
+          <FeatureDisabledBanner v-if="featureDisabled" />
+                    <LocalSaveSwitch
+            v-model="moodSaveLocal"
+            :disabled="moodDraft.source === 'local' || moodReadOnly"
+            label="保存在本机"
+            :show-hint="false"
+            compact
+          />
+          <text v-if="moodReadOnly" class="data-hint">这条云端历史记录仅供查看；云端只允许修改近 7 日。</text>
+                    <view class="mood-date-row">
+            <text class="mood-date-label">记录日期 <text>*</text></text>
+            <DatePickerField
+              v-model="moodDraft.date"
+              class="mood-date-field"
+              hide-label
+              compact
+              disable-future
+              :clearable="false"
+              placeholder="选择日期"
+            >
+              <template #trigger="{ toggle, display, open }">
+                <view
+                  class="mood-date-trigger"
+                  :class="{ disabled: moodReadOnly, open }"
+                  role="button"
+                  :aria-expanded="open"
+                  aria-label="记录日期"
+                  @tap.stop="moodReadOnly || toggle()"
+                >
+                  <text>{{ display || '选择日期' }}</text>
+                  <Icon name="CalendarDays" :size="16" />
+                </view>
+              </template>
+            </DatePickerField>
+          </view>
+          <text class="habit-field-label">今天的心情</text>
+          <view class="mood-choice-row" role="radiogroup" aria-label="今天的心情">
+            <button
+              v-for="item in moodOptions"
+              :key="item.value"
+              class="mood-choice"
+              :class="{ selected: moodDraft.mood === item.value }"
+              role="radio"
+              :aria-checked="moodDraft.mood === item.value"
+              :aria-label="item.label"
+              :disabled="moodReadOnly"
+              @tap="moodDraft.mood = item.value"
+            >
+              <view class="mood-choice-glyph">
+                <image class="mood-choice-icon" :src="themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/' + item.value + '.jpg' : moonActive ? '/static/themes/moon/' + item.value + '.png' : item.icon" mode="aspectFit" />
+              </view>
+              <text class="mood-choice-label">{{ item.shortLabel }}</text>
+            </button>
+          </view>
+          <text class="habit-field-label">今天发生了什么</text>
+          <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="moodDraft.note" class="mood-textarea" maxlength="2000" :disabled="moodReadOnly" placeholder="想写就写，不必组织语言。" />
+          <text class="habit-field-label">一件值得肯定的小事</text>
+          <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="moodDraft.credit" class="mood-textarea" maxlength="1000" :disabled="moodReadOnly" placeholder="再小的事，也值得记下来。" />
+          <text v-if="error" class="form-error" role="alert">{{ error }}</text>
+        </view>
+                <view class="habit-modal-foot mood-modal-foot">
+          <button class="habit-cancel" @tap="closeMood">{{ moodReadOnly ? '关闭' : '取消' }}</button>
+          <button v-if="!moodReadOnly" class="habit-save" :disabled="busy" @tap="saveMood">保存记录</button>
+        </view>
+      </view>
+    </view>
+    <view v-if="mode === 'plan' && planEditing" class="habit-modal-backdrop">
+      <view class="habit-modal-mask" aria-hidden="true" @tap="closePlan" />
+      <view class="habit-modal mood-modal plan-modal" role="dialog" aria-modal="true" :aria-label="planDraft.id ? '编辑每日生活计划' : '新增每日生活计划'">
+        <view class="habit-modal-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" /><text>{{ planDraft.id ? '编辑每日生活计划' : '新增每日生活计划' }}</text><button aria-label="关闭" @tap="closePlan"><Icon name="X" :size="18" /></button></view>
+        <view class="mood-modal-body plan-modal-body">
+          <FeatureDisabledBanner v-if="featureDisabled" />
+          <LocalSaveSwitch
+            v-model="planSaveLocal"
+            :disabled="planDraft.source === 'local'"
+            :show-hint="false"
+            compact
+          />
+
+          <view class="plan-inline-field" :class="{ open: planCategoryOpen }">
+            <text class="plan-inline-label">事项分类</text>
+            <button
+              class="plan-inline-trigger"
+              :aria-expanded="planCategoryOpen"
+              aria-label="选择事项分类"
+              @tap="togglePlanCategory"
+            >
+              <text>{{ planDraft.category || '生活' }}</text>
+              <text class="plan-inline-caret">{{ planCategoryOpen ? '▴' : '▾' }}</text>
+            </button>
+            <view v-if="planCategoryOpen" class="plan-category-mask" @tap="planCategoryOpen = false" />
+            <view v-if="planCategoryOpen" class="plan-category-panel" role="listbox" aria-label="事项分类" @tap.stop>
+              <view class="plan-category-rail">
+                <text class="plan-category-rail-title">分类</text>
+                <text class="plan-category-rail-item active">日常</text>
+              </view>
+              <view class="plan-category-options">
+                <button
+                  v-for="category in planCategories"
+                  :key="category"
+                  class="plan-category-option"
+                  :class="{ selected: (planDraft.category || '生活') === category }"
+                  role="option"
+                  :aria-selected="(planDraft.category || '生活') === category"
+                  @tap="choosePlanCategory(category)"
+                >{{ category }}</button>
+              </view>
+            </view>
+          </view>
+
+                    <view @tap="planCategoryOpen = false">
+<DatePickerField
+            v-model="planDraft.date"
+            v-model:time-value="planDraft.time"
+            class="plan-date-field"
+            label="计划日期"
+            inline
+            compact
+            show-time
+            time-optional
+            @timeopen="planTimePicking = true"
+            :clearable="false"
+            placeholder="选择日期与时间"
+          />
+          </view>
+
+          <view class="plan-important-row compact">
+            <text class="habit-field-label">设为当天重要事项（最多三项）</text>
+            <view class="plan-important-switch">
+              <switch :checked="planDraft.important" :color="themeClass === 'hz-theme-sea-v1' ? '#00635f' : themeClass === 'hz-theme-sunny-v1' ? '#b53125' : moonActive ? '#7851ae' : '#577b60'" @change="planDraft.important = $event.detail.value" />
+            </view>
+          </view>
+
+          <text class="habit-field-label">想完成的事情 <text>*</text></text>
+          <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="planDraft.title" class="mood-textarea plan-title-textarea" maxlength="80" placeholder="写下一件想完成的事" />
+          <text v-if="error" class="form-error" role="alert">{{ error }}</text>
+        </view>
+        <view class="habit-modal-foot"><button @tap="closePlan">取消</button><button class="habit-save" :disabled="busy" @tap="savePlan()">保存</button></view>
+      </view>
+    </view>
+    <TimePickerSheet v-if="mode === 'plan' && planEditing && planTimePicking" :value="planDraft.time" @close="planTimePicking = false" @confirm="planDraft.time = $event; planTimePicking = false" />
+  </view>

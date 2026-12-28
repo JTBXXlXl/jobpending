@@ -1,0 +1,25 @@
+
+.hz-theme-default-v1 .channel-field,
+.hz-theme-default-v1.channel-field{position:relative;display:block;box-sizing:border-box;flex:1 1 auto;min-width:0;width:100%}
+.hz-theme-default-v1 .channel-field.is-open,
+.hz-theme-default-v1.channel-field.is-open{z-index:80}
+.hz-theme-default-v1 .channel-mask,
+.hz-theme-default-v1.channel-mask{position:fixed;inset:0;z-index:1;background:rgba(37,53,28,0.14)}
+.hz-theme-default-v1 .channel-control,
+.hz-theme-default-v1.channel-control{position:relative;z-index:2;display:flex;align-items:center;box-sizing:border-box;min-height:75rpx;border:2rpx solid #dfe6dc;border-radius:16rpx;background:#fff}
+.hz-theme-default-v1 .channel-control input,
+.hz-theme-default-v1.channel-control input{flex:1 1 auto;box-sizing:border-box;width:0;min-width:0;min-height:71rpx;margin:0;padding:14rpx 0 14rpx 20rpx;border:0;border-radius:0;background:transparent;color:#34463b;font-size:26rpx;line-height:1.35}
+.hz-theme-default-v1 .channel-toggle,
+.hz-theme-default-v1.channel-toggle{display:flex;align-items:center;justify-content:center;flex:0 0 72rpx;min-height:71rpx;margin:0;padding:0;border:0;background:transparent;color:#8a9680;font-size:22rpx}
+.hz-theme-default-v1 .channel-options,
+.hz-theme-default-v1.channel-options{position:absolute;top:calc(100% + 8rpx);left:0;right:0;z-index:3;max-height:200rpx;overflow-x:hidden;overflow-y:auto;border:2rpx solid #dfe5d7;border-radius:14rpx;background:#fff;box-shadow:0 12rpx 36rpx #25351c22}
+.hz-theme-default-v1 .channel-option,
+.hz-theme-default-v1.channel-option{width:100%;margin:0;padding:20rpx 22rpx;border:0;border-bottom:2rpx solid #eef1e8;border-radius:0;background:#fff;color:#46513f;font-size:26rpx;line-height:1.4;text-align:left}
+.hz-theme-default-v1 .channel-option:last-child,
+.hz-theme-default-v1.channel-option:last-child{border-bottom:0}
+.hz-theme-default-v1 .channel-option[aria-selected="true"],
+.hz-theme-default-v1.channel-option[aria-selected="true"]{background:#eef4ea;color:#4f8061;font-weight:600}
+.hz-theme-default-v1 .channel-toggle::after,
+.hz-theme-default-v1.channel-toggle::after,
+.hz-theme-default-v1 .channel-option::after,
+.hz-theme-default-v1.channel-option::after{border:0}

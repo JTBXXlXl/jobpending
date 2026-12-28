@@ -1,0 +1,132 @@
+
+  <view :class="themeClass" class="page home-page">
+    <text v-if="moonActive" class="moon-wordmark">月亮修理铺</text>
+    <view class="home-intro">
+      <view class="home-intro-main">
+        <view class="home-greeting-line">
+          <text class="home-greeting">{{ greeting.label }}</text>
+          <image class="home-sun-icon" :src="moonActive ? '/static/themes/moon/moon.png' : greetingIconPath" mode="aspectFit" />
+        </view>
+        <view class="home-intro-actions">
+          <button class="home-notice-button" aria-label="查看站内信" @tap="openNotices"><Icon name="Bell" :size="21" /></button>
+          <button class="home-plan-button" @tap="openFollowups"><Icon name="CalendarDays" :size="16" /> 我的计划</button>
+        </view>
+      </view>
+      <text class="home-subtitle">今天想先做哪件事？一件一件来。</text>
+    </view>
+
+    <button v-if="showGuide && guideStep < 0" class="home-plan-button guide-entry" style="width:100%;height:84rpx;margin:0 0 20rpx;background:#fff2c3;color:#173748;border-radius:20rpx;font-size:28rpx" @tap="startGuide">新手引导  ›</button>
+    <view class="home-hero">
+      <view class="home-hero-copy">
+        <view class="home-hero-top">
+          <text class="home-hero-kicker">● 留一点空档，给自己</text>
+          <view class="home-hero-date" aria-label="今天日期">
+            <text class="home-hero-date-main">{{ dayParts.date }}</text>
+            <text class="home-hero-date-week">{{ dayParts.weekday }}</text>
+          </view>
+        </view>
+        <view class="home-hero-title"><text>暂时停一停，</text><text>也是生活的一部分。</text></view>
+        <text class="home-hero-desc">准备下一步，也别忘了过好今天。</text>
+        <button class="home-hero-button" @tap="openFollowups">安排一下今天 ›</button>
+      </view>
+      <image class="home-hero-scene" :src="themeClass === 'hz-theme-sea-v1' ? '/static/themes/sea/station.jpg' : themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/ride.jpg' : moonActive ? '/static/themes/moon/roof.jpeg' : '/static/icons/quiet-scene-home.png'" mode="aspectFit" aria-hidden="true" />
+    </view>
+
+    <view v-if="error === '请先登录'" class="home-login-card">
+      <view class="home-login-top">
+        <view class="home-login-icon"><Icon name="BriefcaseBusiness" :size="22" /></view>
+        <text class="home-login-eyebrow">你的求职记录</text>
+      </view>
+      <text class="home-login-title">每一步，都有迹可循</text>
+      <text class="home-login-desc">登录后查看投递卡与待跟进，接着记录你的下一步。</text>
+      <button class="home-login-button" @tap="goLogin">去登录</button>
+    </view>
+    <view v-else-if="error" class="form-error">{{ error }}</view>
+
+    <view class="home-section-head">
+      <text>今天的小小进展</text>
+      <text class="home-section-note">每一步，都算数</text>
+    </view>
+
+    <view class="home-overview" :class="{ 'is-loading': overviewLoading }" :aria-busy="overviewLoading" aria-label="今天的小小进展">
+      <button :disabled="overviewLoading || !dashboard" class="home-overview-card" @tap="openFollowups">
+        <text class="home-card-label">今日计划</text>
+        <view class="home-card-number">{{ overviewLoading ? '—' : dashboard ? overviewNumbers[0] : '—' }} <text>项</text></view>
+        <view class="home-card-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-small" src="/static/themes/sea/calendar.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-small" src="/static/themes/sunny/calendar.jpg" /><image v-else-if="moonActive" class="moon-art-icon small" mode="aspectFit" src="/static/themes/moon/calendar.png" /><Icon v-else name="HomeListTodo" :size="29.4" /></view>
+        <text class="home-card-foot">今天未完成事项</text>
+      </button>
+      <button :disabled="overviewLoading || !dashboard" class="home-overview-card" @tap="goTab('cards')">
+        <text class="home-card-label">求职进度</text>
+        <view class="home-card-number">{{ overviewLoading ? '—' : dashboard ? overviewNumbers[1] : '—' }} <text>张</text></view>
+        <view class="home-card-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-small" src="/static/themes/sea/case.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-small" src="/static/themes/sunny/letter.jpg" /><image v-else-if="moonActive" class="moon-art-icon small" mode="aspectFit" src="/static/themes/moon/list.png" /><Icon v-else name="HomeBriefcaseBusiness" :size="29.4" /></view>
+        <text class="home-card-foot">{{ overviewLoading || !dashboard ? '本周进展' : `本周 ${overviewNumbers[3]} 张有进展` }}</text>
+      </button>
+      <button :disabled="overviewLoading || !dashboard" class="home-overview-card" @tap="goTab('cards')">
+        <text class="home-card-label">本周新增</text>
+        <view class="home-card-number">{{ overviewLoading ? '—' : dashboard ? overviewNumbers[2] : '—' }} <text>张</text></view>
+        <view class="home-card-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-small" src="/static/themes/sea/ticket.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-small" src="/static/themes/sunny/bird.jpg" /><image v-else-if="moonActive" class="moon-art-icon small" mode="aspectFit" src="/static/themes/moon/letter.png" /><Icon v-else name="HomeNewThisWeek" :size="29.4" /></view>
+        <text class="home-card-foot">新建的投递卡</text>
+      </button>
+      <button :disabled="overviewLoading || !dashboard" class="home-overview-card" @tap="openCards('updated_this_week')">
+        <text class="home-card-label">本周有进展</text>
+        <view class="home-card-number">{{ overviewLoading ? '—' : dashboard ? overviewNumbers[3] : '—' }} <text>张</text></view>
+        <view class="home-card-icon"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-small" src="/static/themes/sea/skills.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-small" src="/static/themes/sunny/skills.jpg" /><image v-else-if="moonActive" class="moon-art-icon small" mode="aspectFit" src="/static/themes/moon/books.png" /><Icon v-else name="HomeUpdatedThisWeek" :size="29.4" /></view>
+        <text class="home-card-foot">查看本周更新</text>
+      </button>
+    </view>
+    <button v-if="error && error !== '请先登录'" class="outline-button" @tap="load">重新加载统计</button>
+
+    <view class="home-section-head">
+      <text>随手记一下</text>
+      <text class="home-section-note">让进展有迹可循</text>
+    </view>
+    <view class="home-shortcuts">
+      <button :class="{ 'guide-focus': guideTarget === 'apply' }" @tap="guideStep >= 0 ? showDemo() : createCard()">
+        <view class="home-icon-box"><Icon name="Plus" :size="20" /></view>
+        <text>记录一次投递</text>
+      </button>
+      <button :class="{ 'guide-focus': guideTarget === 'progress' }" @tap="guideStep >= 0 ? showDemo() : goTab('cards')">
+        <view class="home-icon-box warm"><Icon name="Pencil" :size="20" /></view>
+        <text>记录岗位进展</text>
+      </button>
+      <button :class="{ 'guide-focus': guideTarget === 'next' }" @tap="guideStep >= 0 ? showDemo() : openFollowups()">
+        <view class="home-icon-box"><Icon name="CalendarDays" :size="20" /></view>
+        <text>安排待跟进</text>
+      </button>
+      <button @tap="scrollToMood">
+        <view class="home-icon-box peach"><Icon name="Sparkles" :size="20" /></view>
+        <text>记录今日心情</text>
+      </button>
+    </view>
+
+    <view v-if="error !== '请先登录'" class="home-tasks">
+      <view class="home-tasks-head"><text>今日计划</text><button @tap="openFollowups">全部待跟进 ›</button></view>
+      <text v-if="!dashboard && !error" class="home-task-empty">正在加载待跟进动作…</text>
+      <text v-else-if="error === '请先登录'" class="home-task-empty">登录后查看待跟进动作</text>
+      <button v-else-if="error" class="home-task-add" @tap="load">加载失败，点此重试</button>
+      <view v-else-if="todayActions.length">
+        <view v-for="action in todayActions" :key="action.id" class="home-task-row">
+          <button class="home-task-check" :disabled="Boolean(busyId)" :aria-label="`完成${action.content}`" @tap="completeAction(action)"></button>
+          <button class="home-task-content" @tap="openAction(action)"><text>{{ action.content }}</text><text>{{ action.card_title || '投递卡' }} · {{ action.due_on < today ? '已逾期' : '今天' }}</text></button>
+          <text v-if="busyId === action.id" class="home-task-busy">处理中</text>
+        </view>
+      </view>
+      <text v-else class="home-task-empty">今天暂无未完成事项</text>
+      <button class="home-task-add" @tap="openFollowups">查看全部 {{ pendingCount }} 项未完成 ›</button>
+    </view>
+
+    <view id="home-mood" class="home-mood">
+      <view class="home-mood-heading"><text class="home-mood-title">此刻，心情怎么样？</text><image class="home-mood-sun" :src="moonActive ? '/static/themes/moon/moon.png' : '/static/icons/sun-home.png'" mode="aspectFit" aria-hidden="true" /></view>
+      <text class="home-mood-subtitle">不用每天都开心，真实就好。</text>
+      <FeatureDisabledBanner v-if="moodFeatureDisabled" />
+      <view class="home-mood-options">
+        <button v-for="option in moodOptions" :key="option.value" class="home-mood-option" :class="{ selected: mood === option.value }" :aria-label="`记录今天心情：${option.label}`" :disabled="moodBusy" @tap="chooseMood(option.value)"><view class="home-mood-glyph"><image class="home-mood-icon" :src="themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/' + option.value + '.jpg' : moonActive ? '/static/themes/moon/' + option.value + '.png' : option.icon" mode="aspectFit" aria-hidden="true" /></view><text>{{ option.label }}</text></button>
+      </view>
+      <text v-if="moodError" class="home-mood-error">{{ moodError }}</text>
+    </view>
+
+    <view v-if="weekly" class="home-weekly"><text>本周回顾</text><text>新增 {{ weekly.new_cards }} 张投递卡，{{ weekly.updated_cards }} 张有进展。</text><button @tap="openFollowups">查看本周待跟进 ›</button></view>
+
+  <GuideOverlay v-if="guideStep >= 0" :step="guideStep" :above="guideAbove" />
+  <BottomNav active="home" />
+  </view>

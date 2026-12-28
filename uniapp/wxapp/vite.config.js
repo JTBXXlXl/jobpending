@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { defineConfig } from 'vite'
 import uniModule from '@dcloudio/vite-plugin-uni'
+import { themeSources } from './scripts/theme-source.mjs'
 
 const uni = uniModule.default || uniModule
 
@@ -47,6 +48,6 @@ function ensureMpWeixinDependencyAnalysis() {
 }
 
 export default defineConfig({
-  plugins: [uni(), ensureMpWeixinDependencyAnalysis()],
+  plugins: [themeSources(), uni(), ensureMpWeixinDependencyAnalysis()],
   server: { proxy: { '/v1': { target: 'http://127.0.0.1:3000', changeOrigin: true } } },
 })

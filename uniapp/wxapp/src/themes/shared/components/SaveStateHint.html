@@ -1,0 +1,5 @@
+
+  <view v-if="kind !== 'idle'" class="save-state" :class="[themeClass, kind]">
+    <text class="save-state__text">{{ text }}</text>
+    <text v-if="operationId && (kind === 'processing' || kind === 'session_expired')" class="save-state__id">原操作 ID：{{ operationId }}</text>
+  </view>

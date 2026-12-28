@@ -1,0 +1,11 @@
+
+.hz-theme-moon-v1 .feature-disabled-banner,
+.hz-theme-moon-v1.feature-disabled-banner {
+  margin: 0 0 18rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 14rpx;
+  background: #d9c6f6;
+  color: #463267;
+  font-size: 22rpx;
+  line-height: 1.55;
+}

@@ -1,0 +1,15 @@
+
+.hz-theme-moon-v1.bottom-nav-space {height:calc(172rpx + env(safe-area-inset-bottom))}
+.hz-theme-moon-v1.bottom-nav {
+ position:fixed;bottom:0;left:0;right:0;z-index:90;display:flex;align-items:center;
+ padding:12rpx 10rpx calc(12rpx + env(safe-area-inset-bottom));background:#302655;
+ box-shadow:0 -6rpx 30rpx rgba(19,12,48,.32)
+}
+.hz-theme-moon-v1 .moon-clouds {position:absolute;left:0;bottom:0;width:100%;height:calc(180rpx + env(safe-area-inset-bottom));pointer-events:none}
+.hz-theme-moon-v1 .bottom-nav-item {text-shadow:0 1rpx 6rpx #271936}
+.hz-theme-moon-v1 .bottom-nav-item {display:flex;position:relative;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:2rpx;padding:0 0 9rpx;min-width:0;min-height:106rpx;color:#ede4fc;font-size:22rpx;font-weight:600;line-height:1.25}
+.hz-theme-moon-v1 .bottom-nav-icon,.hz-theme-moon-v1 .bottom-nav-add-icon {width:70rpx;height:70rpx}
+.hz-theme-moon-v1 .bottom-nav-add-icon {width:86rpx;height:86rpx;margin-top:-16rpx;filter:drop-shadow(0 0 9rpx #de9d45)}
+.hz-theme-moon-v1 .bottom-nav-item.selected {color:#ffdb8c}
+.hz-theme-moon-v1 .bottom-nav-item.selected::after {content:'';position:absolute;top:auto;bottom:0;left:30%;width:40%;height:5rpx;border-radius:8rpx;background:#ffd37c;box-shadow:0 0 10rpx #ffbb48;transform:none}
+.hz-theme-moon-v1 .bottom-nav-pressed {opacity:.7}

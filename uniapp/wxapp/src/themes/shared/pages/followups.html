@@ -1,0 +1,378 @@
+
+  <view :class="themeClass" class="page followups-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/write.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/write.jpg" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/tea.jpeg" />
+    <view class="plan-intro"><text class="plan-eyebrow">ONE THING AT A TIME</text><text class="plan-title">今天，按自己的节奏来</text><button class="followups-create-button" :class="{ 'guide-focus': guideTarget === 'plan' }" @tap="guideStep >= 0 ? showDemo() : openLocalPlan()"><text v-if="themeClass === 'hz-theme-sea-v1'" class="sea-plus">＋</text><text v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-plus">＋</text><Icon v-else name="Plus" :size="17" />添加事项</button></view>
+
+    <view v-if="!loggedIn" class="followups-login-card">
+      <view class="followups-login-top">
+        <view class="followups-login-icon"><Icon name="CalendarDays" :size="22" /></view>
+        <text class="followups-login-eyebrow">你的待跟进</text>
+      </view>
+      <text class="followups-login-title">下一步，慢慢来</text>
+      <text class="followups-login-desc">登录后查看待跟进的事项，让每一步都有安排。</text>
+      <button class="followups-login-button" @tap="uni.navigateTo({url:'/pages/login/index'})">去登录</button>
+    </view>
+
+    <view v-if="reminderMessage || planReminderPending?.planId || dailyReminderPending?.planId" class="panel reminder-panel">
+      <text v-if="reminderMessage" class="hint-text" role="status">{{ reminderMessage }}</text>
+      <button v-if="planReminderPending?.planId" class="outline-button" :disabled="reminderBusy" @tap="retryPlanReminderBinding">继续设置提醒</button>
+      <button v-if="dailyReminderPending?.planId" class="outline-button" :disabled="reminderBusy" @tap="retryDailyReminderRegistration">继续设置提醒</button>
+    </view>
+    <view v-if="landingPlan" class="notification-plan" aria-label="服务通知中的计划">
+      <view class="notification-plan-label"><view class="notification-plan-dot" /><text>计划提醒</text><text class="notification-plan-source">来自服务通知</text></view>
+      <text class="notification-plan-title">{{ landingPlan.title }}</text>
+      <view class="notification-plan-date"><Icon name="CalendarDays" :size="15" /><text>{{ landingPlan.date }}{{ landingPlan.time ? ` · ${landingPlan.time}` : '' }}</text></view>
+      <view class="notification-plan-footer">
+        <text class="notification-plan-location">已定位到当天计划</text>
+        <button class="notification-plan-action" :aria-label="'查看计划：' + landingPlan.title" hover-class="notification-plan-action-pressed" @tap="openLocalPlan(landingPlan)"><text>查看计划</text><text class="notification-plan-arrow" aria-hidden="true">↗</text></button>
+      </view>
+    </view>
+
+      <view v-if="error && error !== '请先登录'" class="form-error">{{ error }}</view>
+      <view v-if="localError" class="form-error" role="alert">{{ localError }}</view>
+      <view v-if="lastOperationId" class="panel">
+        <text class="hint-text">原操作 ID：{{ lastOperationId }}</text>
+        <button class="outline-button" style="margin-top:16rpx" @tap="refreshLastOperation">查询原操作状态</button>
+      </view>
+
+      <view class="panel week-panel" :class="{ open: weekCalendarOpen }" @tap="onWeekPanelBlankTap">
+        <view class="week-heading">
+          <button
+            class="week-nav"
+            hover-class="tap-fast-hover"
+            hover-start-time="0"
+            hover-stay-time="60"
+            aria-label="上一周"
+            @tap.stop="moveWeek(-7)"
+          >‹</button>
+          <view class="week-heading-main">
+            <button
+              class="week-month-title"
+              :class="{ open: weekCalendarOpen }"
+              hover-class="tap-fast-hover"
+              hover-start-time="0"
+              hover-stay-time="60"
+              :aria-expanded="weekCalendarOpen"
+              aria-label="展开或收起月份日历"
+              @tap.stop="toggleWeekCalendar"
+            >{{ monthLabel }}</button>
+            <button
+              class="week-today-link"
+              hover-class="tap-fast-hover"
+              hover-start-time="0"
+              hover-stay-time="60"
+              @tap.stop="selectedDay = today; closeWeekCalendar()"
+            >回到今天</button>
+          </view>
+          <button
+            class="week-nav"
+            hover-class="tap-fast-hover"
+            hover-start-time="0"
+            hover-stay-time="60"
+            aria-label="下一周"
+            @tap.stop="moveWeek(7)"
+          >›</button>
+        </view>
+        <view class="week-body">
+          <view class="week-strip" :class="{ collapsed: weekCalendarOpen }" :aria-hidden="weekCalendarOpen">
+            <button
+              v-for="(day, index) in week"
+              :key="day"
+              class="week-day"
+              hover-class="tap-fast-hover"
+              hover-start-time="0"
+              hover-stay-time="60"
+              :class="{ selected: selectedDay === day, today: day === today }"
+              :disabled="weekCalendarOpen"
+              @tap.stop="selectWeekDay(day)"
+            >
+              <text class="weekday">{{ weekdayLabels[index] }}</text>
+              <text class="daynum">{{ Number(day.slice(-2)) }}</text>
+              <view class="dot" :class="{ filled: hasActionOn(day) }"></view>
+            </button>
+          </view>
+          <view v-show="weekCalendarOpen" class="week-month-expand" @tap.stop>
+            <DatePickerField
+              v-model="selectedDay"
+              class="week-date-picker"
+              label="选择日期"
+              hide-label
+              hide-trigger
+              compact
+              :clearable="false"
+              :marked-dates="markedDates"
+              :default-open="weekCalendarOpen"
+              @open-change="onWeekPickerOpenChange"
+              @month-change="loadActionMarks"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="panel plan-list" :aria-busy="dayItemsLoading">
+        <view v-if="calendarMarksError" class="form-error" role="alert">{{ calendarMarksError }} <button class="text-button" @tap="loadCalendarCloudPlans">重试</button></view>
+        <view v-if="marksError || historyError" class="form-error" role="alert">{{ marksError || historyError }} <button class="text-button" @tap="loadActionMarks(); loadActionHistory()">重试</button></view>
+        <view class="row-between">
+          <text class="section-title-text">{{ listTitle }}</text>
+          <text class="pill">{{ dayItemsLoading ? '— / —' : `${historicalActions.length + mergedDayPlans.filter(item => item.done).length} / ${selectedActions.length + historicalActions.length + mergedDayPlans.length}` }}</text>
+        </view>
+        <view class="plan-category-tabs"><button v-for="item in categories" :key="item" :class="{ active: category === item }" @tap="category = item">{{ item }}</button></view>
+
+        <view v-if="dayItemsLoading" class="day-items-loading" role="status" aria-label="正在加载今日事项"><view class="day-items-spinner" aria-hidden="true"></view></view>
+        <template v-else>
+        <view v-if="filteredActions.length || filteredLocalPlans.length">
+          <view v-for="item in filteredLocalPlans" :key="item.id">
+            <view class="check-row" :class="{ 'plan-done': item.done }"><button class="checkbox" :class="{ done: item.done }" :aria-label="item.done ? `恢复${item.title}` : `完成${item.title}`" @tap="finishLocal(item)"><Icon v-if="item.done" name="PlanCheckWhite" :size="14" /></button><view class="action-body"><text class="action-title">{{ item.title }}</text></view><button class="plan-edit-button" :aria-label="`编辑${item.title}`" @tap="openLocalPlan(item)"><Icon name="PlanPencil" :size="13" /></button></view>
+          </view>
+          <view v-for="action in filteredActions" :key="action.id" class="action-card"
+              :class="{ 'picker-open': openDueActionId === action.id }"
+            >
+              <view class="check-row action-card-row">
+                <button class="checkbox" :disabled="busyId === action.id" aria-label="完成动作" @tap="command(action, 'complete')"></button>
+                <view class="action-body">
+                  <text class="action-title">{{ action.content }}</text>
+                  <view class="action-schedule-row">
+                    <FollowupDate :due-on="action.due_on" :disabled="busyId === action.id" @edit="openReschedule(action)" />
+                  </view>
+                </view>
+                <button class="plan-edit-button" :aria-label="`查看${action.content}`" @tap="openCard(action)"><Icon name="PlanPencil" :size="13" /></button>
+                <button class="mini-button" :disabled="busyId === action.id" @tap="command(action, 'complete')">完成</button>
+              </view>
+          </view>
+        </view>
+        <view v-if="filteredHistoricalActions.length" class="history-list">
+          <text class="section-title-text">历史跟进</text>
+          <view v-for="action in filteredHistoricalActions" :key="action.id" class="check-row plan-done action-done-row">
+            <view class="action-body">
+              <text class="action-title">{{ action.content }}</text>
+              <text class="action-sub">{{ action.card_title || '投递卡' }} · {{ historyOperationLabel(action) }}</text>
+            </view>
+            <button class="plan-edit-button" :aria-label="`查看${action.content}`" @tap="openCard(action)"><Icon name="ChevronRight" :size="13" /></button>
+          </view>
+        </view>
+        <view v-if="!filteredActions.length && !filteredLocalPlans.length && !filteredHistoricalActions.length && !historyLoading && !historyError && !error && !localError" class="empty-state">
+          <text class="empty-text">这一天，还可以自由安排。</text>
+          <button class="text-button" @tap="openLocalPlan">添加事项</button>
+        </view>
+        </template>
+      </view>
+
+      <view class="panel plan-learning">
+        <view class="section-heading">
+          <text class="section-title">本周学一点</text>
+          <button class="text-button" @tap="startLearning">{{ learning ? '查看' : '添加计划' }} <Icon name="ChevronRight" :size="14" /></button>
+        </view>
+        <template v-if="learning">
+          <text class="learning-title">{{ learning.title }}</text>
+          <text v-if="learning.detail" class="learning-detail">{{ learning.detail }}</text>
+          <view class="progress-bar"><view class="fill" :style="{ width: learningProgress + '%' }"></view></view>
+          <view class="row-between">
+            <text class="side-caption">已完成 {{ learning.completed }} / {{ learning.target }} 次</text>
+            <button v-if="learning.completed < learning.target" class="text-button" :disabled="busyLife" @tap="finishLearning">完成一次</button>
+          </view>
+        </template>
+        <text v-else class="empty-inline">想学的内容，可以先记在这里。</text>
+      </view>
+
+      <view v-if="loggedIn" class="panel">
+        <view class="section-heading">
+          <text class="section-title">本周进展</text>
+          <text class="muted">{{ weekly ? `${weekly.week_start} — ${weekly.week_end}` : `待处理 ${dueCount} 项` }}</text>
+        </view>
+        <text class="review-copy">
+          {{ weekly
+            ? `新增 ${weekly.new_cards} 张投递卡，${weekly.updated_cards} 张有进展。`
+            : `当前共有 ${dueCount} 项待跟进，其中逾期 ${overdueCount} 项。` }}
+        </text>
+        <view class="progress-bar"><view class="fill" :style="{ width: progressWidth + '%' }"></view></view>
+        <text class="side-caption">本周待处理 {{ dueCount }} 项</text>
+      </view>
+
+      <view class="panel">
+        <view class="section-heading">
+          <text class="section-title">待跟进求职进度动作</text>
+          <Icon name="BriefcaseBusiness" :size="22" />
+        </view>
+        <template v-if="loggedIn">
+          <button
+            v-for="action in upcomingActions"
+            :key="action.id"
+            class="followup-item"
+            @tap="openCard(action)"
+          >
+            <view class="item-main">
+              <text class="item-title">{{ action.card_title || action.content }}</text>
+              <text class="item-sub">{{ action.card_title ? action.content : ('计划 ' + action.due_on) }}</text>
+            </view>
+            <text class="item-date">{{ action.due_on === today ? '今天' : action.due_on.slice(5) }}</text>
+          </button>
+          <text v-if="!upcomingActions.length" class="empty-inline">暂时没有之后要做的事。</text>
+        </template>
+        <view v-else class="empty-state">
+          <text class="empty-text">登录后可查看投递跟进。</text>
+          <button class="text-button" @tap="uni.navigateTo({url:'/pages/login/index'})">去登录</button>
+        </view>
+      </view>
+      <view class="panel plan-care">
+        <view class="section-heading">
+          <text class="section-title">照顾自己，不用等到有空</text>
+          <button class="text-button" @tap="uni.navigateTo({url:'/pages/life/index?tool=habit'})">习惯记录 <Icon name="ChevronRight" :size="14" /></button>
+        </view>
+        <view v-if="habits.length" class="habit-grid">
+          <button
+            v-for="item in habits.slice(0, 4)"
+            :key="item.id"
+            :class="{ checked: habitCheckedDays(item).includes(today) }"
+            @tap="toggleLocalHabit(item)"
+          >
+            <Icon :name="item.icon || 'ToolHeart'" :size="20" />
+            <view><text>{{ item.title }}</text><text class="habit-goal">{{ item.goal }}</text></view>
+            <Icon :name="habitCheckedDays(item).includes(today) ? 'PlanCheck' : 'Plus'" :size="15" />
+          </button>
+        </view>
+        <view v-else class="habit-empty-row">
+          <text>还没有自己的习惯。</text>
+          <button class="text-button" @tap="uni.navigateTo({url:'/pages/life/index?tool=habit'})">去添加 ›</button>
+        </view>
+      </view>
+    <view v-if="rescheduleAction" class="reschedule-backdrop" @tap="cancelReschedule">
+      <view class="reschedule-dialog" role="dialog" aria-modal="true" aria-label="修改计划日期" @tap.stop @keydown.esc.stop="cancelReschedule">
+        <text class="reschedule-heading">修改日期</text>
+        <text class="reschedule-caption">{{ rescheduleAction.content }}</text>
+        <DatePickerField v-model="rescheduleDate" hide-trigger default-open embedded :clearable="false" label="选择日期" />
+        <text v-if="error" class="form-error" role="alert">{{ error }}</text>
+        <view class="reschedule-footer">
+          <button class="reschedule-cancel" :disabled="Boolean(busyId)" @tap="cancelReschedule">取消</button>
+          <button class="reschedule-save" :disabled="Boolean(busyId) || !rescheduleDate" @tap="saveReschedule">{{ busyId ? '保存中…' : '保存' }}</button>
+        </view>
+      </view>
+    </view>
+    <view v-if="planEditing" class="plan-modal-backdrop" @tap="closeLocalPlan">
+      <view class="plan-modal plan-edit-modal" role="dialog" aria-modal="true" :aria-label="planDraft.id ? '编辑每日生活计划' : '新增每日生活计划'" @tap.stop>
+        <view class="plan-modal-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" />
+          <text>{{ planDraft.id ? '编辑每日生活计划' : '新增每日生活计划' }}</text>
+          <button aria-label="关闭" @tap="closeLocalPlan"><Icon name="X" :size="18" /></button>
+        </view>
+        <view class="plan-modal-body plan-edit-body">
+          <FeatureDisabledBanner v-if="featureDisabled" />
+          <LocalSaveSwitch
+            :model-value="planSaveLocal"
+            @update:model-value="onPlanSaveLocalChange"
+            :disabled="planDraft.source === 'local'"
+            :show-hint="false"
+            compact
+          />
+
+          <view class="plan-inline-field" :class="{ open: planCategoryOpen }">
+            <text class="plan-inline-label">事项分类</text>
+            <button
+              class="plan-inline-trigger"
+              :aria-expanded="planCategoryOpen"
+              aria-label="选择事项分类"
+              @tap="togglePlanCategory"
+            >
+              <text>{{ planDraft.category || '生活' }}</text>
+              <text class="plan-inline-caret">{{ planCategoryOpen ? '▴' : '▾' }}</text>
+            </button>
+            <view v-if="planCategoryOpen" class="plan-category-mask" @tap="planCategoryOpen = false" />
+            <view v-if="planCategoryOpen" class="plan-category-panel" role="listbox" aria-label="事项分类" @tap.stop>
+              <view class="plan-category-rail">
+                <text class="plan-category-rail-title">分类</text>
+                <text class="plan-category-rail-item active">日常</text>
+              </view>
+              <view class="plan-category-options">
+                <button
+                  v-for="item in planCategories"
+                  :key="item"
+                  class="plan-category-option"
+                  :class="{ selected: (planDraft.category || '生活') === item }"
+                  role="option"
+                  :aria-selected="(planDraft.category || '生活') === item"
+                  @tap="choosePlanCategory(item)"
+                >{{ item }}</button>
+              </view>
+            </view>
+          </view>
+
+          <view class="plan-date-wrap" @tap="planCategoryOpen = false">
+            <DatePickerField
+              v-model="planDraft.date"
+              v-model:time-value="planDraft.time"
+              class="plan-date-field"
+              label="计划日期"
+              inline
+              compact
+              show-time
+              time-optional
+              @timeopen="planTimePicking = true"
+              :clearable="false"
+              placeholder="选择日期与时间"
+            />
+          </view>
+
+          <text class="plan-field-label" @tap="planCategoryOpen = false">想完成的事情 <text>*</text></text>
+          <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="planDraft.title" class="plan-textarea plan-title-textarea" maxlength="80" placeholder="写下一件想完成的事" @tap="planCategoryOpen = false" />
+
+          <view class="plan-important-row compact" @tap="planCategoryOpen = false">
+            <text class="plan-field-label">设为当天重要事项（最多三项）</text>
+            <view class="plan-important-switch">
+              <switch :checked="planDraft.important" :color="themeClass === 'hz-theme-sea-v1' ? '#00635f' : themeClass === 'hz-theme-sunny-v1' ? '#b53125' : moonActive ? '#7851ae' : '#577b60'" @change="planDraft.important = $event.detail.value" />
+            </view>
+          </view>
+          <view v-if="localError" class="plan-form-error" role="alert">{{ localError }}</view>
+        </view>
+        <view class="plan-modal-foot">
+          <button class="plan-cancel" @tap="closeLocalPlan">取消</button>
+          <button class="plan-save" :disabled="busyLife" @tap="saveLocalPlan()">保存</button>
+        </view>
+      </view>
+    </view>
+    <TimePickerSheet v-if="planEditing && planTimePicking" :value="planDraft.time" @close="planTimePicking = false" @confirm="planDraft.time = $event; planTimePicking = false" />
+    <view v-if="learningEditing" class="plan-modal-backdrop" @tap="closeLearning">
+      <view class="plan-modal learning-modal" role="dialog" aria-modal="true" :aria-label="learning ? '编辑本周学习计划' : '添加本周学习计划'" @tap.stop>
+        <view class="plan-modal-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/ticket.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/bird.jpg" mode="aspectFit" />
+          <text>{{ learning ? '编辑本周学习' : '添加本周学习' }}</text>
+          <button aria-label="关闭" @tap="closeLearning"><Icon name="X" :size="18" /></button>
+        </view>
+        <view class="plan-modal-body learning-modal-body">
+          <FeatureDisabledBanner v-if="featureDisabled" />
+          <LocalSaveSwitch
+            v-model="learningSaveLocal"
+            :disabled="learning?.source === 'local'"
+            :show-hint="false"
+            compact
+          />
+          <text class="plan-field-label">本周学习内容 <text>*</text></text>
+          <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''"
+            v-model="learningDraft.title"
+            class="learning-modal-input"
+            maxlength="100"
+            placeholder="写下本周想学的内容"
+          />
+          <text class="plan-field-label">补充说明</text>
+          <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''"
+            v-model="learningDraft.detail"
+            class="learning-modal-textarea"
+            maxlength="200"
+            placeholder="可选，补充进度或资源"
+          />
+          <text class="plan-field-label">学习次数 <text>*</text></text>
+          <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''"
+            v-model="learningDraft.target"
+            class="learning-modal-input learning-modal-target"
+            type="number"
+            placeholder="1 至 30"
+          />
+          <text v-if="localError" class="form-error" role="alert">{{ localError }}</text>
+        </view>
+        <view class="plan-modal-foot">
+          <button class="plan-cancel" @tap="closeLearning">取消</button>
+          <button class="plan-save" :disabled="busyLife" @tap="saveLearning">保存学习</button>
+        </view>
+      </view>
+    </view>
+
+  <GuideOverlay v-if="guideStep >= 0" :step="guideStep" :above="guideAbove" />
+  <BottomNav active="followups" />
+  </view>

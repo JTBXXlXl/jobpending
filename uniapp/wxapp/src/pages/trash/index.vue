@@ -1,4 +1,18 @@
 <script setup>
+import { themeClass, moonActive } from '../../themes/runtime.js'
+import { nativePromptColors } from '../../themes/default/v1/native.js'
+
+// #ifdef MP-WEIXIN
+// 在页面显式注册，确保编译器生成两个分享能力声明。
+import { onLoad as onShareEntryLoad, onShow as onShareMenuShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { appMessageShare, timelineShare } from '../../lib/app-share.js'
+import { showAppShareMenu, openTimelineEntry } from '../../platform.js'
+onShareEntryLoad(openTimelineEntry)
+onShareMenuShow(showAppShareMenu)
+onShareAppMessage(appMessageShare)
+onShareTimeline(timelineShare)
+// #endif
+
 import { ref } from 'vue'
 import { onShow, onHide } from '@dcloudio/uni-app'
 import Icon from '../../components/Icon.vue'
@@ -148,7 +162,7 @@ function confirmDiscard(card) {
     title: '彻底删除？',
     content: '删除后无法从回收站恢复。系统仍会按原清理期限处理底层数据。',
     confirmText: '彻底删除',
-    confirmColor: '#a85248',
+    confirmColor: nativePromptColors.discardCard,
     cancelText: '再想想',
     success: (result) => {
       if (result.confirm) discard(card)
@@ -211,184 +225,9 @@ onHide(() => {
 })
 </script>
 
-<template>
-  <view class="page trash-page">
-    <view v-if="!loggedIn || error === '请先登录'" class="login-panel">
-      <view class="login-icon"><Icon name="RecycleBin" :size="22" /></view>
-      <text class="login-title">登录后查看回收站</text>
-      <text class="login-desc">登录后可恢复期限内删除的投递卡。</text>
-      <button class="primary-button" @tap="uni.navigateTo({ url: '/pages/login/index' })">去登录</button>
-    </view>
+<template src="../../themes/shared/pages/trash.html"></template>
 
-    <template v-else>
-      <view v-if="error && error !== '请先登录'" class="form-error" role="alert">{{ error }}</view>
-
-      <view v-if="operation" class="status-panel">
-        <text class="status-title">{{
-          isDiscardCompleted(operation)
-            ? '已彻底删除'
-            : processingBanner(operation.status)
-        }}</text>
-        <button
-          v-if="isOperationProcessing(operation.status)"
-          class="ghost-button"
-          @tap="refreshOperation"
-        >刷新状态</button>
-      </view>
-
-      <view v-if="!deleted.length" class="empty-panel">
-        <view class="empty-icon"><Icon name="RecycleBin" :size="28" /></view>
-        <text class="empty-title">回收站是空的</text>
-        <text class="empty-desc">删除的投递卡会出现在这里。</text>
-      </view>
-
-      <view v-else class="trash-list">
-        <view v-for="card in deleted" :key="card.id" class="trash-card">
-          <view class="trash-card-main">
-            <text class="trash-card-title">{{ card.title }}</text>
-            <text class="trash-card-meta">{{ restoreDeadlineLabel(card) }}</text>
-            <text v-if="!restoreAllowed(card)" class="trash-card-warn">{{ restoreHint(card) }}</text>
-          </view>
-          <view class="trash-card-actions">
-            <button
-              class="ghost-button danger-text"
-              :disabled="busy || !discardAllowed(card)"
-              @tap="confirmDiscard(card)"
-            >彻底删除</button>
-            <button
-              class="primary-button compact"
-              :disabled="busy || !restoreAllowed(card)"
-              @tap="restore(card)"
-            >恢复</button>
-          </view>
-        </view>
-      </view>
-    </template>
-  </view>
-</template>
-
-<style scoped>
-.trash-page {
-  box-sizing: border-box;
-  min-height: 100vh;
-  padding: 12rpx 32rpx 48rpx;
-  background: #f7f6f2;
-  color: #2a372f;
-}
-.login-panel,
-.empty-panel,
-.status-panel,
-.trash-card {
-  margin-bottom: 18rpx;
-  padding: 32rpx;
-  border-radius: 22rpx;
-  background: #fffefa;
-  border: 2rpx solid #ecefe7;
-}
-.login-icon,
-.empty-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 20rpx;
-  background: #eef3ea;
-}
-.login-title,
-.empty-title {
-  display: block;
-  margin-top: 20rpx;
-  color: #2a372f;
-  font-size: 30rpx;
-  font-weight: 700;
-}
-.login-desc,
-.empty-desc {
-  display: block;
-  margin-top: 10rpx;
-  color: #7d8b7c;
-  font-size: 22rpx;
-  line-height: 1.55;
-}
-.login-panel .primary-button { margin-top: 28rpx; }
-
-.trash-card-title {
-  display: block;
-  color: #2a372f;
-  font-size: 28rpx;
-  font-weight: 650;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.trash-card-meta {
-  display: block;
-  margin-top: 10rpx;
-  color: #849182;
-  font-size: 21rpx;
-}
-.trash-card-warn {
-  display: block;
-  margin-top: 10rpx;
-  color: #a85248;
-  font-size: 21rpx;
-  line-height: 1.45;
-}
-.trash-card-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12rpx;
-  margin-top: 22rpx;
-}
-
-.primary-button,
-.ghost-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  margin: 0;
-  border-radius: 14rpx;
-  font-size: 23rpx;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.primary-button {
-  width: 100%;
-  min-height: 78rpx;
-  border: 0;
-  background: #577d61;
-  color: #fff;
-}
-.primary-button.compact {
-  width: auto;
-  min-width: 128rpx;
-  min-height: 64rpx;
-  padding: 0 24rpx;
-}
-.ghost-button {
-  width: auto;
-  min-height: 64rpx;
-  padding: 0 20rpx;
-  border: 0;
-  background: transparent;
-  color: #6f7f6d;
-}
-.ghost-button.danger-text { color: #a85248; }
-.ghost-button[disabled] { opacity: 0.45; }
-.status-title {
-  display: block;
-  color: #526656;
-  font-size: 24rpx;
-  font-weight: 650;
-}
-.status-panel .ghost-button { margin-top: 12rpx; padding: 0; }
-.form-error {
-  margin: 0 0 16rpx;
-  color: #a85248;
-  font-size: 22rpx;
-}
-.primary-button::after,
-.ghost-button::after { border: 0; }
-</style>
+<style scoped src="../../themes/default/v1/pages/trash.css"></style>
+<style scoped src="../../themes/moon/v1/pages/trash.css"></style>
+<style scoped src="../../themes/sunny/v1/pages/trash.css"></style>
+<style scoped src="../../themes/sea/v1/pages/trash.css"></style>

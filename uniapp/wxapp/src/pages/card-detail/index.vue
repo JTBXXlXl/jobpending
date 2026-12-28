@@ -1,4 +1,16 @@
 <script setup>
+import { themeClass } from '../../themes/runtime.js'
+// #ifdef MP-WEIXIN
+// 在页面显式注册，确保编译器生成两个分享能力声明。
+import { onLoad as onShareEntryLoad, onShow as onShareMenuShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { appMessageShare, timelineShare } from '../../lib/app-share.js'
+import { showAppShareMenu, openTimelineEntry } from '../../platform.js'
+onShareEntryLoad(openTimelineEntry)
+onShareMenuShow(showAppShareMenu)
+onShareAppMessage(appMessageShare)
+onShareTimeline(timelineShare)
+// #endif
+
 import { onLoad } from '@dcloudio/uni-app'
 
 onLoad(options => {
@@ -8,6 +20,4 @@ onLoad(options => {
 })
 </script>
 
-<template>
-  <view class="page"><text class="hint-text">正在打开投递卡详情…</text></view>
-</template>
+<template src="../../themes/shared/pages/card-detail.html"></template>

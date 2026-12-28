@@ -1,4 +1,26 @@
 <script setup>
+import GuideOverlay from '../../components/GuideOverlay.vue'
+import { useGuide, showDemo } from '../../lib/guide.js'
+const { current: guideStep, target: guideTarget, above: guideAbove } = useGuide('followups')
+import { themeClass, moonActive } from '../../themes/runtime.js'
+import BottomNav from '../../components/BottomNav.vue'
+import { onShow as onBottomNavShow } from '@dcloudio/uni-app'
+import { arriveAt } from '../../themes/sea/v1/rail.js'
+onBottomNavShow(() => {
+  uni.hideTabBar({ animation: false })
+  arriveAt('followups')
+})
+// #ifdef MP-WEIXIN
+// 在页面显式注册，确保编译器生成两个分享能力声明。
+import { onLoad as onShareEntryLoad, onShow as onShareMenuShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { appMessageShare, timelineShare } from '../../lib/app-share.js'
+import { showAppShareMenu, openTimelineEntry } from '../../platform.js'
+onShareEntryLoad(openTimelineEntry)
+onShareMenuShow(showAppShareMenu)
+onShareAppMessage(appMessageShare)
+onShareTimeline(timelineShare)
+// #endif
+
 import { computed, ref, watch } from 'vue'
 import { onLoad, onShow, onHide } from '@dcloudio/uni-app'
 import { coreApi } from '../../lib/core-api.js'
@@ -44,6 +66,7 @@ import DatePickerField from '../../components/DatePickerField.vue'
 import TimePickerSheet from '../../components/TimePickerSheet.vue'
 import { collectPlanMarkedDates } from '../../lib/calendar-marks.js'
 import { actionCalendarRange } from '../../lib/action-calendar.js'
+import FollowupDate from '../../components/FollowupDate.vue'
 import { formatDisplayDateTime } from '../../lib/datetime-display.js'
 
 function chinaToday() {
@@ -103,8 +126,23 @@ function selectWeekDay(day) {
   closeWeekCalendar()
 }
 
-function onDuePickerOpenChange(actionId, isOpen) {
-  openDueActionId.value = isOpen ? actionId : (openDueActionId.value === actionId ? '' : openDueActionId.value)
+const rescheduleAction = ref(null)
+const rescheduleDate = ref('')
+function openReschedule(action) {
+  if (busyId.value) return
+  rescheduleAction.value = action
+  rescheduleDate.value = action.due_on
+}
+function cancelReschedule() {
+  if (busyId.value) return
+  rescheduleAction.value = null
+  rescheduleDate.value = ''
+}
+async function saveReschedule() {
+  const action = rescheduleAction.value
+  if (!action || !rescheduleDate.value || busyId.value) return
+  dueDraft.value[action.id] = rescheduleDate.value
+  if (await command(action, 'reschedule')) cancelReschedule()
 }
 const localPlans = ref([])
 const localHabits = ref([])
@@ -401,9 +439,13 @@ const progressWidth = computed(() => {
 const listTitle = computed(() => `${Number(selectedDay.value.slice(5, 7))}月${Number(selectedDay.value.slice(8))}日今日事项`)
 const monthLabel = computed(() => `${selectedDay.value.slice(0, 7).replace('-', '年')}月`)
 let actionLoadGeneration = 0
+const actionsLoading = ref(true)
+const lifePlansLoading = ref(true)
+const dayItemsLoading = computed(() => actionsLoading.value || lifePlansLoading.value || historyLoading.value)
 async function load() {
   const generation = ++actionLoadGeneration
   const session = reminderSessionKey()
+  actionsLoading.value = hasSession()
   error.value = ''
   loggedIn.value = hasSession()
   today.value = chinaToday()
@@ -425,6 +467,8 @@ async function load() {
     dueDraft.value = Object.fromEntries(actions.value.map(action => [action.id, action.due_on]))
   } catch (problem) {
     if (generation === actionLoadGeneration && session === reminderSessionKey()) error.value = problem.message
+  } finally {
+    if (generation === actionLoadGeneration) actionsLoading.value = false
   }
 }
 
@@ -480,6 +524,7 @@ let lifeLoadGeneration = 0
 async function loadLifeCloud() {
   const generation = ++lifeLoadGeneration
   const session = reminderSessionKey()
+  lifePlansLoading.value = hasSession()
   if (!hasSession()) {
     cloudHabits.value = []
     cloudDayPlans.value = []
@@ -528,6 +573,8 @@ async function loadLifeCloud() {
     if (generation !== lifeLoadGeneration || session !== reminderSessionKey()) return
     cloudHabitsLoadOk.value = false
     localError.value = describeLifeError(problem)
+  } finally {
+    if (generation === lifeLoadGeneration) lifePlansLoading.value = false
   }
 }
 
@@ -554,6 +601,8 @@ async function loadCalendarCloudPlans() {
 }
 
 onShow(async () => {
+  actionsLoading.value = hasSession()
+  lifePlansLoading.value = hasSession()
   const nextSession = reminderSessionKey()
   loggedIn.value = hasSession()
   error.value = loggedIn.value ? '' : '请先登录'
@@ -602,7 +651,7 @@ onShow(async () => {
   await locateLandingPlan()
   if (hasSession()) await absorbAndSyncHabitChecks()
 })
-onHide(() => { actions.value = []; dueDraft.value = {}; landingPlan.value = null; historyDates.value = []; historyActions.value = []; calendarCloudPlans.value = []; calendarMarksError.value = ''; cloudDayPlans.value = []; retainedDoneActions.value = []; ++marksGeneration; ++historyGeneration; ++calendarLoadGeneration; ++actionLoadGeneration; ++lifeLoadGeneration })
+onHide(() => { rescheduleAction.value = null; rescheduleDate.value = ''; actions.value = []; dueDraft.value = {}; landingPlan.value = null; historyDates.value = []; historyActions.value = []; calendarCloudPlans.value = []; calendarMarksError.value = ''; cloudDayPlans.value = []; retainedDoneActions.value = []; ++marksGeneration; ++historyGeneration; ++calendarLoadGeneration; ++actionLoadGeneration; ++lifeLoadGeneration })
 
 function moveWeek(days) {
   const date = new Date(`${selectedDay.value}T12:00:00`)
@@ -1036,6 +1085,7 @@ async function command(action, kind) {
       openDueActionId.value = openDueActionId.value === action.id ? '' : openDueActionId.value
     }
     await load()
+    return true
   } catch (problem) {
     if (problem?.code === 'VERSION_CONFLICT') pendingOperations.delete(`${action.id}:${kind}`)
     if (problem?.code === 'ACTION_NOT_ALLOWED_IN_TERMINAL') error.value = terminalActionMessage(problem.code)
@@ -1063,784 +1113,9 @@ async function refreshLastOperation() {
 }
 </script>
 
-<template>
-  <view class="page followups-page">
-    <view class="plan-intro"><text class="plan-eyebrow">ONE THING AT A TIME</text><text class="plan-title">今天，按自己的节奏来</text><button class="followups-create-button" @tap="openLocalPlan"><Icon name="Plus" :size="17" />添加事项</button></view>
+<template src="../../themes/shared/pages/followups.html"></template>
 
-    <view v-if="!loggedIn" class="followups-login-card">
-      <view class="followups-login-top">
-        <view class="followups-login-icon"><Icon name="CalendarDays" :size="22" /></view>
-        <text class="followups-login-eyebrow">你的待跟进</text>
-      </view>
-      <text class="followups-login-title">下一步，慢慢来</text>
-      <text class="followups-login-desc">登录后查看待跟进的事项，让每一步都有安排。</text>
-      <button class="followups-login-button" @tap="uni.navigateTo({url:'/pages/login/index'})">去登录</button>
-    </view>
-
-    <view v-if="reminderMessage || planReminderPending?.planId || dailyReminderPending?.planId" class="panel reminder-panel">
-      <text v-if="reminderMessage" class="hint-text" role="status">{{ reminderMessage }}</text>
-      <button v-if="planReminderPending?.planId" class="outline-button" :disabled="reminderBusy" @tap="retryPlanReminderBinding">继续设置提醒</button>
-      <button v-if="dailyReminderPending?.planId" class="outline-button" :disabled="reminderBusy" @tap="retryDailyReminderRegistration">继续设置提醒</button>
-    </view>
-    <view v-if="landingPlan" class="panel reminder-panel">
-      <text class="section-title">通知中的计划</text>
-      <text class="hint-text">{{ landingPlan.title }} · {{ landingPlan.date }}{{ landingPlan.time ? ` ${landingPlan.time}` : '' }}</text>
-      <button class="outline-button" @tap="openLocalPlan(landingPlan)">查看这项计划</button>
-    </view>
-
-      <view v-if="error && error !== '请先登录'" class="form-error">{{ error }}</view>
-      <view v-if="localError" class="form-error" role="alert">{{ localError }}</view>
-      <view v-if="lastOperationId" class="panel">
-        <text class="hint-text">原操作 ID：{{ lastOperationId }}</text>
-        <button class="outline-button" style="margin-top:16rpx" @tap="refreshLastOperation">查询原操作状态</button>
-      </view>
-
-      <view class="panel week-panel" :class="{ open: weekCalendarOpen }" @tap="onWeekPanelBlankTap">
-        <view class="week-heading">
-          <button
-            class="week-nav"
-            hover-class="tap-fast-hover"
-            hover-start-time="0"
-            hover-stay-time="60"
-            aria-label="上一周"
-            @tap.stop="moveWeek(-7)"
-          >‹</button>
-          <view class="week-heading-main">
-            <button
-              class="week-month-title"
-              :class="{ open: weekCalendarOpen }"
-              hover-class="tap-fast-hover"
-              hover-start-time="0"
-              hover-stay-time="60"
-              :aria-expanded="weekCalendarOpen"
-              aria-label="展开或收起月份日历"
-              @tap.stop="toggleWeekCalendar"
-            >{{ monthLabel }}</button>
-            <button
-              class="week-today-link"
-              hover-class="tap-fast-hover"
-              hover-start-time="0"
-              hover-stay-time="60"
-              @tap.stop="selectedDay = today; closeWeekCalendar()"
-            >回到今天</button>
-          </view>
-          <button
-            class="week-nav"
-            hover-class="tap-fast-hover"
-            hover-start-time="0"
-            hover-stay-time="60"
-            aria-label="下一周"
-            @tap.stop="moveWeek(7)"
-          >›</button>
-        </view>
-        <view class="week-body">
-          <view class="week-strip" :class="{ collapsed: weekCalendarOpen }" :aria-hidden="weekCalendarOpen">
-            <button
-              v-for="(day, index) in week"
-              :key="day"
-              class="week-day"
-              hover-class="tap-fast-hover"
-              hover-start-time="0"
-              hover-stay-time="60"
-              :class="{ selected: selectedDay === day, today: day === today }"
-              :disabled="weekCalendarOpen"
-              @tap.stop="selectWeekDay(day)"
-            >
-              <text class="weekday">{{ weekdayLabels[index] }}</text>
-              <text class="daynum">{{ Number(day.slice(-2)) }}</text>
-              <view class="dot" :class="{ filled: hasActionOn(day) }"></view>
-            </button>
-          </view>
-          <view v-show="weekCalendarOpen" class="week-month-expand" @tap.stop>
-            <DatePickerField
-              v-model="selectedDay"
-              class="week-date-picker"
-              label="选择日期"
-              hide-label
-              hide-trigger
-              compact
-              :clearable="false"
-              :marked-dates="markedDates"
-              :default-open="weekCalendarOpen"
-              @open-change="onWeekPickerOpenChange"
-              @month-change="loadActionMarks"
-            />
-          </view>
-        </view>
-      </view>
-
-      <view class="panel plan-list">
-        <view v-if="calendarMarksError" class="form-error" role="alert">{{ calendarMarksError }} <button class="text-button" @tap="loadCalendarCloudPlans">重试</button></view>
-        <view v-if="marksError || historyError" class="form-error" role="alert">{{ marksError || historyError }} <button class="text-button" @tap="loadActionMarks(); loadActionHistory()">重试</button></view>
-        <text v-if="historyLoading" class="hint-text">正在读取历史求职动作…</text>
-        <view class="row-between">
-          <text class="section-title-text">{{ listTitle }}</text>
-          <text class="pill">{{ historicalActions.length + mergedDayPlans.filter(item => item.done).length }} / {{ selectedActions.length + historicalActions.length + mergedDayPlans.length }}</text>
-        </view>
-        <view class="plan-category-tabs"><button v-for="item in categories" :key="item" :class="{ active: category === item }" @tap="category = item">{{ item }}</button></view>
-
-        <view v-if="filteredActions.length || filteredLocalPlans.length">
-          <view v-for="item in filteredLocalPlans" :key="item.id">
-            <view class="check-row" :class="{ 'plan-done': item.done }"><button class="checkbox" :class="{ done: item.done }" :aria-label="item.done ? `恢复${item.title}` : `完成${item.title}`" @tap="finishLocal(item)"><Icon v-if="item.done" name="PlanCheckWhite" :size="14" /></button><view class="action-body"><text class="action-title">{{ item.title }}</text></view><button class="plan-edit-button" :aria-label="`编辑${item.title}`" @tap="openLocalPlan(item)"><Icon name="PlanPencil" :size="13" /></button></view>
-          </view>
-          <view v-for="action in filteredActions" :key="action.id" class="action-card"
-              :class="{ 'picker-open': openDueActionId === action.id }"
-            >
-              <view class="check-row action-card-row">
-                <button class="checkbox" :disabled="busyId === action.id" aria-label="完成动作" @tap="command(action, 'complete')"></button>
-                <view class="action-body">
-                  <text class="action-title">{{ action.content }}</text>
-                  <text class="action-sub">{{ action.card_title || '投递卡' }} · {{ action.due_on < today ? '已逾期' : action.due_on }}</text>
-                </view>
-                <button class="plan-edit-button" :aria-label="`查看${action.content}`" @tap="openCard(action)"><Icon name="PlanPencil" :size="13" /></button>
-                <button class="mini-button" :disabled="busyId === action.id" @tap="command(action, 'complete')">完成</button>
-              </view>
-              <DatePickerField
-                v-model="dueDraft[action.id]"
-                class="due-date-picker"
-                label="改期至"
-                hide-label
-                compact
-                floating
-                :clearable="false"
-                @open-change="open => onDuePickerOpenChange(action.id, open)"
-              />
-              <view class="filter-actions action-card-actions">
-                <button class="outline-button" :disabled="busyId === action.id" @tap="command(action, 'reschedule')">保存改期</button>
-                <button class="outline-button" :disabled="busyId === action.id" @tap="command(action, 'end')">结束动作</button>
-              </view>
-          </view>
-        </view>
-        <view v-if="filteredHistoricalActions.length" class="history-list">
-          <text class="section-title-text">历史跟进</text>
-          <view v-for="action in filteredHistoricalActions" :key="action.id" class="check-row plan-done action-done-row">
-            <view class="action-body">
-              <text class="action-title">{{ action.content }}</text>
-              <text class="action-sub">{{ action.card_title || '投递卡' }} · {{ historyOperationLabel(action) }}</text>
-            </view>
-            <button class="plan-edit-button" :aria-label="`查看${action.content}`" @tap="openCard(action)"><Icon name="ChevronRight" :size="13" /></button>
-          </view>
-        </view>
-        <view v-if="!filteredActions.length && !filteredLocalPlans.length && !filteredHistoricalActions.length && !historyLoading && !historyError" class="empty-state">
-          <text class="empty-text">这一天，还可以自由安排。</text>
-          <button class="text-button" @tap="openLocalPlan">添加事项</button>
-        </view>
-      </view>
-
-      <view class="panel plan-learning">
-        <view class="section-heading">
-          <text class="section-title">本周学一点</text>
-          <button class="text-button" @tap="startLearning">{{ learning ? '查看' : '添加计划' }} <Icon name="ChevronRight" :size="14" /></button>
-        </view>
-        <template v-if="learning">
-          <text class="learning-title">{{ learning.title }}</text>
-          <text v-if="learning.detail" class="learning-detail">{{ learning.detail }}</text>
-          <view class="progress-bar"><view class="fill" :style="{ width: learningProgress + '%' }"></view></view>
-          <view class="row-between">
-            <text class="side-caption">已完成 {{ learning.completed }} / {{ learning.target }} 次</text>
-            <button v-if="learning.completed < learning.target" class="text-button" :disabled="busyLife" @tap="finishLearning">完成一次</button>
-          </view>
-        </template>
-        <text v-else class="empty-inline">想学的内容，可以先记在这里。</text>
-      </view>
-
-      <view v-if="loggedIn" class="panel">
-        <view class="section-heading">
-          <text class="section-title">本周进展</text>
-          <text class="muted">{{ weekly ? `${weekly.week_start} — ${weekly.week_end}` : `待处理 ${dueCount} 项` }}</text>
-        </view>
-        <text class="review-copy">
-          {{ weekly
-            ? `新增 ${weekly.new_cards} 张投递卡，${weekly.updated_cards} 张有进展。`
-            : `当前共有 ${dueCount} 项待跟进，其中逾期 ${overdueCount} 项。` }}
-        </text>
-        <view class="progress-bar"><view class="fill" :style="{ width: progressWidth + '%' }"></view></view>
-        <text class="side-caption">本周待处理 {{ dueCount }} 项</text>
-      </view>
-
-      <view class="panel">
-        <view class="section-heading">
-          <text class="section-title">待跟进求职进度动作</text>
-          <Icon name="BriefcaseBusiness" :size="22" />
-        </view>
-        <template v-if="loggedIn">
-          <button
-            v-for="action in upcomingActions"
-            :key="action.id"
-            class="followup-item"
-            @tap="openCard(action)"
-          >
-            <view class="item-main">
-              <text class="item-title">{{ action.card_title || action.content }}</text>
-              <text class="item-sub">{{ action.card_title ? action.content : ('计划 ' + action.due_on) }}</text>
-            </view>
-            <text class="item-date">{{ action.due_on === today ? '今天' : action.due_on.slice(5) }}</text>
-          </button>
-          <text v-if="!upcomingActions.length" class="empty-inline">暂时没有之后要做的事。</text>
-        </template>
-        <view v-else class="empty-state">
-          <text class="empty-text">登录后可查看投递跟进。</text>
-          <button class="text-button" @tap="uni.navigateTo({url:'/pages/login/index'})">去登录</button>
-        </view>
-      </view>
-      <view class="panel plan-care">
-        <view class="section-heading">
-          <text class="section-title">照顾自己，不用等到有空</text>
-          <button class="text-button" @tap="uni.navigateTo({url:'/pages/life/index?tool=habit'})">习惯记录 <Icon name="ChevronRight" :size="14" /></button>
-        </view>
-        <view v-if="habits.length" class="habit-grid">
-          <button
-            v-for="item in habits.slice(0, 4)"
-            :key="item.id"
-            :class="{ checked: habitCheckedDays(item).includes(today) }"
-            @tap="toggleLocalHabit(item)"
-          >
-            <Icon :name="item.icon || 'ToolHeart'" :size="20" />
-            <view><text>{{ item.title }}</text><text class="habit-goal">{{ item.goal }}</text></view>
-            <Icon :name="habitCheckedDays(item).includes(today) ? 'PlanCheck' : 'Plus'" :size="15" />
-          </button>
-        </view>
-        <view v-else class="habit-empty-row">
-          <text>还没有自己的习惯。</text>
-          <button class="text-button" @tap="uni.navigateTo({url:'/pages/life/index?tool=habit'})">去添加 ›</button>
-        </view>
-      </view>
-    <view v-if="planEditing" class="plan-modal-backdrop" @tap="closeLocalPlan">
-      <view class="plan-modal plan-edit-modal" role="dialog" aria-modal="true" :aria-label="planDraft.id ? '编辑每日生活计划' : '新增每日生活计划'" @tap.stop>
-        <view class="plan-modal-head">
-          <text>{{ planDraft.id ? '编辑每日生活计划' : '新增每日生活计划' }}</text>
-          <button aria-label="关闭" @tap="closeLocalPlan"><Icon name="X" :size="18" /></button>
-        </view>
-        <view class="plan-modal-body plan-edit-body">
-          <FeatureDisabledBanner v-if="featureDisabled" />
-          <LocalSaveSwitch
-            :model-value="planSaveLocal"
-            @update:model-value="onPlanSaveLocalChange"
-            :disabled="planDraft.source === 'local'"
-            :show-hint="false"
-            compact
-          />
-
-          <view class="plan-inline-field" :class="{ open: planCategoryOpen }">
-            <text class="plan-inline-label">事项分类</text>
-            <button
-              class="plan-inline-trigger"
-              :aria-expanded="planCategoryOpen"
-              aria-label="选择事项分类"
-              @tap="togglePlanCategory"
-            >
-              <text>{{ planDraft.category || '生活' }}</text>
-              <text class="plan-inline-caret">{{ planCategoryOpen ? '▴' : '▾' }}</text>
-            </button>
-            <view v-if="planCategoryOpen" class="plan-category-mask" @tap="planCategoryOpen = false" />
-            <view v-if="planCategoryOpen" class="plan-category-panel" role="listbox" aria-label="事项分类" @tap.stop>
-              <view class="plan-category-rail">
-                <text class="plan-category-rail-title">分类</text>
-                <text class="plan-category-rail-item active">日常</text>
-              </view>
-              <view class="plan-category-options">
-                <button
-                  v-for="item in planCategories"
-                  :key="item"
-                  class="plan-category-option"
-                  :class="{ selected: (planDraft.category || '生活') === item }"
-                  role="option"
-                  :aria-selected="(planDraft.category || '生活') === item"
-                  @tap="choosePlanCategory(item)"
-                >{{ item }}</button>
-              </view>
-            </view>
-          </view>
-
-          <view class="plan-date-wrap" @tap="planCategoryOpen = false">
-            <DatePickerField
-              v-model="planDraft.date"
-              v-model:time-value="planDraft.time"
-              class="plan-date-field"
-              label="计划日期"
-              inline
-              compact
-              show-time
-              time-optional
-              @timeopen="planTimePicking = true"
-              :clearable="false"
-              placeholder="选择日期与时间"
-            />
-          </view>
-
-          <text class="plan-field-label" @tap="planCategoryOpen = false">想完成的事情 <text>*</text></text>
-          <textarea v-model="planDraft.title" class="plan-textarea plan-title-textarea" maxlength="80" placeholder="写下一件想完成的事" @tap="planCategoryOpen = false" />
-
-          <view class="plan-important-row compact" @tap="planCategoryOpen = false">
-            <text class="plan-field-label">设为当天重要事项（最多三项）</text>
-            <view class="plan-important-switch">
-              <switch :checked="planDraft.important" color="#577b60" @change="planDraft.important = $event.detail.value" />
-            </view>
-          </view>
-          <view v-if="localError" class="plan-form-error" role="alert">{{ localError }}</view>
-        </view>
-        <view class="plan-modal-foot">
-          <button class="plan-cancel" @tap="closeLocalPlan">取消</button>
-          <button class="plan-save" :disabled="busyLife" @tap="saveLocalPlan()">保存</button>
-        </view>
-      </view>
-    </view>
-    <TimePickerSheet v-if="planEditing && planTimePicking" :value="planDraft.time" @close="planTimePicking = false" @confirm="planDraft.time = $event; planTimePicking = false" />
-    <view v-if="learningEditing" class="plan-modal-backdrop" @tap="closeLearning">
-      <view class="plan-modal learning-modal" role="dialog" aria-modal="true" :aria-label="learning ? '编辑本周学习计划' : '添加本周学习计划'" @tap.stop>
-        <view class="plan-modal-head">
-          <text>{{ learning ? '编辑本周学习' : '添加本周学习' }}</text>
-          <button aria-label="关闭" @tap="closeLearning"><Icon name="X" :size="18" /></button>
-        </view>
-        <view class="plan-modal-body learning-modal-body">
-          <FeatureDisabledBanner v-if="featureDisabled" />
-          <LocalSaveSwitch
-            v-model="learningSaveLocal"
-            :disabled="learning?.source === 'local'"
-            :show-hint="false"
-            compact
-          />
-          <text class="plan-field-label">本周学习内容 <text>*</text></text>
-          <input
-            v-model="learningDraft.title"
-            class="learning-modal-input"
-            maxlength="100"
-            placeholder="写下本周想学的内容"
-          />
-          <text class="plan-field-label">补充说明</text>
-          <textarea
-            v-model="learningDraft.detail"
-            class="learning-modal-textarea"
-            maxlength="200"
-            placeholder="可选，补充进度或资源"
-          />
-          <text class="plan-field-label">学习次数 <text>*</text></text>
-          <input
-            v-model="learningDraft.target"
-            class="learning-modal-input learning-modal-target"
-            type="number"
-            placeholder="1 至 30"
-          />
-          <text v-if="localError" class="form-error" role="alert">{{ localError }}</text>
-        </view>
-        <view class="plan-modal-foot">
-          <button class="plan-cancel" @tap="closeLearning">取消</button>
-          <button class="plan-save" :disabled="busyLife" @tap="saveLearning">保存学习</button>
-        </view>
-      </view>
-    </view>
-
-  </view>
-</template>
-
-<style scoped>
-.plan-intro { position: relative; min-height: 140rpx; margin: 12rpx 0 20rpx; padding-right: 164rpx; }
-.plan-eyebrow { display: block; color: #748a70; font-size: 20rpx; letter-spacing: 2rpx; }
-.plan-title { display: block; margin-top: 10rpx; color: #293d31; font-size: 42rpx; font-weight: 700; line-height: 1.4; }
-.plan-care { background: #fbfcf8; }
-.plan-care-copy { display: block; margin-top: 20rpx; color: #7c8b76; font-size: 24rpx; line-height: 1.7; }
-.plan-category-tabs { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 8rpx; margin: 18rpx 0 10rpx; }
-.plan-category-tabs button { flex: 0 0 auto; width: auto; min-width: 0; margin: 0; padding: 10rpx 18rpx; color: #8e9b8b; font-size: 21rpx; }
-.plan-category-tabs button.active { border-radius: 10rpx; background: #e9f0e3; color: #66805e; }
-.plan-input { box-sizing: border-box; width: 100%; min-height: 72rpx; margin-bottom: 12rpx; padding: 0 16rpx; border: 2rpx solid #e3e9df; border-radius: 12rpx; font-size: 23rpx; }
-.learning-title { display: block; margin-top: 20rpx; font-size: 25rpx; color: #344838; }
-.learning-detail { display: block; margin-top: 10rpx; color: #829279; font-size: 22rpx; }
-.habit-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12rpx; margin-top: 20rpx; }
-.habit-grid button { display: flex; align-items: center; gap: 10rpx; min-width: 0; margin: 0; padding: 18rpx; border: 2rpx solid #dce6d5; border-radius: 16rpx; background: #f8faf5; color: #71896b; text-align: left; font-size: 22rpx; }
-.habit-grid button.checked { background: #edf2e6; }
-.habit-grid button view { flex: 1; min-width: 0; }
-.habit-grid button text { display: block; overflow-wrap: anywhere; }
-.habit-goal { color: #9aa994; font-size: 19rpx; margin-top: 6rpx; }
-.habit-empty-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-  margin-top: 18rpx;
-  color: #8a9a88;
-  font-size: 22rpx;
-}
-.plan-done .action-title { color: #a2aa9d; text-decoration: line-through; }
-.plan-done .action-sub { color: #b0b8a8; }
-.plan-done .checkbox, .checkbox.done { background: #91a986; color: #fff; border-color: #91a986; }
-.action-done-row { margin-bottom: 8rpx; }
-.history-list { margin-top: 24rpx; padding-top: 20rpx; border-top: 2rpx solid #edf0e9; }
-.plan-learning, .followups-page .plan-learning { padding-top: 22rpx; }
-.followups-page .panel > .section-heading:first-child { margin-top: 0; }
-.followups-create-button { position: absolute; right: 0; top: 42rpx; display: flex; align-items: center; justify-content: center; gap: 6rpx; box-sizing: border-box; width: 154rpx; min-height: 68rpx; margin: 0; padding: 0 8rpx; border: 0; border-radius: 16rpx; background: #638773; color: #fff; font-size: 22rpx; font-weight: 600; }
-.followups-create-button :deep(.icon-image) { filter: brightness(0) invert(1); }
-.followups-login-card { position: relative; margin-bottom: 28rpx; padding: 34rpx 36rpx 30rpx; overflow: hidden; border: 2rpx solid #e2e9df; border-radius: 30rpx; background: #fffefa; box-shadow: 0 14rpx 36rpx rgba(49, 75, 55, .07); }
-.followups-login-card::before { content: ''; position: absolute; top: -76rpx; right: -55rpx; width: 220rpx; height: 220rpx; border-radius: 50%; background: #f1f5ed; }
-.followups-login-top { position: relative; display: flex; align-items: center; gap: 14rpx; }
-.followups-login-icon { display: flex; align-items: center; justify-content: center; width: 62rpx; height: 62rpx; border-radius: 18rpx; background: #e9f0e6; color: #5f8065; }
-.followups-login-eyebrow { color: #66806b; font-size: 22rpx; font-weight: 600; letter-spacing: 1rpx; }
-.followups-login-title { position: relative; display: block; margin-top: 23rpx; color: #293d31; font-size: 33rpx; font-weight: 700; line-height: 1.35; }
-.followups-login-desc { position: relative; display: block; margin-top: 12rpx; color: #7d8c80; font-size: 23rpx; line-height: 1.6; }
-.followups-login-button { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 78rpx; margin: 29rpx 0 0; padding: 0 26rpx; border: 2rpx solid #9bcba7; border-radius: 19rpx; background: transparent; color: #4f8061; text-align: center; font-size: 26rpx; font-weight: 650; }
-.followups-page .week-panel, .followups-page .plan-list { border: 2rpx solid #e2e9df; border-radius: 28rpx; background: #fffefa; }
-.followups-page .plan-list { overflow: visible; }
-.week-panel { position: relative; overflow: visible; z-index: 2; }
-.week-panel.open { z-index: 40; }
-.week-body { position: relative; margin-top: 8rpx; }
-.week-strip {
-  overflow: hidden;
-  max-height: 180rpx;
-  opacity: 1;
-  transform: translateY(0);
-  transition: max-height 0.2s ease, opacity 0.14s ease, transform 0.2s ease, margin-top 0.2s ease;
-}
-.week-strip.collapsed {
-  max-height: 0;
-  margin-top: 0;
-  opacity: 0;
-  transform: translateY(-12rpx);
-  pointer-events: none;
-}
-.week-month-expand {
-  overflow: hidden;
-  width: 100%;
-  animation: week-month-expand 0.2s ease;
-}
-@keyframes week-month-expand {
-  from {
-    opacity: 0;
-    transform: translateY(-16rpx);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.week-date-picker { display: block; width: 100%; }
-.week-date-picker :deep(.date-field),
-.week-date-picker :deep(.date-field.hide-trigger) {
-  display: block;
-  width: 100%;
-}
-.week-date-picker :deep(.calendar) {
-  margin-top: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 4rpx 0 8rpx;
-}
-.week-date-picker :deep(.date-mask) {
-  z-index: 1;
-}
-.action-card {
-  position: relative;
-  z-index: 1;
-  box-sizing: border-box;
-  width: 100%;
-  margin-bottom: 18rpx;
-  padding: 28rpx;
-  overflow: visible;
-  border: 2rpx solid #e8ece6;
-  border-radius: 28rpx;
-  background: #fff;
-}
-.action-card.picker-open { z-index: 90; }
-.action-card-row {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.due-date-picker {
-  display: block;
-  width: 100%;
-  margin-top: 18rpx;
-}
-.due-date-picker :deep(.date-trigger) {
-  width: 100%;
-}
-.due-date-picker :deep(.calendar) {
-  left: 0;
-  right: 0;
-  width: 100%;
-}
-.action-card-actions {
-  margin-top: 16rpx;
-  margin-bottom: 0;
-}
-.week-heading { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; color: #344739; font-size: 28rpx; font-weight: 600; }
-.week-heading .week-nav { flex: 0 0 56rpx; width: 56rpx; height: 56rpx; margin: 0; padding: 0; color: #71846c; font-size: 40rpx; line-height: 1; }
-.week-heading-main { display: flex; flex: 1; align-items: center; justify-content: center; gap: 16rpx; min-width: 0; }
-.week-month-title {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-  min-height: 64rpx;
-  margin: 0;
-  padding: 0 18rpx;
-  border: 0;
-  border-radius: 12rpx;
-  background: transparent;
-  color: #344739;
-  font-size: 28rpx;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.week-month-title.open {
-  background: #edf3e8;
-  color: #4f8061;
-}
-.week-month-title::after { border: 0; }
-.week-heading .week-today-link {
-  flex: 0 0 auto;
-  width: auto;
-  min-width: 0;
-  height: auto;
-  margin: 0;
-  padding: 12rpx 8rpx;
-  color: #66805e;
-  font-size: 22rpx;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.week-heading .week-nav::after,
-.week-heading .week-today-link::after { border: 0; }
-.followups-create-button::after, .followups-login-button::after { border: 0; }
-.plan-edit-button { display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 48rpx; min-height: 48rpx; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: #5a5a68; }
-.plan-edit-button::after { border: 0; }
-.plan-modal-backdrop { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 30rpx; background: #27302055; box-sizing: border-box; }
-.plan-modal { display: flex; flex-direction: column; width: 100%; max-width: 720rpx; height: 80vh; max-height: 80vh; overflow: hidden; border-radius: 28rpx; background: #fffefa; }
-.plan-edit-modal { height: 80vh; max-height: 80vh; overflow: hidden; }
-.plan-modal-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 28rpx 34rpx; border-bottom: 2rpx solid #eef0e8; color: #303a32; font-size: 28rpx; font-weight: 700; }
-.plan-modal-head button { display: flex; align-items: center; justify-content: center; width: 52rpx; height: 52rpx; margin: 0; padding: 0; border: 0; background: transparent; }
-.plan-modal-body { flex: 1 1 auto; height: 0; min-height: 0; padding: 28rpx 34rpx 24rpx; box-sizing: border-box; }
-.plan-edit-body {
-  position: relative;
-  flex: 1 1 auto;
-  height: 0;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-.plan-edit-body::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
-}
-.plan-field-label { display: block; margin: 0 0 12rpx; color: #6f7d69; font-size: 23rpx; }
-.plan-field-label text { color: #b18d74; }
-.plan-textarea { box-sizing: border-box; width: 100%; height: 140rpx; margin-bottom: 24rpx; padding: 18rpx 22rpx; border: 2rpx solid #e2e8dd; border-radius: 14rpx; background: #fcfcfa; color: #344a39; font-size: 26rpx; line-height: 1.55; }
-.plan-title-textarea { margin-bottom: 18rpx; }
-.plan-important-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin: 4rpx 0 8rpx; }
-.plan-important-row .plan-field-label { margin: 0; flex: 1; }
-.plan-important-switch { flex: 0 0 auto; display: flex; align-items: center; }
-.plan-important-row.compact .plan-important-switch {
-  transform: scale(0.85);
-  transform-origin: right center;
-}
-.plan-edit-body .plan-important-row { min-height: 60rpx; margin-bottom: 20rpx; }
-.plan-form-error { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 14rpx 18rpx; border-radius: 12rpx; background: #faefed; color: #a85248; font-size: 22rpx; line-height: 1.5; white-space: normal; word-break: break-word; }
-.plan-inline-field,
-.plan-date-wrap {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  margin-bottom: 22rpx;
-}
-.plan-inline-field.open { z-index: 60; }
-.plan-inline-label {
-  flex: 0 0 auto;
-  width: 140rpx;
-  color: #4f6657;
-  font-size: 23rpx;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.plan-inline-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: 1 1 auto;
-  box-sizing: border-box;
-  width: 0;
-  min-width: 0;
-  height: 56rpx;
-  min-height: 56rpx;
-  max-height: 56rpx;
-  margin: 0;
-  padding: 0 16rpx;
-  border: 2rpx solid #dfe6dc;
-  border-radius: 12rpx;
-  background: #fffefa;
-  color: #344b39;
-  font-size: 24rpx;
-  font-weight: 400;
-  text-align: left;
-  line-height: 1.2;
-}
-.plan-inline-caret { color: #7f9178; font-size: 22rpx; }
-.plan-date-wrap {
-  display: block;
-  width: 100%;
-}
-.plan-date-field {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  margin-bottom: 0;
-  column-gap: 12rpx;
-  row-gap: 0;
-}
-.plan-date-field :deep(.field-label),
-.plan-date-field.date-field .field-label {
-  flex: 0 0 auto;
-  width: 140rpx;
-  color: #4f6657;
-  font-size: 23rpx;
-  font-weight: 600;
-}
-.plan-date-field :deep(.date-field.inline) {
-  width: 100%;
-  column-gap: 12rpx;
-}
-.plan-date-field :deep(.date-trigger),
-.plan-date-field.date-field .date-trigger {
-  flex: 1 1 auto;
-  width: 0;
-  min-width: 0;
-  max-width: none;
-}
-.plan-date-field :deep(.calendar),
-.plan-date-field.date-field .calendar {
-  left: 0;
-  right: 0;
-  width: 100%;
-}
-.plan-category-mask {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  background: rgba(37, 53, 28, 0.08);
-}
-.plan-category-panel {
-  position: absolute;
-  top: calc(100% + 8rpx);
-  left: 132rpx;
-  right: 0;
-  z-index: 2;
-  display: flex;
-  min-height: 220rpx;
-  overflow: hidden;
-  border: 2rpx solid #d7e4d4;
-  border-radius: 18rpx;
-  background: #fffefa;
-  box-shadow: 0 16rpx 48rpx #25351c28;
-}
-.plan-category-rail {
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-  flex: 0 0 120rpx;
-  padding: 18rpx 12rpx;
-  background: #f3f6ef;
-  border-right: 2rpx solid #e8eee3;
-}
-.plan-category-rail-title {
-  margin-bottom: 8rpx;
-  color: #9aa894;
-  font-size: 20rpx;
-}
-.plan-category-rail-item {
-  padding: 12rpx 10rpx;
-  border-radius: 12rpx;
-  color: #6f8466;
-  font-size: 22rpx;
-  text-align: center;
-}
-.plan-category-rail-item.active {
-  background: #e5efe2;
-  color: #4b6d50;
-  font-weight: 650;
-}
-.plan-category-options {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6rpx;
-  padding: 14rpx;
-}
-.plan-category-option {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 64rpx;
-  margin: 0;
-  padding: 0 18rpx;
-  border: 0;
-  border-radius: 12rpx;
-  background: transparent;
-  color: #425b49;
-  font-size: 24rpx;
-  text-align: left;
-}
-.plan-category-option.selected {
-  background: #edf3e8;
-  color: #4b6d50;
-  font-weight: 650;
-}
-.plan-modal-foot { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12rpx; padding: 22rpx 34rpx max(22rpx, env(safe-area-inset-bottom)); border-top: 2rpx solid #eef0e8; background: #fffefa; }
-.plan-modal-foot .plan-cancel, .plan-modal-foot .plan-save { display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex: 0 0 auto; min-width: 168rpx; min-height: 76rpx; margin: 0; padding: 0 28rpx; border-radius: 14rpx; text-align: center; font-size: 24rpx; font-weight: 650; line-height: 1.2; }
-.plan-modal-foot .plan-cancel { border: 0; background: transparent; color: #6e7b69; }
-.plan-modal-foot .plan-save { border: 2rpx solid #577d61; background: #577d61; color: #fff; }
-.plan-modal-head button::after, .plan-modal-foot button::after, .plan-inline-trigger::after, .plan-category-option::after { border: 0; }
-
-.learning-modal { height: auto; max-height: 80vh; overflow: hidden; }
-.learning-modal-body {
-  flex: 0 1 auto;
-  height: auto;
-  min-height: 0;
-  max-height: calc(80vh - 220rpx);
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-.learning-modal-body::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
-}
-.learning-modal-input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 80rpx;
-  margin-bottom: 24rpx;
-  padding: 0 22rpx;
-  border: 2rpx solid #e2e8dd;
-  border-radius: 14rpx;
-  background: #fcfcfa;
-  color: #344a39;
-  font-size: 26rpx;
-}
-.learning-modal-textarea {
-  box-sizing: border-box;
-  width: 100%;
-  height: 140rpx;
-  margin-bottom: 24rpx;
-  padding: 18rpx 22rpx;
-  border: 2rpx solid #e2e8dd;
-  border-radius: 14rpx;
-  background: #fcfcfa;
-  color: #344a39;
-  font-size: 26rpx;
-  line-height: 1.55;
-}
-.learning-modal-target {
-  width: 240rpx;
-}
-</style>
+<style scoped src="../../themes/default/v1/pages/followups.css"></style>
+<style scoped src="../../themes/moon/v1/pages/followups.css"></style>
+<style scoped src="../../themes/sunny/v1/pages/followups.css"></style>
+<style scoped src="../../themes/sea/v1/pages/followups.css"></style>

@@ -1,0 +1,125 @@
+
+.hz-theme-moon-v1 .trash-page,
+.hz-theme-moon-v1.trash-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 12rpx 32rpx 48rpx;
+  background: #e6d9fc;
+  color: #241c42;
+}
+.hz-theme-moon-v1 .login-panel,
+.hz-theme-moon-v1 .empty-panel,
+.hz-theme-moon-v1 .status-panel,
+.hz-theme-moon-v1 .trash-card {
+  margin-bottom: 18rpx;
+  padding: 32rpx;
+  border-radius: 22rpx;
+  background: #efe6ff;
+  border: 2rpx solid #c5afe6;
+}
+.hz-theme-moon-v1 .login-icon,
+.hz-theme-moon-v1 .empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: #e6d9fc;
+}
+.hz-theme-moon-v1 .login-title,
+.hz-theme-moon-v1 .empty-title {
+  display: block;
+  margin-top: 20rpx;
+  color: #241c42;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+.hz-theme-moon-v1 .login-desc,
+.hz-theme-moon-v1 .empty-desc {
+  display: block;
+  margin-top: 10rpx;
+  color: #62527c;
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+.hz-theme-moon-v1 .login-panel .primary-button { margin-top: 28rpx; }
+
+.hz-theme-moon-v1 .trash-card-title {
+  display: block;
+  color: #241c42;
+  font-size: 28rpx;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.hz-theme-moon-v1 .trash-card-meta {
+  display: block;
+  margin-top: 10rpx;
+  color: #62527c;
+  font-size: 21rpx;
+}
+.hz-theme-moon-v1 .trash-card-warn {
+  display: block;
+  margin-top: 10rpx;
+  color: #9c334e;
+  font-size: 21rpx;
+  line-height: 1.45;
+}
+.hz-theme-moon-v1 .trash-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12rpx;
+  margin-top: 22rpx;
+}
+
+.hz-theme-moon-v1 .primary-button,
+.hz-theme-moon-v1 .ghost-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 14rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.hz-theme-moon-v1 .primary-button {
+  width: 100%;
+  min-height: 78rpx;
+  border: 0;
+  background: #73509f;
+  color: #fff9e8;
+}
+.hz-theme-moon-v1 .primary-button.compact {
+  width: auto;
+  min-width: 128rpx;
+  min-height: 64rpx;
+  padding: 0 24rpx;
+}
+.hz-theme-moon-v1 .ghost-button {
+  width: auto;
+  min-height: 64rpx;
+  padding: 0 20rpx;
+  border: 0;
+  background: transparent;
+  color: #463267;
+}
+.hz-theme-moon-v1 .ghost-button.danger-text { color: #9c334e; }
+.hz-theme-moon-v1 .ghost-button[disabled] { opacity: 1; background: #e1d8ef; color: #59466e; }
+.hz-theme-moon-v1 .status-title {
+  display: block;
+  color: #463267;
+  font-size: 24rpx;
+  font-weight: 650;
+}
+.hz-theme-moon-v1 .status-panel .ghost-button { margin-top: 12rpx; padding: 0; }
+.hz-theme-moon-v1 .form-error {
+  margin: 0 0 16rpx;
+  color: #9c334e;
+  font-size: 22rpx;
+}
+.hz-theme-moon-v1 .primary-button::after,
+.hz-theme-moon-v1 .ghost-button::after { border: 0; }

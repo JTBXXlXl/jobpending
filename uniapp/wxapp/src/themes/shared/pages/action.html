@@ -1,0 +1,32 @@
+
+  <view :class="themeClass" class="page">
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/hug.jpeg" />
+    <view v-if="terminal" class="panel">
+      <text class="muted-copy">{{ terminalActionMessage() }}</text>
+      <text v-if="card?.current_action" class="hint-text">服务端当前不应保留待处理动作；若仍见旧内容请刷新卡片详情。</text>
+      <button class="outline-button" style="margin-top:20rpx" @tap="uni.navigateBack()">返回详情</button>
+    </view>
+
+    <template v-else>
+      <SaveStateHint :kind="saveKind" :operation-id="operationId" />
+      <view class="panel form-grid action-form">
+        <view class="form-field">
+          <text class="field-label">下一步做什么</text>
+          <textarea :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="content" maxlength="500" placeholder="例如：回复招聘方、准备面试材料" />
+        </view>
+        <DatePickerField
+          v-model="dueOn"
+          label="计划日期"
+          placeholder="请选择"
+          inline
+        />
+        <view v-if="error" class="form-error">{{ error }}</view>
+        <view class="form-actions">
+          <button class="danger-link" @tap="content = ''; dueOn = ''">清空</button>
+          <button v-if="error && error.includes('登录')" class="outline-button" @tap="uni.navigateTo({url:'/pages/login/index'})">重新登录</button>
+          <button v-if="operationId" class="outline-button" @tap="checkOperation">查询原提交状态</button>
+          <button class="save-button" :disabled="busy || !card" @tap="save">{{ busy ? '保存中' : '保存' }}</button>
+        </view>
+      </view>
+    </template>
+  </view>

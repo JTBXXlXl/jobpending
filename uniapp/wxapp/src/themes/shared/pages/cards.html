@@ -1,0 +1,146 @@
+
+  <view :class="themeClass" class="page cards-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/sort.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/sort.jpg" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/tea.jpeg" />
+    <CardCreateDialog v-if="createDialogOpen" @close="createDialogOpen = false" @saved="cardCreated" />
+    <CardDetailDialog
+      v-if="detailCardId"
+      ref="detailDialog"
+      :card-id="detailCardId"
+      :summary="detailSummary"
+      @close="closeDetail"
+      @edit="openEditFromDetail"
+      @deleted="cardDeleted"
+    />
+    <CardEditDialog
+      v-if="editCardId"
+      :card-id="editCardId"
+      @close="closeEdit"
+      @saved="cardEdited"
+    />
+    <view class="cards-intro">
+      <view class="cards-intro-row">
+        <view class="cards-intro-copy"><text class="cards-title">求职进度本</text><text class="cards-subtitle">每一次投递，都有迹可循。</text></view>
+        <button class="cards-create-button" @tap="createCard"><text v-if="themeClass === 'hz-theme-sea-v1'" class="sea-plus">＋</text><text v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-plus">＋</text><Icon v-else name="Plus" :size="16" />添加记录</button>
+      </view>
+    </view>
+
+    <view v-if="error === '请先登录'" class="cards-login-card">
+      <view class="cards-login-top">
+        <view class="cards-login-icon"><Icon name="BriefcaseBusiness" :size="22" /></view>
+        <text class="cards-login-eyebrow">你的投递卡</text>
+      </view>
+      <text class="cards-login-title">记录每一次尝试</text>
+      <text class="cards-login-desc">登录后查看已保存的岗位与进展，继续整理下一步。</text>
+      <button class="cards-login-button" @tap="uni.navigateTo({url:'/pages/login/index'})">去登录</button>
+    </view>
+
+    <template v-else>
+      <view class="list-toolbar cards-toolbar">
+        <view class="search-box cards-search">
+          <Icon class="search-glyph" name="Search" :size="20" />
+          <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="search" placeholder="搜索岗位、公司或来源" confirm-type="search" @confirm="load()" />
+        </view>
+        <scroll-view class="filter-tabs" scroll-x>
+          <button
+            v-for="[code, label] in statusTabs"
+            :key="code || 'all'"
+            class="filter-tab"
+            :class="{ active: status === code }"
+            @tap="selectTab(code)"
+          ><text>{{ label }}</text><text class="filter-tab-count">{{ categoryCounts ? categoryCounts[code] : '—' }}</text></button>
+        </scroll-view>
+      </view>
+
+      <view v-if="error" class="form-error">{{ error }}</view>
+
+      <view class="cards-section-head">
+        <text class="cards-section-title">投递记录</text>
+        <button class="cards-date-button" :class="{ active: dateFilterActive }" :aria-expanded="dateFilterOpen" @tap="openDateFilter">按日期筛选</button>
+      </view>
+      <view v-if="dateFilterOpen" class="date-filter-overlay" @tap.self="closeDateFilter">
+        <view class="date-filter-dialog" role="dialog" aria-modal="true" aria-label="按日期筛选" @tap.stop>
+          <view class="date-filter-header">
+            <text>按日期筛选</text>
+            <button aria-label="关闭弹窗" @tap="closeDateFilter"><Icon name="X" :size="19" /></button>
+          </view>
+          <view class="date-filter-body">
+            <view class="date-filter-row">
+              <text class="date-filter-label">日期类型</text>
+              <OptionSelect class="date-filter-select" v-model="draftDateType" :options="dateTypes" aria-label="日期类型" />
+            </view>
+            <DateRangePicker v-model:from="draftFrom" v-model:to="draftTo" />
+          </view>
+          <view class="date-filter-footer">
+            <button class="date-filter-clear" @tap="clearDateFilterDraft">清空</button>
+            <button class="date-filter-apply" @tap="applyDateFilter">应用筛选</button>
+          </view>
+        </view>
+      </view>
+      <scroll-view
+        class="cards-list-scroll"
+        scroll-y
+        @scrolltolower="bottomGate.onScrollToLower"
+        @scroll="bottomGate.onScroll"
+      >
+        <view class="records-grid">
+          <view
+            v-for="card in cards"
+            :key="card.id"
+            class="panel application-card"
+            role="button"
+            :aria-label="'查看' + (card.company || card.title) + '的投递卡'"
+            @tap="openCard(card)"
+          >
+            <view class="cards-record-heading">
+              <view class="record-title">
+                <text class="record-company">{{ card.company || card.title }}</text>
+                <text class="record-role">{{ card.role || card.title }}</text>
+              </view>
+              <text class="status-tag" :class="'status-' + statusClassIndex(card.status)">{{ statusLabel(card.status) }}</text>
+            </view>
+            <text class="record-meta">{{ card.applied_on ? '投递于 ' + card.applied_on : card.discovered_on ? '发现于 ' + card.discovered_on : '发现的岗位' }}</text>
+            <view v-if="cardFollowup(card)" class="followup-note">
+              <Icon class="followup-icon" name="CalendarDays" :size="15" />
+              <text class="followup-text">{{ cardFollowup(card) }}</text>
+            </view>
+            <text v-else class="followup-note muted-followup">暂无待跟进动作</text>
+            <view class="record-actions">
+              <button class="cards-edit-button" hover-class="cards-action-hover" @tap.stop="editCard(card)">
+                <Icon class="cards-edit-icon" name="EditCard" :size="16" />编辑进展
+              </button>
+              <button
+                class="cards-delete-button"
+                hover-class="cards-action-hover"
+                :aria-label="'删除' + (card.company || card.title) + '的投递卡'"
+                @tap.stop="inspect(card)"
+              >
+                <Icon class="cards-delete-icon" name="CardTrash" :size="18" />
+              </button>
+            </view>
+          </view>
+        </view>
+        <text v-if="cards.length" class="cards-count">当前已加载 {{ cards.length }} 张投递卡</text>
+        <view v-if="listLoading || loadingMore" class="cards-load-hint">加载中…</view>
+        <view v-else-if="cursor" class="cards-load-hint">加载更多</view>
+
+        <view v-if="!cards.length && !error && !listLoading" class="empty-state">
+          <text class="empty-text">{{ (search || status || dateType || from || to) ? '这个状态下还没有记录' : '暂无投递卡' }}</text>
+          <button class="text-button" @tap="(search || status || dateType || from || to) ? clearFilters() : createCard()">
+            {{ (search || status || dateType || from || to) ? '清空筛选' : '＋ 新建一张' }}
+          </button>
+        </view>
+      </scroll-view>
+    </template>
+
+    <view v-if="preview" class="delete-overlay" @tap.self="closeDeletePreview">
+      <view class="delete-dialog" role="dialog" aria-modal="true" aria-label="确认删除投递卡" @tap.stop>
+        <text class="delete-title">删除这张投递卡？</text>
+        <text class="muted-copy">将删除此卡及关联的 {{ preview.progress_count }} 条进展、{{ preview.action_count }} 条动作。请确认；期限内可从“数据管理”恢复。</text>
+        <view class="delete-actions">
+          <button class="outline-button" :disabled="busy" @tap="closeDeletePreview">取消</button>
+          <button class="danger-button" :disabled="busy" @tap="remove">{{ busy ? '删除中…' : '确认删除' }}</button>
+        </view>
+      </view>
+    </view>
+  </view>

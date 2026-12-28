@@ -1,0 +1,20 @@
+
+  <view :class="themeClass" class="bottom-nav-space" aria-hidden="true"></view>
+  <view :class="themeClass" class="bottom-nav" role="navigation" aria-label="底部导航">
+    <view v-if="themeClass === 'hz-theme-sea-v1'" class="sea-rail" aria-hidden="true">
+      <view v-if="!journey || journey.to === active" class="sea-car" :style="trainStyle">
+        <image class="sea-train" src="/static/themes/sea/nav/train.png" />
+      </view>
+    </view>
+    <image v-if="moonActive" class="moon-clouds" src="/static/themes/moon/clouds.png" aria-hidden="true" mode="scaleToFill" />
+    <button v-for="tab in tabs" :key="tab.id" role="button" tabindex="0" class="bottom-nav-item" :class="{ selected: active === tab.id, 'bottom-nav-add': tab.id === 'add' }" :aria-label="tab.label" :aria-current="active === tab.id ? 'page' : undefined" hover-class="bottom-nav-pressed" @tap="open(tab)" @keydown.enter.prevent="open(tab)" @keydown.space.prevent="open(tab)">
+      <template v-if="tab.id === 'add'">
+        <image class="bottom-nav-add-icon" :src="themeClass === 'hz-theme-sea-v1' ? '/static/themes/sea/nav/add.png' : themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/add.jpg' : moonActive ? '/static/themes/moon/add.png' : '/static/icons/tab/fresh-add.png'" mode="aspectFit" />
+        <text class="bottom-nav-add-label">岗位</text>
+      </template>
+      <template v-else>
+        <image class="bottom-nav-icon" :src="themeClass === 'hz-theme-sea-v1' ? '/static/themes/sea/nav/' + tab.icon + '.png' : themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/' + tab.icon + '.jpg' : moonActive ? '/static/themes/moon/' + tab.icon + '.png' : `/static/icons/tab/${tab.icon}${active === tab.id ? '-active' : ''}.png`" mode="aspectFit" />
+        <text>{{ tab.label }}</text>
+      </template>
+    </button>
+  </view>

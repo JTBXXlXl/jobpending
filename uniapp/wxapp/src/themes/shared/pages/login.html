@@ -1,0 +1,36 @@
+
+  <view :class="themeClass" class="page login-page">
+    <view class="login-content">
+      <view class="login-heading">
+        <image class="login-brand-logo" :src="themeClass === 'hz-theme-sea-v1' ? '/static/themes/sea/preview.jpg' : themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/post.jpg' : moonActive ? '/static/themes/moon/roof.jpeg' : '/static/brand/logo.png'" mode="aspectFit" />
+        <text class="login-title">候职录</text>
+      </view>
+
+      <button v-if="ui.showWechatButton" class="skip-login" :disabled="busy" @tap="skipLogin">暂不登录</button>
+      <button v-if="ui.showWechatButton" class="login-primary" :disabled="busy" @tap="loginWithWechat">{{ busy ? '登录中…' : '立即登录' }}</button>
+      <view v-if="ui.showWechatButton" class="login-consent">
+        <button class="consent-check" :aria-checked="agreementAccepted ? 'true' : 'false'" aria-label="同意用户服务协议和用户隐私保护指引" @tap="agreementAccepted = !agreementAccepted">
+          <view class="consent-box" :class="{ checked: agreementAccepted }"><text v-if="agreementAccepted" class="consent-mark">✓</text></view>
+        </button>
+        <view class="consent-copy">
+          <text>我已阅读并同意</text>
+          <button class="login-link" @tap="uni.navigateTo({url:'/pages/agreement/index'})">《用户服务协议》</button>
+          <text>与</text>
+          <button class="login-link" @tap="uni.navigateTo({url:'/pages/privacy/index'})">《用户隐私保护指引》</button>
+        </view>
+      </view>
+      <text v-else-if="!ui.showDevToken" class="login-unavailable">当前平台暂不支持微信登录</text>
+      <view v-if="error" class="form-error login-error" role="alert">{{ error }}</view>
+
+      <view v-if="ui.showDevToken" class="dev-section">
+        <button class="dev-toggle" @tap="showDevTools = !showDevTools">开发调试 {{ showDevTools ? '收起' : '展开' }}</button>
+        <view v-if="showDevTools" class="dev-form">
+          <text class="field-label">测试会话令牌</text>
+          <input :placeholder-style="themeClass === 'hz-theme-sea-v1' ? 'color:#526e76;opacity:1;font-weight:400' : themeClass === 'hz-theme-sunny-v1' ? 'color:#606e80;opacity:1;font-weight:400' : themeClass === 'hz-theme-moon-v1' ? 'color:#625277;opacity:1' : ''" v-model="localToken" class="dev-input" :password="true" placeholder="粘贴令牌" :disabled="busy" />
+          <button class="outline-button dev-submit" :disabled="busy || !localToken.trim()" @tap="saveLocalSession">使用测试会话</button>
+        </view>
+      </view>
+
+      <button v-if="signedIn" class="logout-button" :disabled="busy" @tap="logout">退出登录</button>
+    </view>
+  </view>

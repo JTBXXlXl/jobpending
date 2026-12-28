@@ -1,6 +1,19 @@
 <script setup>
+import { themeClass, moonActive } from '../../themes/runtime.js'
+// #ifdef MP-WEIXIN
+// 在页面显式注册，确保编译器生成两个分享能力声明。
+import { onLoad as onShareEntryLoad, onShow as onShareMenuShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { appMessageShare, timelineShare } from '../../lib/app-share.js'
+import { showAppShareMenu, openTimelineEntry } from '../../platform.js'
+onShareEntryLoad(openTimelineEntry)
+onShareMenuShow(showAppShareMenu)
+onShareAppMessage(appMessageShare)
+onShareTimeline(timelineShare)
+// #endif
+
 import { nextTick, ref } from 'vue'
 
+import { startGuide } from '../../lib/guide.js'
 const activeSection = ref(null)
 let lastTriggerId = ''
 
@@ -68,77 +81,9 @@ function closeHelp() {
 }
 </script>
 
-<template>
-  <view class="page help-page">
-    <text class="help-heading">选择想了解的内容</text>
-    <view class="help-list">
-      <button
-        v-for="section in sections"
-        :id="`help-open-${section.key}`"
-        :key="section.key"
-        class="help-row"
-        hover-class="help-row-hover"
-        role="button"
-        tabindex="0"
-        aria-haspopup="dialog"
-        :aria-label="`查看${section.title}说明`"
-        @tap="openHelp(section)"
-        @keydown.enter.prevent="openHelp(section)"
-        @keydown.space.prevent="openHelp(section)"
-      >
-        <view class="help-row-copy">
-          <text class="help-title">{{ section.title }}</text>
-          <text class="help-hint">{{ section.hint }}</text>
-        </view>
-        <view class="help-chevron" aria-hidden="true" />
-      </button>
-    </view>
+<template src="../../themes/shared/pages/help.html"></template>
 
-    <view v-if="activeSection" class="help-backdrop" @tap="closeHelp" @keydown.esc.stop.prevent="closeHelp" @keydown.tab.prevent="focusElement('help-close')">
-      <view class="help-dialog" role="dialog" aria-modal="true" :aria-label="`${activeSection.title}说明`" @tap.stop>
-        <view class="help-dialog-head">
-          <view class="help-dialog-heading">
-            <text class="help-dialog-title">{{ activeSection.title }}</text>
-            <text class="help-dialog-hint">{{ activeSection.hint }}</text>
-          </view>
-          <button id="help-close" class="help-close" aria-label="关闭说明" tabindex="0" @tap="closeHelp">关闭</button>
-        </view>
-        <scroll-view class="help-dialog-scroll" scroll-y>
-          <view class="help-dialog-content">
-            <view v-for="item in activeSection.items" :key="item.name" class="help-item">
-              <text class="item-name">{{ item.name }}</text>
-              <text class="item-detail">{{ item.detail }}</text>
-            </view>
-          </view>
-        </scroll-view>
-      </view>
-    </view>
-  </view>
-</template>
-
-<style scoped>
-.help-page{min-height:100vh;box-sizing:border-box;padding-top:24rpx;padding-bottom:64rpx;background:#f6f7f2}
-.help-heading{display:block;margin:0 0 22rpx 4rpx;color:#344b3a;font-size:30rpx;font-weight:700;line-height:1.4}
-.help-list{display:flex;flex-direction:column;gap:16rpx}
-.help-row{display:flex;align-items:center;justify-content:space-between;gap:20rpx;box-sizing:border-box;width:100%;min-height:126rpx;margin:0;padding:22rpx 28rpx;border:2rpx solid #e2e9df;border-radius:24rpx;background:#fffefa;text-align:left}
-.help-row::after,.help-close::after{border:0}
-.help-row-hover{background:#f5f8f2}
-.help-row:focus-visible,.help-close:focus-visible{outline:4rpx solid #638773;outline-offset:2rpx}
-.help-row-copy{display:flex;flex:1;flex-direction:column;gap:4rpx;min-width:0}
-.help-title{color:#2d4636;font-size:29rpx;font-weight:700;line-height:1.35}
-.help-hint{color:#728273;font-size:22rpx;line-height:1.4}
-.help-chevron{flex:0 0 auto;width:14rpx;height:14rpx;margin-right:8rpx;border-top:3rpx solid #709078;border-right:3rpx solid #709078;transform:rotate(45deg)}
-.help-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(28,43,32,.42)}
-.help-dialog{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:750rpx;max-height:84vh;border-radius:32rpx 32rpx 0 0;background:#fffefa;box-shadow:0 -12rpx 48rpx rgba(28,43,32,.14)}
-.help-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16rpx;flex:0 0 auto;padding:32rpx 30rpx 24rpx;border-bottom:2rpx solid #edf0e9}
-.help-dialog-heading{display:flex;flex-direction:column;gap:5rpx;min-width:0}
-.help-dialog-title{color:#2d4636;font-size:34rpx;font-weight:700;line-height:1.35}
-.help-dialog-hint{color:#728273;font-size:22rpx;line-height:1.4}
-.help-close{display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-sizing:border-box;min-width:88rpx;height:56rpx;margin:0;padding:0 12rpx;border:0;border-radius:12rpx;background:#edf3eb;color:#496c52;font-size:23rpx;line-height:1;text-align:center}
-.help-dialog-scroll{flex:1;min-height:0;max-height:calc(84vh - 128rpx);box-sizing:border-box}
-.help-dialog-content{padding:0 30rpx calc(30rpx + env(safe-area-inset-bottom))}
-.help-item{padding:26rpx 0;border-bottom:2rpx solid #edf0e9}
-.help-item:last-child{border-bottom:0}
-.item-name{display:block;color:#3d614a;font-size:27rpx;font-weight:650;line-height:1.4}
-.item-detail{display:block;margin-top:10rpx;color:#596c5c;font-size:24rpx;line-height:1.65;overflow-wrap:anywhere}
-</style>
+<style scoped src="../../themes/default/v1/pages/help.css"></style>
+<style scoped src="../../themes/moon/v1/pages/help.css"></style>
+<style scoped src="../../themes/sunny/v1/pages/help.css"></style>
+<style scoped src="../../themes/sea/v1/pages/help.css"></style>

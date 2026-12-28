@@ -1,0 +1,24 @@
+
+  <view class="status-select" :class="[themeClass, { 'is-open': open }]">
+    <view v-if="open" class="status-mask" @tap.stop="close" />
+    <button
+      class="status-trigger"
+      :aria-label="ariaLabel"
+      :aria-expanded="open"
+      @tap.stop="toggle"
+    >
+      <text class="status-value">{{ label }}</text>
+      <text class="status-caret">{{ open ? '▴' : '▾' }}</text>
+    </button>
+    <view v-if="open" class="status-options" role="listbox" :aria-label="ariaLabel + '选项'" @tap.stop>
+      <button
+        v-for="[code, text] in options"
+        :key="code"
+        class="status-option"
+        :class="{ active: modelValue === code }"
+        role="option"
+        :aria-selected="modelValue === code"
+        @tap="choose(code)"
+      >{{ text }}</button>
+    </view>
+  </view>

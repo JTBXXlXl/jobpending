@@ -88,7 +88,7 @@ export function filtersForHomeMetric(metric, weekly = null) {
   if (metric === 'active') {
     return {
       ...emptyFilters(),
-      label: '推进中计数来自首页；列表可再按状态筛选（Offer/结束通常不计入推进中）',
+      label: '推进中计数来自首页；列表可再按状态筛选（已入职、未通过、主动放弃、岗位关闭不计入推进中）',
     }
   }
   return emptyFilters()

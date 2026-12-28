@@ -1,0 +1,176 @@
+
+.hz-theme-sunny-v1 .mood-calendar,
+.hz-theme-sunny-v1.mood-calendar {
+  margin-top: 8rpx;
+  padding: 8rpx 4rpx 4rpx;
+}
+.hz-theme-sunny-v1 .mood-calendar-head,
+.hz-theme-sunny-v1.mood-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 18rpx;
+}
+.hz-theme-sunny-v1 .mood-calendar-nav,
+.hz-theme-sunny-v1.mood-calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 56rpx;
+  width: 56rpx;
+  height: 56rpx;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14rpx;
+  background: #fffdf7;
+  color: #405572;
+  font-size: 36rpx;
+  line-height: 1;
+}
+.hz-theme-sunny-v1 .mood-calendar-nav.disabled,
+.hz-theme-sunny-v1.mood-calendar-nav.disabled,
+.hz-theme-sunny-v1 .mood-calendar-nav[disabled],
+.hz-theme-sunny-v1.mood-calendar-nav[disabled] {
+  opacity: 1;
+  color: #405572;
+  background: #deeffb;
+}
+.hz-theme-sunny-v1 .mood-calendar-title-wrap,
+.hz-theme-sunny-v1.mood-calendar-title-wrap {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.hz-theme-sunny-v1 .mood-calendar-title,
+.hz-theme-sunny-v1.mood-calendar-title {
+  display: block;
+  color: #102d50;
+  font-size: 28rpx;
+  font-weight: 650;
+}
+.hz-theme-sunny-v1 .mood-calendar-meta,
+.hz-theme-sunny-v1.mood-calendar-meta {
+  display: block;
+  margin-top: 6rpx;
+  color: #405572;
+  font-size: 20rpx;
+}
+.hz-theme-sunny-v1 .mood-calendar-weekdays,
+.hz-theme-sunny-v1.mood-calendar-weekdays,
+.hz-theme-sunny-v1 .mood-calendar-grid,
+.hz-theme-sunny-v1.mood-calendar-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.hz-theme-sunny-v1 .mood-calendar-weekday,
+.hz-theme-sunny-v1.mood-calendar-weekday,
+.hz-theme-sunny-v1 .mood-calendar-cell,
+.hz-theme-sunny-v1.mood-calendar-cell { box-sizing: border-box; flex: 0 0 14.285714%; width: 14.285714%; padding: 0 3rpx; }
+.hz-theme-sunny-v1 .mood-calendar-weekday,
+.hz-theme-sunny-v1.mood-calendar-weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40rpx;
+  color: #405572;
+  font-size: 20rpx;
+}
+.hz-theme-sunny-v1 .mood-calendar-cell,
+.hz-theme-sunny-v1.mood-calendar-cell {
+  min-width: 0;
+  min-height: 96rpx;
+}
+.hz-theme-sunny-v1 .mood-calendar-day,
+.hz-theme-sunny-v1.mood-calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6rpx;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96rpx;
+  margin: 0;
+  padding: 8rpx 0 10rpx;
+  border: 2rpx solid transparent;
+  border-radius: 18rpx;
+  background: transparent;
+  color: #405572;
+  line-height: 1.1;
+}
+.hz-theme-sunny-v1 .mood-calendar-day-num,
+.hz-theme-sunny-v1.mood-calendar-day-num {
+  color: inherit;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+.hz-theme-sunny-v1 .mood-calendar-mood,
+.hz-theme-sunny-v1.mood-calendar-mood {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+}
+.hz-theme-sunny-v1 .mood-calendar-dot,
+.hz-theme-sunny-v1.mood-calendar-dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-top: 12rpx;
+  border-radius: 50%;
+  background: #deeffb;
+}
+.hz-theme-sunny-v1 .mood-calendar-dot.hidden,
+.hz-theme-sunny-v1.mood-calendar-dot.hidden {
+  margin-top: 14rpx;
+  background: #fffdf7;
+}
+.hz-theme-sunny-v1 .mood-calendar-day.recorded,
+.hz-theme-sunny-v1.mood-calendar-day.recorded {
+  background: #fffdf7;
+}
+.hz-theme-sunny-v1 .mood-calendar-day.today,
+.hz-theme-sunny-v1.mood-calendar-day.today {
+  border-color: #54779a;
+}
+.hz-theme-sunny-v1 .mood-calendar-day.selected,
+.hz-theme-sunny-v1.mood-calendar-day.selected {
+  border-color: #54779a;
+  background: #fffdf7;
+}
+.hz-theme-sunny-v1 .mood-calendar-day.future,
+.hz-theme-sunny-v1.mood-calendar-day.future {
+  opacity: 1;
+  background: #deeffb;
+  color: #405572;
+}
+.hz-theme-sunny-v1 .mood-calendar-legend,
+.hz-theme-sunny-v1.mood-calendar-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12rpx;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx solid #54779a;
+}
+.hz-theme-sunny-v1 .mood-calendar-today,
+.hz-theme-sunny-v1.mood-calendar-today {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0 4rpx;
+  border: 0;
+  background: transparent;
+  color: #405572;
+  font-size: 20rpx;
+  font-weight: 550;
+}
+.hz-theme-sunny-v1 .mood-calendar-nav::after,
+.hz-theme-sunny-v1.mood-calendar-nav::after,
+.hz-theme-sunny-v1 .mood-calendar-day::after,
+.hz-theme-sunny-v1.mood-calendar-day::after,
+.hz-theme-sunny-v1 .mood-calendar-today::after,
+.hz-theme-sunny-v1.mood-calendar-today::after {
+  border: 0;
+}

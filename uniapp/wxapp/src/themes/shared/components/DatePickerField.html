@@ -1,0 +1,77 @@
+
+  <view
+    class="date-field"
+    :class="[themeClass, {
+      inline,
+      compact,
+      floating,
+      'is-open': open,
+      'hide-trigger': hideTrigger,
+      'trigger-only': hideLabel || hideTrigger || $slots.trigger,
+      'with-time': showTime,
+    }]"
+  >
+    <view v-if="open && !embedded" class="date-mask" @tap.stop="open = false" />
+    <text v-if="!hideLabel && !hideTrigger && !$slots.trigger" class="field-label">{{ label }}</text>
+    <slot v-if="!hideTrigger" name="trigger" :value="modelValue" :time="timeValue" :open="open" :toggle="toggle" :display="displayValue">
+      <view
+        class="date-trigger"
+        :class="{ empty: !modelValue, open }"
+        role="button"
+        :aria-label="label + '，' + (displayValue || placeholder)"
+        :aria-expanded="open"
+        @tap.stop="toggle"
+      >
+        <text class="date-value">{{ displayValue || placeholder }}</text>
+        <text
+          v-if="clearable && (modelValue || timeValue)"
+          class="date-clear"
+          role="button"
+          :aria-label="'清除' + label"
+          @tap.stop="clearAll"
+        >清除</text>
+        <view class="date-icon" aria-hidden="true"><Icon name="CalendarDays" :size="compact ? 16 : 18" /></view>
+      </view>
+    </slot>
+    <view v-if="open" class="calendar" :class="{ 'with-time': showTime, floating }" :aria-label="label + (showTime ? '日期时间选择器' : '日期选择器')" @tap.stop>
+      <view class="calendar-head">
+        <button hover-class="tap-fast-hover" hover-start-time="0" hover-stay-time="60" aria-label="上一年" @tap="moveMonth(-12)">«</button>
+        <button hover-class="tap-fast-hover" hover-start-time="0" hover-stay-time="60" aria-label="上个月" @tap="moveMonth(-1)">‹</button>
+        <text>{{ monthLabel }}</text>
+        <button hover-class="tap-fast-hover" hover-start-time="0" hover-stay-time="60" aria-label="下个月" :disabled="!canMoveForward(1)" :class="{ disabled: !canMoveForward(1) }" @tap="moveMonth(1)">›</button>
+        <button hover-class="tap-fast-hover" hover-start-time="0" hover-stay-time="60" aria-label="下一年" :disabled="!canMoveForward(12)" :class="{ disabled: !canMoveForward(12) }" @tap="moveMonth(12)">»</button>
+      </view>
+      <view class="calendar-grid">
+        <text v-for="weekday in ['一','二','三','四','五','六','日']" :key="weekday" class="weekday">{{ weekday }}</text>
+        <view v-for="(day, index) in days" :key="index" class="day-cell">
+          <button
+            v-if="day"
+            hover-class="tap-fast-hover"
+            hover-start-time="0"
+            hover-stay-time="60"
+            :class="{
+              selected: modelValue === dayText(day),
+              today: today === dayText(day),
+              future: isFutureDay(day),
+            }"
+            :disabled="isFutureDay(day)"
+            :aria-label="`${shownYear}年${shownMonth}月${day}日${markedDates.includes(dayText(day)) ? '，有事项' : ''}${isFutureDay(day) ? '，不可选择' : ''}`"
+            @tap="choose(day)"
+          ><text>{{ day }}</text><view v-if="markedDates.includes(dayText(day))" class="marked-dot" aria-hidden="true" /></button>
+        </view>
+      </view>
+      <view v-if="showTime" class="calendar-time">
+        <text class="calendar-time-label">时间</text>
+        <view
+          class="time-compact"
+          role="button"
+          :aria-label="`选择时间，当前 ${timeValue || draftTime}`"
+          @tap.stop="emit('timeopen')"
+        >
+          <text class="time-compact-value">{{ timeTriggerLabel }}</text>
+        </view>
+        <button v-if="timeValue" class="calendar-time-clear" @tap.stop="clearTime">清除</button>
+      </view>
+      <button v-if="showTime" class="calendar-done" @tap="confirm">完成</button>
+    </view>
+  </view>

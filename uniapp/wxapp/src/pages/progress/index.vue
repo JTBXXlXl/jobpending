@@ -1,4 +1,16 @@
 <script setup>
+import { themeClass, moonActive } from '../../themes/runtime.js'
+// #ifdef MP-WEIXIN
+// 在页面显式注册，确保编译器生成两个分享能力声明。
+import { onLoad as onShareEntryLoad, onShow as onShareMenuShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { appMessageShare, timelineShare } from '../../lib/app-share.js'
+import { showAppShareMenu, openTimelineEntry } from '../../platform.js'
+onShareEntryLoad(openTimelineEntry)
+onShareMenuShow(showAppShareMenu)
+onShareAppMessage(appMessageShare)
+onShareTimeline(timelineShare)
+// #endif
+
 import { computed, ref, watch } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { coreApi } from '../../lib/core-api.js'
@@ -27,7 +39,7 @@ const submittedBody = ref('')
 const hasLocalDraft = ref(false)
 const sessionExpired = ref(false)
 const futureDateMessage = '进展日期不能晚于今天；未来安排请记为下一动作'
-const kinds = [['applied', '投递'], ['contact', '沟通'], ['interview', '面试'], ['feedback', '反馈'], ['closed', '结束'], ['other', '其他']]
+const kinds = [['applied', '投递'], ['contact', '沟通'], ['interview', '面试'], ['feedback', '反馈'], ['closed', '结果记录'], ['other', '其他']]
 const stages = STATUS_OPTIONS
 const saveKind = computed(() => resolveFormSaveState({
   hasDraft: hasLocalDraft.value,
@@ -66,6 +78,7 @@ function setOccurred(date) {
 }
 
 async function save() {
+  if (!STATUS_OPTIONS.some(([code]) => code === draft.value.stage)) { error.value = '请选择具体状态；历史结束记录不会自动推测原因'; return }
   if (busy.value) return
   if (!draft.value.occurred_on || !draft.value.note.trim()) { error.value = '请填写日期和进展内容'; return }
   if (isFutureProgressDate(draft.value.occurred_on)) { error.value = futureDateMessage; return }
@@ -122,153 +135,9 @@ async function checkOperation() {
 }
 </script>
 
-<template>
-  <view class="page">
-    <SaveStateHint :kind="saveKind" :operation-id="operationId" />
+<template src="../../themes/shared/pages/progress.html"></template>
 
-    <view class="panel form-grid progress-form">
-      <DatePickerField
-        class="inline-date"
-        :model-value="draft.occurred_on"
-        label="发生日期"
-        inline
-        floating
-        compact
-        disable-future
-        placeholder="请选择日期"
-        @update:model-value="setOccurred"
-      />
-      <text v-if="isFutureProgressDate(draft.occurred_on)" class="future-date-hint">已选日期晚于上海时间今天，请重新选择</text>
-      <view class="form-field form-field-inline">
-        <text class="field-label">进展类型</text>
-        <OptionSelect class="field-select" v-model="draft.kind" :options="kinds" aria-label="进展类型" />
-      </view>
-      <view class="form-field form-field-inline">
-        <text class="field-label">当时阶段</text>
-        <StatusSelect class="field-select" v-model="draft.stage" :options="stages" aria-label="当时阶段" />
-      </view>
-      <view class="form-field">
-        <text class="field-label">进展或结果 *</text>
-        <textarea v-model="draft.note" maxlength="5000" placeholder="例如：收到面试通知，约定下周二沟通" />
-      </view>
-      <view class="form-field status-toggle">
-        <text class="field-label">同时更新当前状态</text>
-        <view class="compact-switch-wrap">
-          <switch
-            class="compact-switch"
-            :checked="draft.update_current_status"
-            @change="draft.update_current_status = $event.detail.value"
-            color="#577b60"
-          />
-        </view>
-      </view>
-      <view v-if="error" class="form-error">{{ error }}</view>
-      <view class="form-actions progress-actions">
-        <button v-if="error && error.includes('登录')" class="outline-button" @tap="uni.navigateTo({url:'/pages/login/index'})">重新登录</button>
-        <button v-if="operationId" class="outline-button" @tap="checkOperation">查询原提交状态</button>
-        <button class="progress-save-button" :disabled="busy" @tap="save">{{ busy ? '保存中' : '保存' }}</button>
-      </view>
-    </view>
-  </view>
-</template>
-
-<style scoped>
-.progress-form {
-  position: relative;
-  overflow: visible;
-}
-.progress-form .form-field {
-  gap: 16rpx;
-}
-.progress-form .form-field .field-label {
-  margin-bottom: 0;
-  color: #4f6657;
-  font-weight: 600;
-}
-.progress-form .form-field-inline {
-  position: relative;
-  flex-direction: row;
-  align-items: center;
-  gap: 20rpx;
-  overflow: visible;
-}
-.progress-form .form-field-inline .field-label {
-  flex: 0 0 auto;
-  width: 140rpx;
-  line-height: 1.3;
-}
-.progress-form .form-field-inline .field-select {
-  flex: 1 1 auto;
-  width: 0;
-  min-width: 0;
-}
-.progress-form .inline-date {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  margin: 0;
-}
-.progress-form .inline-date.is-open {
-  z-index: 60;
-}
-.progress-form .inline-date :deep(.date-trigger) {
-  min-height: 75rpx;
-}
-.progress-form .inline-date :deep(.calendar.floating) {
-  width: 100%;
-  left: 0;
-  right: 0;
-}
-.future-date-hint {
-  display: block;
-  color: #a3544d;
-  font-size: 22rpx;
-  line-height: 1.45;
-}
-.status-toggle {
-  flex-direction: row;
-  align-items: center;
-  gap: 8rpx;
-}
-.status-toggle .field-label {
-  margin-bottom: 0;
-  flex: none;
-  line-height: 1.2;
-}
-.compact-switch-wrap {
-  width: 58rpx;
-  height: 32rpx;
-  display: flex;
-  align-items: center;
-  overflow: visible;
-}
-.compact-switch {
-  transform: scale(0.58);
-  transform-origin: left center;
-}
-.progress-actions {
-  justify-content: center;
-  flex-direction: column;
-  align-items: center;
-}
-.progress-save-button {
-  width: 80vw;
-  min-height: 88rpx;
-  margin: 0;
-  padding: 20rpx 36rpx;
-  border: 2rpx solid var(--green);
-  border-radius: 28rpx;
-  background: transparent;
-  color: var(--green);
-  font-size: 28rpx;
-  font-weight: 650;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-.progress-save-button[disabled] {
-  opacity: 0.55;
-}
-</style>
+<style scoped src="../../themes/default/v1/pages/progress.css"></style>
+<style scoped src="../../themes/moon/v1/pages/progress.css"></style>
+<style scoped src="../../themes/sunny/v1/pages/progress.css"></style>
+<style scoped src="../../themes/sea/v1/pages/progress.css"></style>

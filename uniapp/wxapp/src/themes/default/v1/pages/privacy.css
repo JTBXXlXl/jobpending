@@ -1,0 +1,15 @@
+
+.hz-theme-default-v1 .privacy-page,
+.hz-theme-default-v1.privacy-page { padding-bottom: 60rpx; }
+.hz-theme-default-v1 .privacy-card,
+.hz-theme-default-v1.privacy-card { margin-top: 8rpx; }
+.hz-theme-default-v1 .privacy-title,
+.hz-theme-default-v1.privacy-title { display: block; margin-bottom: 28rpx; text-align: center; font-size: 36rpx; line-height: 1.4; font-weight: 700; color: #28392f; }
+.hz-theme-default-v1 .meta-line,
+.hz-theme-default-v1.meta-line { display: block; margin-bottom: 8rpx; font-size: 25rpx; line-height: 1.7; color: #536458; }
+.hz-theme-default-v1 .privacy-section,
+.hz-theme-default-v1.privacy-section { margin-top: 28rpx; }
+.hz-theme-default-v1 .panel-title,
+.hz-theme-default-v1.panel-title { display: block; margin-bottom: 12rpx; font-size: 29rpx; font-weight: 600; color: #28392f; }
+.hz-theme-default-v1 .privacy-paragraph,
+.hz-theme-default-v1.privacy-paragraph { display: block; margin-top: 16rpx; font-size: 26rpx; line-height: 1.8; color: #536458; text-indent: 2em; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,4 +1,5 @@
 <script setup>
+import { themeClass } from '../themes/runtime.js'
 import { computed, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import { today as shanghaiToday, nowTime as shanghaiNowTime } from '../domain.js'
@@ -27,6 +28,7 @@ const props = defineProps({
   floating: { type: Boolean, default: false },
   /** Open the calendar when the field mounts / becomes visible. */
   defaultOpen: { type: Boolean, default: false },
+  embedded: { type: Boolean, default: false },
   showTime: { type: Boolean, default: false },
   timeOptional: { type: Boolean, default: false },
   /** 为 true 时禁止选择今天之后的日期（如心情记录）；计划/下一动作等场景保持可预约未来。 */
@@ -69,7 +71,7 @@ watch(() => props.modelValue, value => {
   const visible = visibleDate(value)
   shownYear.value = Number(visible.slice(0, 4))
   shownMonth.value = Number(visible.slice(5, 7))
-})
+}, { immediate: true })
 
 watch(() => props.timeValue, () => syncTimeIndices(false))
 watch(() => props.defaultOpen, value => {
@@ -144,7 +146,7 @@ function choose(day) {
   refreshToday()
   if (!day || isFutureDay(day)) return
   emit('update:modelValue', dayText(day))
-  if (!props.showTime) open.value = false
+  if (!props.showTime && !props.embedded) open.value = false
 }
 
 function clearTime() {
@@ -168,252 +170,9 @@ function confirm() {
 }
 </script>
 
-<template>
-  <view
-    class="date-field"
-    :class="{
-      inline,
-      compact,
-      floating,
-      'is-open': open,
-      'hide-trigger': hideTrigger,
-      'trigger-only': hideLabel || hideTrigger || $slots.trigger,
-      'with-time': showTime,
-    }"
-  >
-    <view v-if="open" class="date-mask" @tap.stop="open = false" />
-    <text v-if="!hideLabel && !hideTrigger && !$slots.trigger" class="field-label">{{ label }}</text>
-    <slot v-if="!hideTrigger" name="trigger" :value="modelValue" :time="timeValue" :open="open" :toggle="toggle" :display="displayValue">
-      <view
-        class="date-trigger"
-        :class="{ empty: !modelValue, open }"
-        role="button"
-        :aria-label="label + '，' + (displayValue || placeholder)"
-        :aria-expanded="open"
-        @tap.stop="toggle"
-      >
-        <text class="date-value">{{ displayValue || placeholder }}</text>
-        <text
-          v-if="clearable && (modelValue || timeValue)"
-          class="date-clear"
-          role="button"
-          :aria-label="'清除' + label"
-          @tap.stop="clearAll"
-        >清除</text>
-        <view class="date-icon" aria-hidden="true"><Icon name="CalendarDays" :size="compact ? 16 : 18" /></view>
-      </view>
-    </slot>
-    <view v-if="open" class="calendar" :class="{ 'with-time': showTime, floating }" :aria-label="label + (showTime ? '日期时间选择器' : '日期选择器')" @tap.stop>
-      <view class="calendar-head">
-        <button hover-class="tap-fast-hover" hover-start-time="0" hover-stay-time="60" aria-label="上一年" @tap="moveMonth(-12)">«</button>
-        <button hover-class="tap-fast-hover" hover-start-time="0" hover-stay-time="60" aria-label="上个月" @tap="moveMonth(-1)">‹</button>
-        <text>{{ monthLabel }}</text>
-        <button hover-class="tap-fast-hover" hover-start-time="0" hover-stay-time="60" aria-label="下个月" :disabled="!canMoveForward(1)" :class="{ disabled: !canMoveForward(1) }" @tap="moveMonth(1)">›</button>
-        <button hover-class="tap-fast-hover" hover-start-time="0" hover-stay-time="60" aria-label="下一年" :disabled="!canMoveForward(12)" :class="{ disabled: !canMoveForward(12) }" @tap="moveMonth(12)">»</button>
-      </view>
-      <view class="calendar-grid">
-        <text v-for="weekday in ['一','二','三','四','五','六','日']" :key="weekday" class="weekday">{{ weekday }}</text>
-        <view v-for="(day, index) in days" :key="index" class="day-cell">
-          <button
-            v-if="day"
-            hover-class="tap-fast-hover"
-            hover-start-time="0"
-            hover-stay-time="60"
-            :class="{
-              selected: modelValue === dayText(day),
-              today: today === dayText(day),
-              future: isFutureDay(day),
-            }"
-            :disabled="isFutureDay(day)"
-            :aria-label="`${shownYear}年${shownMonth}月${day}日${markedDates.includes(dayText(day)) ? '，有事项' : ''}${isFutureDay(day) ? '，不可选择' : ''}`"
-            @tap="choose(day)"
-          ><text>{{ day }}</text><view v-if="markedDates.includes(dayText(day))" class="marked-dot" aria-hidden="true" /></button>
-        </view>
-      </view>
-      <view v-if="showTime" class="calendar-time">
-        <text class="calendar-time-label">时间</text>
-        <view
-          class="time-compact"
-          role="button"
-          :aria-label="`选择时间，当前 ${timeValue || draftTime}`"
-          @tap.stop="emit('timeopen')"
-        >
-          <text class="time-compact-value">{{ timeTriggerLabel }}</text>
-        </view>
-        <button v-if="timeValue" class="calendar-time-clear" @tap.stop="clearTime">清除</button>
-      </view>
-      <button v-if="showTime" class="calendar-done" @tap="confirm">完成</button>
-    </view>
-  </view>
-</template>
+<template src="../themes/shared/components/DatePickerField.html"></template>
 
-<style scoped>
-.date-field{
-  position:relative;
-  display:block;
-  box-sizing:border-box;
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  z-index:auto;
-}
-.date-field.trigger-only,
-.date-field.hide-trigger{display:block;width:100%;max-width:100%;min-width:0}
-.date-field.is-open{z-index:80}
-.date-field.floating{position:relative}
-.date-field.floating.is-open{z-index:120}
-/* 微信小程序 transparent fixed 遮罩会画成白底；改用极浅半透明，表单仍可见 */
-.date-mask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1;background:rgba(37,53,28,0.14)}
-.date-field .field-label{
-  display:block;
-  margin:0 0 12rpx;
-  color:#4f6657;
-  font-size:24rpx;
-  font-weight:600;
-  line-height:1.3;
-}
-.date-field.inline{
-  display:flex;
-  flex-direction:row;
-  flex-wrap:wrap;
-  align-items:center;
-  column-gap:20rpx;
-  row-gap:0;
-  width:100%;
-  max-width:100%;
-}
-.date-field.inline .field-label{
-  flex:0 0 auto;
-  width:140rpx;
-  margin:0;
-  color:#4f6657;
-  font-size:23rpx;
-  font-weight:600;
-  line-height:1.3;
-}
-.date-field.inline .date-trigger{flex:1 1 auto;width:0;min-width:0}
-.date-field.inline.floating .field-label{align-self:center;padding-top:0;line-height:56rpx}
-.date-trigger{
-  position:relative;
-  z-index:2;
-  display:flex;
-  align-items:center;
-  gap:12rpx;
-  box-sizing:border-box;
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  min-height:75rpx;
-  padding:14rpx 20rpx;
-  border:2rpx solid #dfe6dc;
-  border-radius:16rpx;
-  background:#fffefa;
-}
-.date-field.compact .date-trigger{
-  height:56rpx;
-  min-height:56rpx;
-  max-height:56rpx;
-  padding:0 16rpx;
-  border-radius:12rpx;
-}
-.date-field.compact .date-value{
-  font-size:24rpx;
-  line-height:1.2;
-}
-.date-trigger.open{border-color:#9bcba7}
-.date-value{
-  flex:1 1 auto;
-  min-width:0;
-  color:#344b39;
-  text-align:left;
-  font-size:26rpx;
-  font-weight:400;
-  line-height:1.35;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.date-trigger.empty .date-value{color:#9aa69a}
-.date-clear{
-  flex:0 0 auto;
-  color:#638773;
-  font-size:22rpx;
-  font-weight:400;
-  line-height:1.2;
-}
-.date-icon{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex:0 0 auto;
-  width:32rpx;
-  height:32rpx;
-}
-.calendar{position:relative;z-index:3;box-sizing:border-box;width:100%;min-width:0;margin-top:8rpx;padding:20rpx 18rpx 18rpx;border:2rpx solid #d7e4d4;border-radius:20rpx;background:#fffefa;box-shadow:0 16rpx 48rpx #25351c28}
-.calendar.floating{position:absolute;left:0;right:0;top:100%;width:100%;margin-top:8rpx;z-index:5}
-.date-field.hide-trigger .calendar.floating{top:0;margin-top:0}
-.date-field.inline.floating .calendar.floating{
-  /* 盖住整行（含左侧标签），不挤占下方字段 */
-  left:0;
-  right:0;
-  width:100%;
-  margin-top:8rpx;
-}
-.calendar.with-time{padding-bottom:16rpx}
-.date-field.trigger-only .calendar,.date-field.hide-trigger .calendar{padding:24rpx 20rpx 20rpx}
-.date-field.inline:not(.floating) .calendar{flex:0 0 100%;width:100%}
-.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8rpx;margin-bottom:16rpx;color:#34463b;font-size:26rpx;font-weight:600;white-space:nowrap}
-.calendar-head text{flex:1;min-width:0;text-align:center}
-.calendar-head button{display:flex;align-items:center;justify-content:center;flex:0 0 52rpx;width:52rpx;height:52rpx;margin:0;padding:0;border:0;background:transparent;background-color:transparent;color:#638773;font-size:35rpx}
-.calendar-head button.disabled,.calendar-head button[disabled]{opacity:0.32;color:#9aa69a}
-.calendar-grid{display:flex;flex-wrap:wrap}
-.calendar-grid>.weekday,.calendar-grid>.day-cell{box-sizing:border-box;flex:0 0 14.285714%;width:14.285714%;padding:0 2rpx}
-.weekday,.day-cell{display:flex;align-items:center;justify-content:center;min-width:0;height:68rpx}
-.weekday{color:#9aa69a;font-size:22rpx}
-.day-cell button{position:relative;display:flex;align-items:center;justify-content:center;width:64rpx;height:64rpx;margin:0;padding:0;border:0;border-radius:50%;background:transparent;background-color:transparent;color:#34463b;font-size:24rpx}
-.day-cell .marked-dot{position:absolute;bottom:5rpx;left:50%;width:7rpx;height:7rpx;transform:translateX(-50%);border-radius:50%;background:#7b9e82}
-.day-cell button.selected .marked-dot{background:#fff}
-.day-cell button.today{border:2rpx solid #9bc3a1}
-.day-cell button.selected{background:#5f8065;background-color:#5f8065;color:#fff}
-.day-cell button.future,.day-cell button[disabled]{opacity:0.34;color:#9aa69a}
-.calendar-time{display:flex;align-items:center;gap:16rpx;margin-top:16rpx;padding:0;border:0;background:transparent}
-.calendar-time-label{flex:0 0 auto;color:#6f7d69;font-size:23rpx;font-weight:400;line-height:1.3}
-.calendar-time-clear{flex:0 0 auto;width:auto;height:auto;min-height:0;margin:0;padding:0 4rpx;border:0;background:transparent;color:#638773;font-size:22rpx;line-height:1.2}
-.time-compact{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12rpx;
-  box-sizing:border-box;
-  flex:1 1 auto;
-  width:0;
-  min-width:0;
-  min-height:75rpx;
-  margin:0;
-  padding:0 20rpx;
-  border:2rpx solid #dfe6dc;
-  border-radius:16rpx;
-  background:#fffefa;
-}
-.date-field.compact .time-compact{
-  height:56rpx;
-  min-height:56rpx;
-  max-height:56rpx;
-  padding:0 16rpx;
-  border-radius:12rpx;
-}
-.time-compact-value{
-  flex:1 1 auto;
-  min-width:0;
-  color:#344b39;
-  font-size:26rpx;
-  font-weight:400;
-  letter-spacing:0;
-  line-height:1.2;
-  font-variant-numeric:tabular-nums;
-}
-.date-field.compact .time-compact-value{font-size:24rpx}
-.date-field.compact .calendar-time-clear{font-size:20rpx}
-.calendar-done{display:flex;align-items:center;justify-content:center;width:100%;min-height:64rpx;margin-top:16rpx;border:0;border-radius:14rpx;background:#587d65;color:#fff;font-size:24rpx;font-weight:600}
-.calendar button::after,.calendar-time-clear::after,.calendar-done::after{border:0}
-</style>
+<style scoped src="../themes/default/v1/components/DatePickerField.css"></style>
+<style scoped src="../themes/moon/v1/components/DatePickerField.css"></style>
+<style scoped src="../themes/sunny/v1/components/DatePickerField.css"></style>
+<style scoped src="../themes/sea/v1/components/DatePickerField.css"></style>

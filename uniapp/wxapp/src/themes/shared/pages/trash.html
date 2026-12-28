@@ -1,0 +1,56 @@
+
+  <view :class="themeClass" class="page trash-page">
+    <image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sea/sort.jpg" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-scene" mode="widthFix" aria-hidden="true" src="/static/themes/sunny/sort.jpg" />
+    <image v-if="moonActive" aria-hidden="true" class="moon-scene" mode="aspectFill" src="/static/themes/moon/tea.jpeg" />
+    <view v-if="!loggedIn || error === '请先登录'" class="login-panel">
+      <view class="login-icon"><Icon name="RecycleBin" :size="22" /></view>
+      <text class="login-title">登录后查看回收站</text>
+      <text class="login-desc">登录后可恢复期限内删除的投递卡。</text>
+      <button class="primary-button" @tap="uni.navigateTo({ url: '/pages/login/index' })">去登录</button>
+    </view>
+
+    <template v-else>
+      <view v-if="error && error !== '请先登录'" class="form-error" role="alert">{{ error }}</view>
+
+      <view v-if="operation" class="status-panel">
+        <text class="status-title">{{
+          isDiscardCompleted(operation)
+            ? '已彻底删除'
+            : processingBanner(operation.status)
+        }}</text>
+        <button
+          v-if="isOperationProcessing(operation.status)"
+          class="ghost-button"
+          @tap="refreshOperation"
+        >刷新状态</button>
+      </view>
+
+      <view v-if="!deleted.length" class="empty-panel">
+        <view class="empty-icon"><Icon name="RecycleBin" :size="28" /></view>
+        <text class="empty-title">回收站是空的</text>
+        <text class="empty-desc">删除的投递卡会出现在这里。</text>
+      </view>
+
+      <view v-else class="trash-list">
+        <view v-for="card in deleted" :key="card.id" class="trash-card">
+          <view class="trash-card-main">
+            <text class="trash-card-title">{{ card.title }}</text>
+            <text class="trash-card-meta">{{ restoreDeadlineLabel(card) }}</text>
+            <text v-if="!restoreAllowed(card)" class="trash-card-warn">{{ restoreHint(card) }}</text>
+          </view>
+          <view class="trash-card-actions">
+            <button
+              class="ghost-button danger-text"
+              :disabled="busy || !discardAllowed(card)"
+              @tap="confirmDiscard(card)"
+            >彻底删除</button>
+            <button
+              class="primary-button compact"
+              :disabled="busy || !restoreAllowed(card)"
+              @tap="restore(card)"
+            >恢复</button>
+          </view>
+        </view>
+      </view>
+    </template>
+  </view>

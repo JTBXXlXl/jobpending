@@ -1,0 +1,30 @@
+
+.hz-theme-sea-v1.bottom-nav-space {height:calc(184rpx + env(safe-area-inset-bottom))}
+.hz-theme-sea-v1.bottom-nav {position:fixed;bottom:0;left:0;right:0;z-index:90;display:flex;padding:40rpx 12rpx calc(10rpx + env(safe-area-inset-bottom));background:#f1faf7;border-top:3rpx solid #357974;border-radius:34rpx 34rpx 0 0}
+.hz-theme-sea-v1 .bottom-nav-item {display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:114rpx;font-size:24rpx;line-height:1.3;font-weight:700;color:#072f3b}
+.hz-theme-sea-v1 .bottom-nav-icon,.hz-theme-sea-v1 .bottom-nav-add-icon {width:80rpx;height:78rpx;background:transparent}
+.hz-theme-sea-v1 .bottom-nav-item.selected {background:radial-gradient(circle at 0 50%,#f1faf7 4rpx,transparent 5rpx) left/10rpx 18rpx repeat-y,radial-gradient(circle at 100% 50%,#f1faf7 4rpx,transparent 5rpx) right/10rpx 18rpx repeat-y,#afe6d4;border-radius:12rpx}
+.hz-theme-sea-v1 .bottom-nav-pressed {opacity:.8}
+.hz-theme-sea-v1.bottom-nav::before {content:"";position:absolute;left:9%;right:9%;top:29rpx;height:4rpx;background:#357974}
+.hz-theme-sea-v1 .sea-rail {position:absolute;left:12rpx;right:12rpx;top:0;height:28rpx;pointer-events:none}
+.hz-theme-sea-v1 .sea-car {
+  position:absolute;
+  width:20%;
+  margin-left:-10%;
+  display:flex;
+  justify-content:center;
+  animation:sea-arrive 0ms cubic-bezier(.32,0,.2,1) both;
+}
+.hz-theme-sea-v1 .sea-train {width:48rpx;height:28rpx;background:transparent}
+@keyframes sea-arrive {
+  from {transform:translateX(var(--departure,0%))}
+  to {transform:translateX(0)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .hz-theme-sea-v1 .sea-car {animation:none}
+}
+.hz-theme-sea-v1 .bottom-nav-item {position:relative;overflow:visible}
+.hz-theme-sea-v1 .bottom-nav-item::before {content:"";position:absolute;left:50%;top:-19rpx;transform:translateX(-50%);width:14rpx;height:14rpx;background:#fffef9;border:3rpx solid #00635f;border-radius:50%}
+.hz-theme-sea-v1 .bottom-nav-item.selected::before {background:#ff8d24;border-color:#072f3b}
+
+.hz-theme-sea-v1 .bottom-nav-icon, .hz-theme-sea-v1 .bottom-nav-add-icon {border-radius:0}

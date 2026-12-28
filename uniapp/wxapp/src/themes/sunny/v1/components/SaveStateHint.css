@@ -1,0 +1,53 @@
+
+.hz-theme-sunny-v1 .save-state,
+.hz-theme-sunny-v1.save-state {
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  background: #fffdf7;
+  border: 2rpx solid #54779a;
+}
+.hz-theme-sunny-v1 .save-state__text,
+.hz-theme-sunny-v1.save-state__text {
+  color: #405572;
+  font-size: 24rpx;
+  line-height: 1.7;
+}
+.hz-theme-sunny-v1 .save-state__id,
+.hz-theme-sunny-v1.save-state__id {
+  display: block;
+  color: #405572;
+  font-size: 22rpx;
+  word-break: break-all;
+  margin-top: 8rpx;
+}
+.hz-theme-sunny-v1 .save-state.local_draft,
+.hz-theme-sunny-v1.save-state.local_draft,
+.hz-theme-sunny-v1 .save-state.submitting,
+.hz-theme-sunny-v1.save-state.submitting,
+.hz-theme-sunny-v1 .save-state.processing,
+.hz-theme-sunny-v1.save-state.processing,
+.hz-theme-sunny-v1 .save-state.session_expired,
+.hz-theme-sunny-v1.save-state.session_expired {
+  background: #fffdf7;
+  border-color: #54779a;
+}
+.hz-theme-sunny-v1 .save-state.local_draft .save-state__text,
+.hz-theme-sunny-v1.save-state.local_draft .save-state__text,
+.hz-theme-sunny-v1 .save-state.submitting .save-state__text,
+.hz-theme-sunny-v1.save-state.submitting .save-state__text,
+.hz-theme-sunny-v1 .save-state.processing .save-state__text,
+.hz-theme-sunny-v1.save-state.processing .save-state__text,
+.hz-theme-sunny-v1 .save-state.session_expired .save-state__text,
+.hz-theme-sunny-v1.save-state.session_expired .save-state__text {
+  color: #405572;
+}
+.hz-theme-sunny-v1 .save-state.cloud_saved,
+.hz-theme-sunny-v1.save-state.cloud_saved {
+  background: #fffdf7;
+  border-color: #54779a;
+}
+.hz-theme-sunny-v1 .save-state.cloud_saved .save-state__text,
+.hz-theme-sunny-v1.save-state.cloud_saved .save-state__text {
+  color: #405572;
+}

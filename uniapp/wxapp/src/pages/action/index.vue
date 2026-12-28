@@ -1,4 +1,16 @@
 <script setup>
+import { themeClass, moonActive } from '../../themes/runtime.js'
+// #ifdef MP-WEIXIN
+// 在页面显式注册，确保编译器生成两个分享能力声明。
+import { onLoad as onShareEntryLoad, onShow as onShareMenuShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { appMessageShare, timelineShare } from '../../lib/app-share.js'
+import { showAppShareMenu, openTimelineEntry } from '../../platform.js'
+onShareEntryLoad(openTimelineEntry)
+onShareMenuShow(showAppShareMenu)
+onShareAppMessage(appMessageShare)
+onShareTimeline(timelineShare)
+// #endif
+
 import { computed, ref, watch } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { coreApi } from '../../lib/core-api.js'
@@ -109,70 +121,9 @@ async function checkOperation() {
 }
 </script>
 
-<template>
-  <view class="page">
-    <view v-if="terminal" class="panel">
-      <text class="muted-copy">{{ terminalActionMessage() }}</text>
-      <text v-if="card?.current_action" class="hint-text">服务端当前不应保留待处理动作；若仍见旧内容请刷新卡片详情。</text>
-      <button class="outline-button" style="margin-top:20rpx" @tap="uni.navigateBack()">返回详情</button>
-    </view>
+<template src="../../themes/shared/pages/action.html"></template>
 
-    <template v-else>
-      <SaveStateHint :kind="saveKind" :operation-id="operationId" />
-      <view class="panel form-grid action-form">
-        <view class="form-field">
-          <text class="field-label">下一步做什么</text>
-          <textarea v-model="content" maxlength="500" placeholder="例如：回复招聘方、准备面试材料" />
-        </view>
-        <DatePickerField
-          v-model="dueOn"
-          label="计划日期"
-          placeholder="请选择"
-          inline
-        />
-        <view v-if="error" class="form-error">{{ error }}</view>
-        <view class="form-actions">
-          <button class="danger-link" @tap="content = ''; dueOn = ''">清空</button>
-          <button v-if="error && error.includes('登录')" class="outline-button" @tap="uni.navigateTo({url:'/pages/login/index'})">重新登录</button>
-          <button v-if="operationId" class="outline-button" @tap="checkOperation">查询原提交状态</button>
-          <button class="save-button" :disabled="busy || !card" @tap="save">{{ busy ? '保存中' : '保存' }}</button>
-        </view>
-      </view>
-    </template>
-  </view>
-</template>
-
-<style scoped>
-.action-form {
-  position: relative;
-  overflow: visible;
-}
-.action-form :deep(.date-field.inline) {
-  width: 100%;
-}
-.action-form :deep(.date-trigger) {
-  width: 0;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.save-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: auto;
-  min-height: 44rpx;
-  margin: 0;
-  padding: 6rpx 28rpx;
-  border-radius: 22rpx;
-  border: 2rpx solid var(--green);
-  background: transparent;
-  color: var(--green);
-  font-size: 24rpx;
-  font-weight: 650;
-  line-height: 1.2;
-}
-.save-button[disabled] {
-  opacity: 0.5;
-}
-</style>
+<style scoped src="../../themes/default/v1/pages/action.css"></style>
+<style scoped src="../../themes/moon/v1/pages/action.css"></style>
+<style scoped src="../../themes/sunny/v1/pages/action.css"></style>
+<style scoped src="../../themes/sea/v1/pages/action.css"></style>

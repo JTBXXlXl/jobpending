@@ -1,0 +1,123 @@
+
+.hz-theme-sunny-v1 .trash-page,
+.hz-theme-sunny-v1.trash-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 12rpx 32rpx 48rpx;
+  background: #fffdf7;
+  color: #102d50;
+}
+.hz-theme-sunny-v1 .login-panel,
+.hz-theme-sunny-v1 .empty-panel,
+.hz-theme-sunny-v1 .status-panel,
+.hz-theme-sunny-v1 .trash-card {
+  margin-bottom: 18rpx;
+  padding: 32rpx;
+  border-radius: 22rpx;
+  background: #fffdf7;
+  border: 2rpx solid #54779a;
+}
+.hz-theme-sunny-v1 .login-icon,
+.hz-theme-sunny-v1 .empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: #fffdf7;
+}
+.hz-theme-sunny-v1 .login-title,
+.hz-theme-sunny-v1 .empty-title {
+  display: block;
+  margin-top: 20rpx;
+  color: #102d50;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+.hz-theme-sunny-v1 .login-desc,
+.hz-theme-sunny-v1 .empty-desc {
+  display: block;
+  margin-top: 10rpx;
+  color: #405572;
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+.hz-theme-sunny-v1 .login-panel .primary-button { margin-top: 28rpx; }
+.hz-theme-sunny-v1 .trash-card-title {
+  display: block;
+  color: #102d50;
+  font-size: 28rpx;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.hz-theme-sunny-v1 .trash-card-meta {
+  display: block;
+  margin-top: 10rpx;
+  color: #405572;
+  font-size: 21rpx;
+}
+.hz-theme-sunny-v1 .trash-card-warn {
+  display: block;
+  margin-top: 10rpx;
+  color: #a52c23;
+  font-size: 21rpx;
+  line-height: 1.45;
+}
+.hz-theme-sunny-v1 .trash-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12rpx;
+  margin-top: 22rpx;
+}
+.hz-theme-sunny-v1 .primary-button,
+.hz-theme-sunny-v1 .ghost-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 14rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.hz-theme-sunny-v1 .primary-button {
+  width: 100%;
+  min-height: 78rpx;
+  border: 0;
+  background: #ffd86b;
+  color: #102d50;
+}
+.hz-theme-sunny-v1 .primary-button.compact {
+  width: auto;
+  min-width: 128rpx;
+  min-height: 64rpx;
+  padding: 0 24rpx;
+}
+.hz-theme-sunny-v1 .ghost-button {
+  width: auto;
+  min-height: 64rpx;
+  padding: 0 20rpx;
+  border: 0;
+  background: transparent;
+  color: #405572;
+}
+.hz-theme-sunny-v1 .ghost-button.danger-text { color: #a52c23; }
+.hz-theme-sunny-v1 .ghost-button[disabled] { opacity: 1; background: #deeffb; color: #405572; }
+.hz-theme-sunny-v1 .status-title {
+  display: block;
+  color: #405572;
+  font-size: 24rpx;
+  font-weight: 650;
+}
+.hz-theme-sunny-v1 .status-panel .ghost-button { margin-top: 12rpx; padding: 0; }
+.hz-theme-sunny-v1 .form-error {
+  margin: 0 0 16rpx;
+  color: #a52c23;
+  font-size: 22rpx;
+}
+.hz-theme-sunny-v1 .primary-button::after,
+.hz-theme-sunny-v1 .ghost-button::after { border: 0; }

@@ -1,5 +1,8 @@
 // 微信小程序与 App 的 JS 运行时对 Intl 时区支持不同，统一按上海时间取业务日期。
 export const today = () => new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10)
+export function applicationTitle({ company = '', role = '' } = {}) {
+  return [String(company ?? '').trim(), String(role ?? '').trim()].filter(Boolean).join('·')
+}
 /** 上海时区当前 HH:mm，供计划时间默认值使用。 */
 export const nowTime = () => new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(11, 16)
 export function offsetDate(offset, base = today()) {
@@ -184,3 +187,9 @@ export function makeSeed() {
     ],
   }
 }
+// Include dated applications after a card has reached a terminal status.
+export function countAppliedCards(cards) {
+  return cards.filter(card => Boolean(card.applied_on)
+    || ['applied', 'contacting', 'interviewing', 'offer', 'hired'].includes(card.status)).length
+}
+

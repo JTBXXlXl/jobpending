@@ -1,6 +1,9 @@
 import { createM3Client } from './m3-api.js'
+import { notifySessionChanged } from './session-events.js'
 import { clearAllDrafts } from './save-state.js'
 import { resolveApiBaseUrl } from './api-base.js'
+import { isMiniProgram } from '../platform.js'
+import { createSessionRecovery, SessionRecoveryError } from './session-recovery.js'
 import { buildWechatAuthBody, describeNetworkError, describeWechatLoginError, parseWechatSession } from './wechat-auth.js'
 
 const baseUrl = resolveApiBaseUrl()
@@ -16,12 +19,6 @@ export function getSession() {
 
 export function hasSession() {
   return Boolean(getSession()?.access_token)
-}
-
-function token() {
-  const value = getSession()?.access_token || ''
-  if (!value) throw new Error('请先登录')
-  return value
 }
 
 function requireBaseUrl() {
@@ -47,14 +44,16 @@ export function setSession(accessToken) {
   // the server by each route rather than carried across identities.
   uni.removeStorageSync('gap_session')
   uni.setStorageSync('gap_session', { access_token: accessToken.trim() })
+  notifySessionChanged()
 }
 
 export function clearSession() {
   uni.removeStorageSync('gap_session')
+  notifySessionChanged()
   clearAllDrafts()
 }
 
-export async function establishSession(accessToken) {
+export async function establishSession(accessToken, { expectedSession, expiresAt, provider } = {}) {
   if (typeof accessToken !== 'string' || !accessToken.trim()) throw new TypeError('会话令牌不能为空')
   const api = requireBaseUrl()
   const result = await uniRequest({
@@ -64,9 +63,13 @@ export async function establishSession(accessToken) {
   })
   if (result.statusCode !== 200 || !result.data?.id) throw new Error(result.data?.message || '会话无效，请重新登录')
   const old = getSession()
+  if (expectedSession && (old?.access_token !== expectedSession.access_token || old?.user_id !== expectedSession.user_id || (expectedSession.user_id && result.data.id !== expectedSession.user_id))) {
+    throw new Error('登录状态已改变，请重新登录')
+  }
   if (old?.user_id && old.user_id !== result.data.id) clearAllDrafts()
   uni.removeStorageSync('gap_session')
-  uni.setStorageSync('gap_session', { access_token: accessToken.trim(), user_id: result.data.id })
+  uni.setStorageSync('gap_session', { access_token: accessToken.trim(), user_id: result.data.id, expires_at: expiresAt || '', provider: provider || 'manual' })
+  notifySessionChanged()
   return result.data
 }
 
@@ -74,7 +77,7 @@ export async function establishSession(accessToken) {
  * M4-00: exchange WeChat `code` via POST /auth/wechat (no Bearer, no client secret).
  * Does not invent a session on failure. Callers must surface the thrown message.
  */
-export async function exchangeWechatCode(code) {
+export async function exchangeWechatCode(code, { expectedSession } = {}) {
   const api = requireBaseUrl()
   const body = buildWechatAuthBody(code)
   let response
@@ -94,8 +97,20 @@ export async function exchangeWechatCode(code) {
     throw new Error(describeWechatLoginError({ status: response.statusCode, data: response.data }))
   }
   const session = parseWechatSession(response.data)
-  return establishSession(session.access_token)
+  return establishSession(session.access_token, { expectedSession, expiresAt: session.expires_at, provider: 'wechat' })
 }
+
+const withSession = createSessionRecovery({
+  getSession,
+  // Existing mini-program sessions predate the provider field.
+  canRenew: session => isMiniProgram && session.provider !== 'manual',
+  async renew(expectedSession) {
+    const login = await new Promise((resolve, reject) => {
+      uni.login({ provider: 'weixin', success: resolve, fail: reject })
+    })
+    await exchangeWechatCode(login?.code, { expectedSession })
+  },
+})
 
 export function createOperationId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
@@ -109,23 +124,24 @@ export function createOperationId() {
 
 export async function request({ method, path, headers = {}, body, responseType }) {
   const api = requireBaseUrl()
-  const accessToken = token()
-  const header = {
-    Authorization: `Bearer ${accessToken}`,
-    ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-    ...headers,
-  }
-  return new Promise((resolve, reject) => {
-    uni.request({
-      url: `${api}${path}`,
-      method,
-      header,
-      ...(body === undefined ? {} : { data: body }),
-      ...(responseType ? { responseType } : {}),
-      success(response) {
-        resolve({ status: response.statusCode, data: response.data, headers: response.header })
-      },
-      fail(error) { reject(new Error(describeNetworkError(error?.errMsg || error?.message || '', '网络请求失败，请保留当前输入后重试'))) },
+  return withSession(accessToken => {
+    const header = {
+      Authorization: `Bearer ${accessToken}`,
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...headers,
+    }
+    return new Promise((resolve, reject) => {
+      uni.request({
+        url: `${api}${path}`,
+        method,
+        header,
+        ...(body === undefined ? {} : { data: body }),
+        ...(responseType ? { responseType } : {}),
+        success(response) {
+          resolve({ status: response.statusCode, data: response.data, headers: response.header })
+        },
+        fail(error) { reject(new Error(describeNetworkError(error?.errMsg || error?.message || '', '网络请求失败，请保留当前输入后重试'))) },
+      })
     })
   })
 }
@@ -138,8 +154,7 @@ export async function uploadFile({ path, filePath, name = 'file', headers = {}, 
   if (typeof filePath !== 'string' || !filePath.trim()) throw new TypeError('上传文件路径无效')
   if (typeof path !== 'string' || !path.trim()) throw new TypeError('上传路径无效')
   const api = requireBaseUrl()
-  const accessToken = token()
-  return new Promise((resolve, reject) => {
+  return withSession(accessToken => new Promise((resolve, reject) => {
     let settled = false
     const finish = (fn, value) => {
       if (settled) return
@@ -172,7 +187,7 @@ export async function uploadFile({ path, filePath, name = 'file', headers = {}, 
         finish(reject, new Error(describeNetworkError(error?.errMsg || error?.message || '', '上传失败，请稍后重试')))
       },
     })
-  })
+  }))
 }
 
 /**
@@ -182,23 +197,22 @@ export async function uploadFile({ path, filePath, name = 'file', headers = {}, 
 export async function downloadAuthedFile(path) {
   if (typeof path !== 'string' || !path.trim()) throw new TypeError('下载路径无效')
   const api = requireBaseUrl()
-  const accessToken = token()
   const url = `${api}${path}`
 
   try {
-    const downloaded = await new Promise((resolve, reject) => {
+    const downloaded = await withSession(accessToken => new Promise((resolve, reject) => {
       uni.downloadFile({
         url,
         header: { Authorization: `Bearer ${accessToken}` },
-        success: resolve,
+        success: response => resolve({ ...response, status: response.statusCode }),
         fail: reject,
       })
-    })
+    }))
     if (downloaded.statusCode === 200 && downloaded.tempFilePath) return downloaded.tempFilePath
     if (downloaded.statusCode === 404) throw new Error('暂无头像')
     throw new Error(`头像下载失败（${downloaded.statusCode || '未知'}）`)
   } catch (firstError) {
-    if (firstError?.message === '暂无头像') throw firstError
+    if (firstError instanceof SessionRecoveryError || firstError?.message === '暂无头像') throw firstError
     const response = await request({ method: 'GET', path, responseType: 'arraybuffer' })
     if (response.status === 404) throw new Error('暂无头像')
     if (response.status >= 400) {

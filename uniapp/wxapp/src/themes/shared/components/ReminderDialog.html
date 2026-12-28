@@ -1,0 +1,36 @@
+
+  <view :class="themeClass" class="reminder-backdrop" @tap="emit('close')">
+    <view class="reminder-dialog" role="dialog" aria-modal="true" aria-label="订阅消息推送" @tap.stop>
+      <view class="reminder-dialog-head"><image v-if="themeClass === 'hz-theme-sea-v1'" class="sea-sticker" src="/static/themes/sea/date.jpg" mode="aspectFit" /><image v-else-if="themeClass === 'hz-theme-sunny-v1'" class="sunny-sticker" src="/static/themes/sunny/date.jpg" mode="aspectFit" />
+        <text>订阅消息推送</text>
+        <button class="reminder-close" tabindex="0" aria-label="关闭订阅消息推送" @tap="emit('close')"><Icon name="X" :size="18" /></button>
+      </view>
+      <scroll-view scroll-y class="reminder-dialog-body">
+        <view class="reminder-card">
+          <view class="reminder-card-head">
+            <view class="reminder-icon"><Icon name="Bell" :size="23" /></view>
+            <view class="reminder-card-copy">
+              <text class="reminder-card-title">每日提醒</text>
+              <text class="reminder-card-subtitle">每次允许后，可为一条事项设置 08:00 提醒</text>
+            </view>
+          </view>
+          <view class="reminder-status-row">
+            <text class="reminder-status-label">当前状态</text>
+            <text class="reminder-status" :class="{ active: reminderState?.daily_status === 'scheduled' }">{{ !loggedIn ? '登录后可查看' : loading ? '正在读取…' : statusText }}</text>
+          </view>
+          <text v-if="loggedIn && reminderState?.daily_available_credits" class="reminder-note">还可为 {{ reminderState.daily_available_credits }} 条事项设置提醒</text>
+          <view v-for="item in reminderState?.daily_allocations || []" :key="item.plan_id" class="reminder-status-row">
+            <text class="reminder-status-label">{{ item.day }} · {{ item.title }}</text>
+            <text class="reminder-status active">已设置</text>
+          </view>
+          <text v-if="loggedIn && !loading && !loadError && !reminderState?.template_id" class="reminder-note">提醒暂未开放</text>
+          <text v-if="!isMiniProgram" class="reminder-note">请在微信小程序中订阅</text>
+          <button v-if="canSubscribe && !loadError" class="reminder-primary" :disabled="busy" @tap="subscribeDaily">{{ busy ? '正在处理…' : registrationPending ? '继续设置提醒' : reminderState?.daily_available_credits ? '再添加一条提醒' : '添加一条提醒' }}</button>
+          <button v-if="!loggedIn" class="reminder-primary" @tap="uni.navigateTo({ url: '/pages/login/index' })">前往登录</button>
+          <text v-if="message" class="reminder-feedback" role="status">{{ message }}</text>
+        </view>
+
+      </scroll-view>
+      <view v-if="loadError" class="reminder-dialog-error" role="alert"><text>{{ loadError }}</text></view>
+    </view>
+  </view>

@@ -1,0 +1,659 @@
+
+.hz-theme-moon-v1 .life-page,
+.hz-theme-moon-v1.life-page { background: #e6d9fc; }
+.hz-theme-moon-v1 .life-intro { padding: 28rpx 0 22rpx; }
+.hz-theme-moon-v1 .life-kicker { display: block; color: #ffedc7; font-size: 21rpx; letter-spacing: 1rpx; }
+.hz-theme-moon-v1 .life-title { display: block; margin-top: 14rpx; color: #ffedc7; font-size: 38rpx; font-weight: 700; }
+.hz-theme-moon-v1 .life-desc { display: block; margin-top: 10rpx; color: #e8e0ff; font-size: 23rpx; }
+.hz-theme-moon-v1 .life-panel,
+.hz-theme-moon-v1 .life-list { margin-bottom: 22rpx; padding: 30rpx; border: 2rpx solid #c5afe6; border-radius: 28rpx; background: #efe6ff; }
+.hz-theme-moon-v1 .life-list-scroll { max-height: 720rpx; margin-bottom: 22rpx; }
+.hz-theme-moon-v1 .load-hint { margin-top: 12rpx; color: #62527c; font-size: 21rpx; text-align: center; }
+.hz-theme-moon-v1 .source-tag { color: #62527c; font-size: 20rpx; }
+.hz-theme-moon-v1 .habit-top-right { display: flex; align-items: center; gap: 8rpx; }
+.hz-theme-moon-v1 .deleting-hint { color: #9c334e; font-size: 20rpx; font-weight: 600; }
+.hz-theme-moon-v1 .life-label { display: block; margin: 0 0 12rpx; color: #463267; font-size: 24rpx; font-weight: 600; }
+.hz-theme-moon-v1 .life-input,
+.hz-theme-moon-v1 .life-picker { box-sizing: border-box; width: 100%; min-height: 82rpx; margin-bottom: 24rpx; padding: 0 20rpx; border: 2rpx solid #c5afe6; border-radius: 16rpx; background: #efe6ff; color: #241c42; font-size: 24rpx; }
+.hz-theme-moon-v1 .life-picker { display: flex; align-items: center; }
+.hz-theme-moon-v1 .life-add { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 80rpx; margin: 0; border: 2rpx solid #8964b7; border-radius: 17rpx; background: transparent; color: #463267; font-size: 25rpx; font-weight: 600; }
+.hz-theme-moon-v1 .life-section-title { display: block; color: #241c42; font-size: 28rpx; font-weight: 700; }
+.hz-theme-moon-v1 .life-empty { display: block; padding: 36rpx 0 12rpx; color: #62527c; font-size: 23rpx; line-height: 1.6; }
+.hz-theme-moon-v1 .life-row { display: flex; align-items: center; gap: 15rpx; min-height: 92rpx; border-bottom: 2rpx solid #c5afe6; }
+.hz-theme-moon-v1 .life-row:last-child { border-bottom: 0; }
+.hz-theme-moon-v1 .life-check { display: flex; align-items: center; justify-content: center; flex: 0 0 48rpx; width: 48rpx; height: 48rpx; margin: 0; padding: 0; border: 0; background: transparent; }
+.hz-theme-moon-v1 .life-check-box { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 28rpx; height: 28rpx; border: 2rpx solid #8964b7; border-radius: 7rpx; background: #efe6ff; color: #fff9e8; font-size: 21rpx; line-height: 1; }
+.hz-theme-moon-v1 .life-check-box.done { background: #73509f; border-color: #8964b7; }
+.hz-theme-moon-v1 .life-row-copy { flex: 1; min-width: 0; }
+.hz-theme-moon-v1 .life-row-title { flex: 1; min-width: 0; color: #241c42; font-size: 25rpx; overflow-wrap: anywhere; }
+.hz-theme-moon-v1 .life-row-title.done { color: #62527c; text-decoration: line-through; }
+.hz-theme-moon-v1 .life-row-sub { display: block; margin-top: 6rpx; color: #62527c; font-size: 21rpx; }
+.hz-theme-moon-v1 .life-remove { display: flex; align-items: center; justify-content: center; flex: 0 0 52rpx; width: 52rpx; height: 52rpx; margin: 0; padding: 0; border: 0; background: transparent; color: #62527c; }
+.hz-theme-moon-v1 .life-add::after,
+.hz-theme-moon-v1 .life-check::after,
+.hz-theme-moon-v1 .life-remove::after { border: 0; }
+.hz-theme-moon-v1 .life-week-panel { position: relative; overflow: visible; padding: 26rpx 20rpx; z-index: 2; }
+.hz-theme-moon-v1 .life-week-panel.open { z-index: 40; }
+.hz-theme-moon-v1 .life-week-body { position: relative; margin-top: 8rpx; min-height: 24rpx; }
+.hz-theme-moon-v1 .life-week-date-picker { display: block; width: 100%; }
+.hz-theme-moon-v1 .life-week-date-picker :deep(.date-field),
+.hz-theme-moon-v1 .life-week-date-picker :deep(.date-field.hide-trigger) { display: block; width: 100%; }
+.hz-theme-moon-v1 .life-week-date-picker :deep(.calendar) {
+  margin-top: 0;
+  padding: 4rpx 0 8rpx;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.hz-theme-moon-v1 .life-week-date-picker :deep(.date-mask) { z-index: 1; }
+.hz-theme-moon-v1 .life-calendar-error{display:flex;align-items:center;justify-content:space-between;gap:12rpx;margin-top:12rpx;color:#9c334e;font-size:21rpx}
+.hz-theme-moon-v1 .life-calendar-error button{width:auto;min-height:48rpx;margin:0;padding:0 10rpx;border:0;background:transparent;color:#463267;font-size:21rpx}
+.hz-theme-moon-v1 .life-calendar-error button::after{border:0}
+.hz-theme-moon-v1 .life-week-heading { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; color: #241c42; font-size: 28rpx; font-weight: 600; }
+.hz-theme-moon-v1 .life-week-heading .life-week-nav { flex: 0 0 56rpx; width: 56rpx; height: 56rpx; margin: 0; padding: 0; color: #62527c; font-size: 40rpx; line-height: 1; }
+.hz-theme-moon-v1 .life-week-heading-main { display: flex; flex: 1; align-items: center; justify-content: center; gap: 12rpx; min-width: 0; }
+.hz-theme-moon-v1 .life-month-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 64rpx;
+  margin: 0;
+  padding: 0 18rpx;
+  border: 0;
+  border-radius: 12rpx;
+  background: transparent;
+  color: #241c42;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.hz-theme-moon-v1 .life-month-title.open { background: #e6d9fc; color: #463267; }
+.hz-theme-moon-v1 .life-month-title::after { border: 0; }
+.hz-theme-moon-v1 .life-week-heading .life-today-link {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 12rpx 8rpx;
+  color: #463267;
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.hz-theme-moon-v1 .life-week-strip {
+  display: flex;
+  overflow: hidden;
+  max-height: 180rpx;
+  margin-top: 16rpx;
+  opacity: 1;
+  transform: translateY(0);
+  transition: max-height 0.22s ease, opacity 0.16s ease, transform 0.22s ease, margin-top 0.22s ease;
+}
+.hz-theme-moon-v1 .life-week-strip.collapsed {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  transform: translateY(-12rpx);
+  pointer-events: none;
+}
+.hz-theme-moon-v1 .life-week-month-expand {
+  overflow: hidden;
+  width: 100%;
+  animation: life-week-month-expand 0.24s ease;
+}
+@keyframes life-week-month-expand {
+  from { opacity: 0; transform: translateY(-18rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hz-theme-moon-v1 .life-week-strip button { box-sizing: border-box; flex: 0 0 14.285714%; width: 14.285714%; }
+.hz-theme-moon-v1 .life-week-strip button { display: flex; flex-direction: column; align-items: center; gap: 8rpx; min-width: 0; margin: 0; padding: 16rpx 0; border-radius: 16rpx; color: #463267; font-size: 20rpx; }
+.hz-theme-moon-v1 .life-week-strip button.today { background: #e6d9fc; }
+.hz-theme-moon-v1 .life-week-strip button.selected { background: #73509f; color: #fff9e8; }
+.hz-theme-moon-v1 .life-week-strip button.future,
+.hz-theme-moon-v1 .life-week-strip button[disabled] { opacity: 1; background: #e1d8ef; color: #59466e; }
+.hz-theme-moon-v1 .life-week-daynum { font-size: 34rpx; font-weight: 500; }
+.hz-theme-moon-v1 .life-week-dot { width: 7rpx; height: 7rpx; border-radius: 50%; }
+.hz-theme-moon-v1 .life-week-dot.filled { background: #b19ad9; }
+.hz-theme-moon-v1 .life-week-strip button.selected .life-week-dot.filled { background: #e6d9fc; }
+.hz-theme-moon-v1 .life-count { margin-left: 12rpx; color: #62527c; font-size: 21rpx; font-weight: 400; }
+.hz-theme-moon-v1 .life-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; }
+.hz-theme-moon-v1 .life-filters { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 6rpx; margin: 22rpx 0 10rpx; }
+.hz-theme-moon-v1 .life-filters button { display: flex; align-items: center; justify-content: center; width: auto; min-height: 52rpx; margin: 0; padding: 0 15rpx; border-radius: 10rpx; color: #62527c; font-size: 21rpx; line-height: 1; text-align: center; }
+.hz-theme-moon-v1 .life-filters button.active { background: #d9c6f6; color: #463267; }
+.hz-theme-moon-v1 .plan-intro { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; padding-bottom: 12rpx; }
+.hz-theme-moon-v1 .plan-intro .life-title { margin-top: 10rpx; }
+.hz-theme-moon-v1 .plan-create-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 68rpx;
+  margin: 0;
+  padding: 0 20rpx;
+  border: 0;
+  border-radius: 14rpx;
+  background: #73509f;
+  color: #fff9e8;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+.hz-theme-moon-v1 .plan-create-plus {
+  color: #fff9e8;
+  font-size: 30rpx;
+  font-weight: 500;
+  line-height: 1;
+}
+.hz-theme-moon-v1 .life-today-link { width: auto; min-width: 0; margin: 0; padding: 0 8rpx; color: #463267; font-size: 22rpx; }
+.hz-theme-moon-v1 .life-edit { display: flex; align-items: center; justify-content: center; flex: 0 0 48rpx; width: 48rpx; height: 48rpx; margin: 0; padding: 0; border: 0; background: transparent; }
+.hz-theme-moon-v1 .life-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.hz-theme-moon-v1 .life-text-link,
+.hz-theme-moon-v1 .life-link-button { width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #463267; font-size: 22rpx; }
+.hz-theme-moon-v1 .life-link-button { margin-top: 8rpx; }
+.hz-theme-moon-v1 .plan-care { background: #efe6ff; }
+.hz-theme-moon-v1 .life-habit-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12rpx; margin-top: 20rpx; }
+.hz-theme-moon-v1 .life-habit-mini-grid button { display: flex; align-items: center; gap: 10rpx; min-width: 0; margin: 0; padding: 18rpx; border: 2rpx solid #c5afe6; border-radius: 16rpx; background: #e6d9fc; color: #62527c; text-align: left; font-size: 22rpx; }
+.hz-theme-moon-v1 .life-habit-mini-grid button.checked { background: #d9c6f6; }
+.hz-theme-moon-v1 .life-habit-mini-grid button view { flex: 1; min-width: 0; }
+.hz-theme-moon-v1 .life-habit-mini-grid button text { display: block; overflow-wrap: anywhere; }
+.hz-theme-moon-v1 .life-habit-mini-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 18rpx;
+  padding: 22rpx 8rpx 6rpx;
+  color: #62527c;
+  font-size: 22rpx;
+}
+.hz-theme-moon-v1 .habit-icon-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 12rpx;
+  margin: 0 0 28rpx;
+}
+.hz-theme-moon-v1 .habit-icon-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 0 0 18%;
+  width: 18%;
+  min-height: 84rpx;
+  margin: 0;
+  padding: 0;
+  border: 2rpx solid #c5afe6;
+  border-radius: 14rpx;
+  background: #efe6ff;
+  color: #463267;
+}
+.hz-theme-moon-v1 .habit-icon-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+}
+.hz-theme-moon-v1 .habit-icon-option.selected {
+  border-color: #8964b7;
+  background: #e6d9fc;
+}
+.hz-theme-moon-v1 .plan-important-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-bottom: 18rpx; }
+.hz-theme-moon-v1 .plan-important-row .habit-field-label { margin: 0; flex: 1; }
+.hz-theme-moon-v1 .plan-important-switch { flex: 0 0 auto; display: flex; align-items: center; }
+.hz-theme-moon-v1 .plan-inline-field {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 22rpx;
+}
+.hz-theme-moon-v1 .plan-inline-field.open { z-index: 60; }
+.hz-theme-moon-v1 .plan-inline-label {
+  flex: 0 0 auto;
+  width: 140rpx;
+  color: #463267;
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hz-theme-moon-v1 .plan-inline-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 0;
+  min-width: 0;
+  height: 56rpx;
+  min-height: 56rpx;
+  max-height: 56rpx;
+  margin: 0;
+  padding: 0 16rpx;
+  border: 2rpx solid #c5afe6;
+  border-radius: 12rpx;
+  background: #efe6ff;
+  color: #241c42;
+  font-size: 24rpx;
+  font-weight: 400;
+  text-align: left;
+  line-height: 1.2;
+}
+.hz-theme-moon-v1 .plan-inline-caret { color: #62527c; font-size: 22rpx; }
+.hz-theme-moon-v1 .plan-category-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgba(37, 53, 28, 0.08);
+}
+.hz-theme-moon-v1 .plan-category-panel {
+  position: absolute;
+  top: calc(100% + 8rpx);
+  left: 156rpx;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  min-height: 220rpx;
+  overflow: hidden;
+  border: 2rpx solid #c5afe6;
+  border-radius: 18rpx;
+  background: #efe6ff;
+  box-shadow: 0 16rpx 48rpx #25351c28;
+}
+.hz-theme-moon-v1 .plan-category-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  flex: 0 0 120rpx;
+  padding: 18rpx 12rpx;
+  background: #e6d9fc;
+  border-right: 2rpx solid #c5afe6;
+}
+.hz-theme-moon-v1 .plan-category-rail-title {
+  margin-bottom: 8rpx;
+  color: #62527c;
+  font-size: 20rpx;
+}
+.hz-theme-moon-v1 .plan-category-rail-item {
+  padding: 12rpx 10rpx;
+  border-radius: 12rpx;
+  color: #463267;
+  font-size: 22rpx;
+  text-align: center;
+}
+.hz-theme-moon-v1 .plan-category-rail-item.active {
+  background: #d9c6f6;
+  color: #463267;
+  font-weight: 650;
+}
+.hz-theme-moon-v1 .plan-category-options {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 14rpx;
+}
+.hz-theme-moon-v1 .plan-category-option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 64rpx;
+  margin: 0;
+  padding: 0 18rpx;
+  border: 0;
+  border-radius: 12rpx;
+  background: transparent;
+  color: #463267;
+  font-size: 24rpx;
+  text-align: left;
+}
+.hz-theme-moon-v1 .plan-category-option.selected {
+  background: #e6d9fc;
+  color: #463267;
+  font-weight: 650;
+}
+.hz-theme-moon-v1 .plan-date-field {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 22rpx;
+  column-gap: 12rpx;
+  row-gap: 0;
+}
+.hz-theme-moon-v1 .plan-date-field :deep(.field-label),
+.hz-theme-moon-v1 .plan-date-field.date-field .field-label {
+  flex: 0 0 auto;
+  width: 140rpx;
+}
+.hz-theme-moon-v1 .plan-date-field :deep(.date-trigger),
+.hz-theme-moon-v1 .plan-date-field.date-field .date-trigger {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  max-width: none;
+}
+.hz-theme-moon-v1 .plan-important-row.compact .plan-important-switch {
+  transform: scale(0.85);
+  transform-origin: right center;
+}
+.hz-theme-moon-v1 .plan-title-textarea {
+  margin-bottom: 8rpx;
+}
+.hz-theme-moon-v1 .plan-inline-trigger::after,
+.hz-theme-moon-v1 .plan-category-option::after {
+  border: 0;
+}
+
+.hz-theme-moon-v1 .life-banner { display: flex; align-items: center; gap: 20rpx; margin-bottom: 25rpx; padding: 28rpx; border: 2rpx solid #c5afe6; border-radius: 24rpx; background: #d9c6f6; color: #493361; font-size: 25rpx; }
+.hz-theme-moon-v1 .life-banner > view { flex: 1; min-width: 0; }
+.hz-theme-moon-v1 .life-banner-sub { display: block; margin-top: 8rpx; color: #493361; font-size: 20rpx; line-height: 1.5; }
+.hz-theme-moon-v1 .life-habit-list { background: transparent; border: 0; padding: 0; }
+.hz-theme-moon-v1 .life-habit-grid { display: flex; flex-direction: column; gap: 22rpx; margin-top: 20rpx; }
+.hz-theme-moon-v1 .life-habit-card { padding: 30rpx; border: 2rpx solid #c5afe6; border-radius: 28rpx; background: #efe6ff; }
+.hz-theme-moon-v1 .life-habit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16rpx; }
+.hz-theme-moon-v1 .life-habit-leading { display: flex; align-items: flex-start; gap: 18rpx; flex: 1; min-width: 0; }
+.hz-theme-moon-v1 .life-habit-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 66rpx; height: 66rpx; border-radius: 18rpx; background: #d9c6f6; color: #463267; }
+.hz-theme-moon-v1 .life-habit-copy { flex: 1; min-width: 0; }
+.hz-theme-moon-v1 .life-habit-title { display: block; margin-top: 2rpx; color: #241c42; font-size: 32rpx; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word; }
+.hz-theme-moon-v1 .life-habit-goal { display: block; margin-top: 10rpx; color: #62527c; font-size: 22rpx; line-height: 1.5; overflow-wrap: anywhere; word-break: break-word; }
+.hz-theme-moon-v1 .habit-top-right { flex: 0 0 auto; }
+.hz-theme-moon-v1 .life-habit-week-toggle { display: block; box-sizing: border-box; width: 100%; margin: 28rpx 0 24rpx; padding: 0; border: 0; background: transparent; text-align: left; line-height: 1.2; }
+.hz-theme-moon-v1 .life-habit-week { display: flex; width: 100%; box-sizing: border-box; margin: 0; gap: 0; }
+.hz-theme-moon-v1 .life-habit-week > view { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: 8rpx; min-width: 0; color: #62527c; font-size: 18rpx; }
+.hz-theme-moon-v1 .life-habit-week > view > text:last-child { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; max-width: 42rpx; height: 42rpx; border-radius: 50%; background: #e6d9fc; color: #62527c; font-size: 17rpx; }
+.hz-theme-moon-v1 .life-habit-week > view > text.done { background: #d9c6f6; color: #62527c; }
+.hz-theme-moon-v1 .life-habit-week > view > text.current { border: 2rpx solid #8964b7; }
+.hz-theme-moon-v1 .life-habit-check { min-height: 72rpx; border: 2rpx solid #c5afe6; border-radius: 15rpx; background: #efe6ff; color: #62527c; font-size: 24rpx; }
+.hz-theme-moon-v1 .life-habit-check.done { background: #e6d9fc; border-color: #c5afe6; }
+.hz-theme-moon-v1 .life-habit-streak { display: block; margin-top: 16rpx; color: #62527c; font-size: 22rpx; text-align: center; }
+.hz-theme-moon-v1 .life-mood-timeline { padding: 28rpx 22rpx 24rpx; }
+.hz-theme-moon-v1 .life-mood-timeline.open { background: #efe6ff; }
+.hz-theme-moon-v1 .mood-timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+.hz-theme-moon-v1 .mood-timeline-hint { color: #62527c; font-size: 20rpx; }
+.hz-theme-moon-v1 .mood-timeline-today {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0 4rpx;
+  border: 0;
+  background: transparent;
+  color: #463267;
+  font-size: 22rpx;
+  font-weight: 550;
+}
+.hz-theme-moon-v1 .mood-timeline-today::after { border: 0; }
+.hz-theme-moon-v1 .life-mood-days { display: flex; margin-top: 28rpx; }
+.hz-theme-moon-v1 .life-mood-day { box-sizing: border-box; flex: 0 0 14.285714%; width: 14.285714%; }
+.hz-theme-moon-v1 .life-mood-day { display: flex; flex-direction: column; align-items: center; gap: 12rpx; min-width: 0; color: #62527c; font-size: 16rpx; text-align: center; }
+.hz-theme-moon-v1 .life-mood-day.future { opacity: 1; background: #e1d8ef; }
+.hz-theme-moon-v1 .life-mood-day-icon { width: 44rpx; height: 44rpx; border-radius: 50%; }
+.hz-theme-moon-v1 .life-mood-day-icon.recorded { box-shadow: 0 0 0 4rpx #181538; }
+.hz-theme-moon-v1 .life-mood-day > text.selected { color: #463267; font-weight: 650; }
+.hz-theme-moon-v1 .life-mood-day .recorded { color: #62527c; }
+.hz-theme-moon-v1 .mood-calendar-wrap { margin-top: 8rpx; }
+.hz-theme-moon-v1 .mood-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 12rpx; }
+.hz-theme-moon-v1 .mood-create-button { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; box-sizing: border-box; width: auto; min-height: 68rpx; margin: 0; padding: 0 22rpx; border: 0; border-radius: 14rpx; background: #73509f; color: #fff9e8; text-align: center; font-size: 22rpx; font-weight: 600; line-height: 1.2; }
+.hz-theme-moon-v1 .mood-banner { display: flex; align-items: center; gap: 14rpx; margin-bottom: 22rpx; padding: 22rpx 24rpx; border: 2rpx solid #c5afe6; border-radius: 22rpx; background: #e6d9fc; color: #463267; }
+.hz-theme-moon-v1 .mood-banner-copy { flex: 1; min-width: 0; font-size: 21rpx; line-height: 1.55; }
+.hz-theme-moon-v1 .mood-privacy-button { flex: 0 0 auto; width: auto; margin: 0; padding: 0 8rpx; border: 0; background: transparent; color: #463267; font-size: 20rpx; white-space: nowrap; }
+.hz-theme-moon-v1 .mood-search { display: flex; align-items: center; gap: 14rpx; height: 80rpx; margin-bottom: 22rpx; padding: 0 22rpx; border: 2rpx solid #c5afe6; border-radius: 18rpx; background: #efe6ff; color: #62527c; }
+.hz-theme-moon-v1 .mood-search input { flex: 1; min-width: 0; font-size: 24rpx; }
+.hz-theme-moon-v1 .mood-card { margin-bottom: 22rpx; padding: 34rpx 32rpx; border: 2rpx solid #c5afe6; border-radius: 26rpx; background: #efe6ff; }
+.hz-theme-moon-v1 .mood-card-top { display: flex; align-items: center; justify-content: space-between; }
+.hz-theme-moon-v1 .mood-date { padding: 6rpx 12rpx; border-radius: 8rpx; background: #e6d9fc; color: #62527c; font-size: 20rpx; }
+.hz-theme-moon-v1 .mood-card-icon { width: 44rpx; height: 44rpx; }
+.hz-theme-moon-v1 .mood-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 28rpx;
+}
+.hz-theme-moon-v1 .mood-card-title {
+  flex: 1;
+  min-width: 0;
+  color: #241c42;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hz-theme-moon-v1 .mood-card-mood {
+  flex: 0 0 auto;
+  max-width: 36%;
+  color: #62527c;
+  font-size: 22rpx;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: right;
+}
+.hz-theme-moon-v1 .mood-credit { display: flex; align-items: flex-start; gap: 12rpx; margin-top: 22rpx; padding: 18rpx 20rpx; border-radius: 16rpx; background: #e6d9fc; color: #463267; font-size: 23rpx; line-height: 1.6; }
+.hz-theme-moon-v1 .mood-credit text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hz-theme-moon-v1 .mood-card-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 30rpx; padding-top: 22rpx; border-top: 2rpx solid #c5afe6; }
+.hz-theme-moon-v1 .mood-card-actions button { width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #463267; font-size: 24rpx; }
+.hz-theme-moon-v1 .mood-delete { display: inline-flex; align-items: center; justify-content: center; color: #62527c; }
+.hz-theme-moon-v1 .mood-hidden { margin-top: 28rpx; padding: 36rpx 20rpx; border-radius: 16rpx; background: #e6d9fc; color: #62527c; text-align: center; font-size: 24rpx; }
+.hz-theme-moon-v1 .mood-empty { display: flex; flex-direction: column; align-items: center; gap: 14rpx; margin: 20rpx 0 40rpx; padding: 50rpx 20rpx; color: #e8e0ff; text-align: center; font-size: 23rpx; }
+.hz-theme-moon-v1 .mood-empty-icon { width: 72rpx; height: 72rpx; }
+.hz-theme-moon-v1 .mood-empty-title { color: #ffedc7; font-size: 30rpx; font-weight: 700; }
+.hz-theme-moon-v1 .mood-empty-button { display: flex; align-items: center; justify-content: center; width: auto; min-height: 68rpx; margin-top: 10rpx; padding: 0 28rpx; border: 2rpx solid #c5afe6; border-radius: 14rpx; background: #efe6ff; color: #463267; text-align: center; font-size: 22rpx; line-height: 1.2; }
+.hz-theme-moon-v1 .mood-modal { height: 80vh; max-height: 80vh; display: flex; flex-direction: column; }
+.hz-theme-moon-v1 .mood-modal-body { flex: 1 1 auto; height: 0; min-height: 0; padding: 30rpx 38rpx 20rpx; box-sizing: border-box; }
+
+.hz-theme-moon-v1 .mood-edit-modal { overflow: visible; }
+.hz-theme-moon-v1 .mood-edit-body {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: calc(80vh - 240rpx);
+}
+.hz-theme-moon-v1 .mood-edit-body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+.hz-theme-moon-v1 .mood-date-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12rpx;
+  margin-bottom: 24rpx;
+  position: relative;
+  z-index: 6;
+}
+.hz-theme-moon-v1 .mood-date-label {
+  flex: 0 0 auto;
+  width: auto;
+  color: #463267;
+  font-size: 23rpx;
+}
+.hz-theme-moon-v1 .mood-date-label text { color: #9c334e; }
+.hz-theme-moon-v1 .mood-date-field {
+  display: block;
+  width: 100%;
+  position: relative;
+  z-index: 6;
+}
+.hz-theme-moon-v1 .mood-date-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 75rpx;
+  padding: 14rpx 20rpx;
+  border: 2rpx solid #c5afe6;
+  border-radius: 16rpx;
+  background: #efe6ff;
+  color: #241c42;
+  font-size: 26rpx;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.hz-theme-moon-v1 .mood-date-trigger.open {
+  border-color: #8964b7;
+}
+.hz-theme-moon-v1 .mood-date-trigger.disabled {
+  opacity: 1; color: #59466e; background: #e1d8ef;
+}
+.hz-theme-moon-v1 .mood-modal-foot {
+  justify-content: space-between;
+}
+.hz-theme-moon-v1 .mood-picker { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; min-height: 88rpx; margin-bottom: 28rpx; padding: 0 22rpx; border: 2rpx solid #c5afe6; border-radius: 14rpx; background: #efe6ff; color: #241c42; font-size: 26rpx; }
+.hz-theme-moon-v1 .mood-choice-row { display: flex; justify-content: space-between; gap: 6rpx; margin: 4rpx 0 28rpx; }
+.hz-theme-moon-v1 .mood-choice { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 10rpx; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; color: #62527c; font-size: 20rpx; line-height: 1.3; }
+.hz-theme-moon-v1 .mood-choice-glyph { display: flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; border-radius: 50%; }
+.hz-theme-moon-v1 .mood-choice-icon { display: block; width: 62rpx; height: 62rpx; }
+.hz-theme-moon-v1 .mood-choice-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hz-theme-moon-v1 .mood-choice.selected { color: #463267; font-weight: 600; }
+.hz-theme-moon-v1 .mood-choice.selected .mood-choice-glyph { background: #d9c6f6; }
+.hz-theme-moon-v1 .mood-textarea { box-sizing: border-box; width: 100%; height: 160rpx; margin-bottom: 28rpx; padding: 18rpx 22rpx; border: 2rpx solid #c5afe6; border-radius: 14rpx; background: #efe6ff; color: #241c42; font-size: 26rpx; line-height: 1.55; }
+.hz-theme-moon-v1 .mood-choice::after { border: 0; }
+.hz-theme-moon-v1 .life-week-heading .life-week-nav::after,
+.hz-theme-moon-v1 .life-week-heading .life-today-link::after,
+.hz-theme-moon-v1 .life-month-title::after,
+.hz-theme-moon-v1 .life-week-strip button::after,
+.hz-theme-moon-v1 .life-filters button::after,
+.hz-theme-moon-v1 .life-habit-check::after,
+.hz-theme-moon-v1 .life-habit-week-toggle::after,
+.hz-theme-moon-v1 .mood-create-button::after,
+.hz-theme-moon-v1 .mood-privacy-button::after,
+.hz-theme-moon-v1 .mood-card-actions button::after,
+.hz-theme-moon-v1 .mood-empty-button::after,
+.hz-theme-moon-v1 .plan-create-button::after,
+.hz-theme-moon-v1 .life-edit::after,
+.hz-theme-moon-v1 .life-text-link::after,
+.hz-theme-moon-v1 .life-link-button::after,
+.hz-theme-moon-v1 .life-habit-mini-grid button::after { border: 0; }
+.hz-theme-moon-v1 .habit-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 12rpx; padding-top: 10rpx; padding-bottom: 42rpx; }
+.hz-theme-moon-v1 .life-intro-copy { flex: 1; min-width: 0; }
+.hz-theme-moon-v1 .habit-intro .life-title { margin-top: 0; font-size: 40rpx; }
+.hz-theme-moon-v1 .habit-intro .life-desc { margin-top: 18rpx; color: #e8e0ff; }
+.hz-theme-moon-v1 .habit-intro-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12rpx; flex: 0 0 auto; }
+.hz-theme-moon-v1 .habit-cleanup-button,
+.hz-theme-moon-v1 .habit-new-button { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; box-sizing: border-box; width: auto; min-height: 68rpx; margin: 0; padding: 0 22rpx; border-radius: 13rpx; text-align: center; font-size: 22rpx; font-weight: 650; line-height: 1.2; }
+.hz-theme-moon-v1 .habit-cleanup-button { border: 0; background: transparent; color: #62527c; }
+.hz-theme-moon-v1 .habit-new-button { border: 2rpx solid #ffdc9b; background: #ffda92; color: #463267; }
+.hz-theme-moon-v1 .habit-banner { min-height: 128rpx; margin-bottom: 46rpx; padding: 24rpx 32rpx; border-radius: 26rpx; box-sizing: border-box; }
+.hz-theme-moon-v1 .habit-sync-banner { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-top: -30rpx; margin-bottom: 28rpx; padding: 20rpx 24rpx; border: 2rpx solid #c5afe6; border-radius: 18rpx; background: #e6d9fc; color: #62527c; font-size: 22rpx; line-height: 1.45; }
+.hz-theme-moon-v1 .habit-sync-banner .life-text-link { flex: 0 0 auto; margin: 0; padding: 0; }
+.hz-theme-moon-v1 .life-habit-grid { display: flex; flex-direction: column; gap: 30rpx; margin-bottom: 35rpx; }
+.hz-theme-moon-v1 .life-habit-card { padding: 42rpx 36rpx 36rpx; border: 2rpx solid #c5afe6; border-radius: 25rpx; background: #efe6ff; }
+.hz-theme-moon-v1 .life-habit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18rpx; }
+.hz-theme-moon-v1 .life-habit-leading { display: flex; align-items: flex-start; gap: 18rpx; flex: 1; min-width: 0; }
+.hz-theme-moon-v1 .life-habit-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 60rpx; height: 60rpx; border-radius: 15rpx; background: #d9c6f6; color: #463267; }
+.hz-theme-moon-v1 .life-habit-copy { flex: 1; min-width: 0; }
+.hz-theme-moon-v1 .habit-edit-button { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; margin: 0; padding: 0; border: 0; background: transparent; color: #62527c; font-size: 34rpx; line-height: 1; }
+.hz-theme-moon-v1 .life-habit-title { display: block; margin-top: 2rpx; color: #241c42; font-size: 34rpx; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word; }
+.hz-theme-moon-v1 .life-habit-goal { display: block; margin-top: 12rpx; color: #62527c; font-size: 23rpx; line-height: 1.5; overflow-wrap: anywhere; word-break: break-word; }
+.hz-theme-moon-v1 .habit-top-right { flex: 0 0 auto; }
+.hz-theme-moon-v1 .life-habit-week-toggle { display: block; box-sizing: border-box; width: 100%; margin: 36rpx 0 28rpx; padding: 0; border: 0; background: transparent; text-align: left; line-height: 1.2; }
+.hz-theme-moon-v1 .life-habit-week { display: flex; width: 100%; box-sizing: border-box; margin: 0; gap: 0; }
+.hz-theme-moon-v1 .life-habit-week > view { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: 8rpx; min-width: 0; box-sizing: border-box; color: #62527c; font-size: 18rpx; }
+.hz-theme-moon-v1 .life-habit-week > view > text:last-child { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; max-width: 42rpx; height: 42rpx; border-radius: 50%; background: #e6d9fc; color: #62527c; font-size: 17rpx; }
+.hz-theme-moon-v1 .life-habit-week > view > text.done { background: #d9c6f6; color: #62527c; }
+.hz-theme-moon-v1 .life-habit-week > view > text.current { border: 2rpx solid #8964b7; }
+.hz-theme-moon-v1 .life-habit-check { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 76rpx; margin: 0; border: 2rpx solid #c5afe6; border-radius: 13rpx; background: #efe6ff; color: #62527c; font-size: 22rpx; }
+.hz-theme-moon-v1 .life-habit-check.done { background: #e6d9fc; border-color: #c5afe6; }
+.hz-theme-moon-v1 .life-habit-streak { display: block; margin-top: 18rpx; color: #62527c; font-size: 22rpx; text-align: center; }
+.hz-theme-moon-v1 .life-habit-empty { padding: 45rpx 25rpx; border: 2rpx solid #c5afe6; border-radius: 25rpx; background: #efe6ff; color: #62527c; text-align: center; }
+.hz-theme-moon-v1 .life-habit-empty button { display: flex; align-items: center; justify-content: center; width: auto; min-height: 68rpx; margin: 20rpx auto 0; padding: 0 24rpx; border: 2rpx solid #8964b7; border-radius: 13rpx; background: transparent; color: #463267; font-size: 23rpx; font-weight: 650; }
+.hz-theme-moon-v1 .habit-modal-backdrop { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 30rpx; background: #29332955; box-sizing: border-box; }
+.hz-theme-moon-v1 .habit-modal-mask { position: absolute; inset: 0; }
+.hz-theme-moon-v1 .habit-modal { position: relative; z-index: 1; display: flex; flex-direction: column; width: 100%; max-width: 690rpx; max-height: 80vh; border-radius: 28rpx; background: #efe6ff; overflow: hidden; }
+.hz-theme-moon-v1 .habit-modal.mood-edit-modal,
+.hz-theme-moon-v1 .habit-modal.plan-modal { overflow: visible; }
+.hz-theme-moon-v1 .plan-modal-body { position: relative; overflow: visible; max-height: calc(80vh - 240rpx); }
+.hz-theme-moon-v1 .habit-modal-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; padding: 30rpx 38rpx; border-bottom: 2rpx solid #c5afe6; color: #241c42; font-size: 28rpx; font-weight: 700; }
+.hz-theme-moon-v1 .habit-modal-head button { width: 48rpx; height: 48rpx; margin: 0; padding: 0; border: 0; background: transparent; color: #62527c; font-size: 42rpx; line-height: 1; }
+.hz-theme-moon-v1 .habit-modal-body { flex: 0 1 auto; height: auto; min-height: 0; max-height: calc(80vh - 240rpx); padding: 40rpx 38rpx 35rpx; box-sizing: border-box; }
+.hz-theme-moon-v1 .habit-modal-feedback { flex: 0 0 auto; max-height: 24vh; overflow-y: auto; padding: 12rpx 38rpx; background: #efe6ff; }
+.hz-theme-moon-v1 .habit-modal-feedback .form-error { display: block; margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.hz-theme-moon-v1 .habit-field-label { display: block; margin-bottom: 13rpx; color: #463267; font-size: 23rpx; }
+.hz-theme-moon-v1 .habit-field-label text { color: #9c334e; }
+.hz-theme-moon-v1 .habit-modal-input { width: 100%; height: 88rpx; margin-bottom: 30rpx; padding: 0 22rpx; border: 2rpx solid #c5afe6; border-radius: 14rpx; background: #efe6ff; color: #241c42; font-size: 26rpx; box-sizing: border-box; }
+.hz-theme-moon-v1 .habit-modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16rpx;
+  padding: 22rpx 38rpx max(22rpx, env(safe-area-inset-bottom));
+  border-top: 2rpx solid #c5afe6;
+  background: #efe6ff;
+}
+.hz-theme-moon-v1 .habit-modal-foot-spacer { flex: 1 1 auto; min-width: 0; }
+.hz-theme-moon-v1 .habit-modal-foot .habit-delete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 68rpx;
+  width: 68rpx;
+  min-width: 68rpx;
+  min-height: 68rpx;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12rpx;
+  background: transparent;
+  color: #9c334e;
+  line-height: 1;
+}
+.hz-theme-moon-v1 .habit-modal-foot .habit-cancel,
+.hz-theme-moon-v1 .habit-modal-foot .habit-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 148rpx;
+  min-height: 68rpx;
+  margin: 0;
+  padding: 0 24rpx;
+  border-radius: 12rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.hz-theme-moon-v1 .habit-modal-foot .habit-cancel {
+  border: 2rpx solid #c5afe6;
+  background: #efe6ff;
+  color: #463267;
+}
+.hz-theme-moon-v1 .habit-modal-foot .habit-save {
+  border: 2rpx solid #8964b7;
+  background: #73509f;
+  color: #fff9e8;
+}
+.hz-theme-moon-v1 .form-error { margin-bottom: 16rpx; color: #9c334e; font-size: 22rpx; }
+.hz-theme-moon-v1 .habit-cleanup-button::after,
+.hz-theme-moon-v1 .habit-new-button::after,
+.hz-theme-moon-v1 .habit-edit-button::after,
+.hz-theme-moon-v1 .life-habit-empty button::after,
+.hz-theme-moon-v1 .habit-modal button::after { border: 0; }
+
+.hz-theme-moon-v1 .habit-modal-foot { color: #382550; }

@@ -1,0 +1,37 @@
+const {chromium,expect}=require('@playwright/test')
+async function main(){const b=await chromium.launch({channel:'msedge',headless:true});try{
+const p=await b.newPage({viewport:{width:390,height:844}})
+const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10)
+let due=day,fail=false;const writes=[]
+await p.route('**/v1/**',r=>{
+const path=new URL(r.request().url()).pathname
+if(r.request().method()==='PATCH'&&path.endsWith('/actions/action-1')){writes.push(r.request().postDataJSON());if(fail)return r.fulfill({status:500,json:{message:'测试保存失败'}});due=writes.at(-1).due_on;return r.fulfill({json:{}})}
+return r.fulfill({json:path.endsWith('/actions')?[{id:'action-1',card_id:'card-1',content:'客户沟通',card_title:'投递卡',due_on:due,status:'pending',version:1}]:path.endsWith('/cards/card-1')?{id:'card-1',status:'contacting',version:1}:{items:[],dates:[],next_cursor:null}})
+})
+await p.goto('http://127.0.0.1:5188/')
+await p.evaluate(async()=>{(await import('/src/lib/request.js')).setSession('ui-fixture-token')})
+await p.goto('http://127.0.0.1:5188/#/pages/followups/index')
+const row=p.locator('.action-schedule-row').first();await expect(row).toBeVisible()
+await expect(row.locator('.action-date-text')).toHaveText('跟进日期：'+day.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1年$2月$3日'))
+await expect(p.locator('.action-card .action-schedule-button')).toHaveCount(0)
+await expect(p.locator('.action-card .mini-button')).toHaveText('完成')
+await expect(p.locator('.action-card .action-sub')).toHaveCount(0)
+await expect(row.locator('.date-trigger')).toHaveCount(0)
+await row.locator('.action-date-text').click()
+const modal=p.locator('.reschedule-dialog');await expect(modal).toBeVisible()
+const selected=modal.locator('.day-cell .selected')
+await expect(selected).toHaveCount(1)
+await modal.locator('.day-cell uni-button').filter({hasText:/^1$/}).click()
+await expect(modal).toBeVisible()
+await p.locator('.reschedule-backdrop').click({position:{x:4,y:4}})
+await expect(modal).toHaveCount(0);if(writes.length)throw Error('Cancel wrote to server')
+await row.locator('.action-date-text').click();await expect(modal.locator('.day-cell .selected')).toContainText(String(Number(day.slice(-2))))
+await p.setViewportSize({width:320,height:740})
+await modal.locator('.day-cell uni-button').filter({hasText:/^1$/}).click()
+fail=true;await modal.locator('.reschedule-save').click();await expect(modal.locator('.form-error')).toHaveText('测试保存失败')
+await expect(modal).toBeVisible()
+fail=false;await modal.locator('.reschedule-save').click();await expect(modal).toHaveCount(0)
+if(writes.length!==2||!writes[1].due_on.endsWith('-01'))throw Error('Incorrect saved date')
+console.log('Reschedule UI passed: text-only default, selection stays open, outside cancel without write, restored date, failed save retained, save retry at 320px')
+}finally{await b.close()}}
+main().catch(e=>{console.error(e);process.exitCode=1})

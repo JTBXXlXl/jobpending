@@ -8,7 +8,7 @@ import {
 } from '../wxapp/src/lib/action-form.js'
 
 test('terminal statuses block pending action UI', () => {
-  assert.equal(isTerminalStatus('offer'), true)
+  assert.equal(isTerminalStatus('offer'), false)
   assert.equal(isTerminalStatus('closed'), true)
   assert.equal(isTerminalStatus('interviewing'), false)
   assert.match(terminalActionMessage('ACTION_NOT_ALLOWED_IN_TERMINAL'), /ACTION_NOT_ALLOWED_IN_TERMINAL/)

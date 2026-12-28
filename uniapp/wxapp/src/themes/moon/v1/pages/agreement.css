@@ -1,0 +1,9 @@
+
+.hz-theme-moon-v1 .agreement-page,
+.hz-theme-moon-v1.agreement-page { padding-bottom: 60rpx; }
+.hz-theme-moon-v1 .agreement-card { margin-top: 8rpx; }
+.hz-theme-moon-v1 .agreement-title { display: block; margin-bottom: 28rpx; text-align: center; font-size: 36rpx; line-height: 1.4; font-weight: 700; color: #241c42; }
+.hz-theme-moon-v1 .meta-line { display: block; margin-bottom: 8rpx; font-size: 25rpx; line-height: 1.7; color: #463267; }
+.hz-theme-moon-v1 .agreement-section { margin-top: 28rpx; }
+.hz-theme-moon-v1 .panel-title { display: block; margin-bottom: 12rpx; font-size: 29rpx; font-weight: 600; color: #241c42; }
+.hz-theme-moon-v1 .agreement-paragraph { display: block; margin-top: 16rpx; font-size: 26rpx; line-height: 1.8; color: #463267; text-indent: 2em; white-space: pre-wrap; overflow-wrap: anywhere; }

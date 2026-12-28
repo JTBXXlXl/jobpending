@@ -1,0 +1,47 @@
+
+  <view :class="themeClass" class="mood-calendar" aria-label="心情月份日期查询" @tap.stop>
+    <view class="mood-calendar-head">
+      <button class="mood-calendar-nav" aria-label="上个月" @tap="moveMonth(-1)">‹</button>
+      <view class="mood-calendar-title-wrap">
+        <text class="mood-calendar-title">{{ monthLabel }}</text>
+        <text class="mood-calendar-meta" :role="error ? 'alert' : undefined">{{ loading ? '正在查询心情日期…' : error || (recordedCount ? `已记录 ${recordedCount} 天` : '本月还没有记录') }}</text>
+      </view>
+      <button class="mood-calendar-nav" aria-label="下个月" :disabled="!canMoveForward" :class="{ disabled: !canMoveForward }" @tap="moveMonth(1)">›</button>
+    </view>
+
+    <view class="mood-calendar-weekdays">
+      <text v-for="weekday in ['一', '二', '三', '四', '五', '六', '日']" :key="weekday" class="mood-calendar-weekday">{{ weekday }}</text>
+    </view>
+
+    <view class="mood-calendar-grid">
+      <view v-for="(cell, index) in cells" :key="index" class="mood-calendar-cell">
+        <button
+          v-if="cell"
+          class="mood-calendar-day"
+          :class="{
+            today: cell.isToday,
+            selected: cell.isSelected,
+            recorded: Boolean(cell.mood),
+            future: cell.isFuture,
+          }"
+          :disabled="cell.isFuture"
+          :aria-label="`${cell.date}，${privacy && cell.mood ? '已隐藏' : cell.label}`"
+          @tap="choose(cell)"
+        >
+          <text class="mood-calendar-day-num">{{ cell.day }}</text>
+          <image
+            v-if="cell.mood && !privacy"
+            class="mood-calendar-mood"
+            :src="themeClass === 'hz-theme-sunny-v1' ? '/static/themes/sunny/' + cell.mood + '.jpg' : moonActive ? '/static/themes/moon/' + cell.mood + '.png' : cell.icon"
+            mode="aspectFit"
+          />
+          <view v-else-if="cell.mood && privacy" class="mood-calendar-dot hidden" />
+          <view v-else class="mood-calendar-dot" />
+        </button>
+      </view>
+    </view>
+
+    <view class="mood-calendar-legend">
+      <button class="mood-calendar-today" @tap="goToday">回到今天</button>
+    </view>
+  </view>

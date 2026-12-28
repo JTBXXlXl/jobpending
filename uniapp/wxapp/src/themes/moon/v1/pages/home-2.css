@@ -1,0 +1,8 @@
+
+.hz-theme-moon-v1 .home-overview-card { overflow: hidden; padding: 18rpx 4rpx; min-height: 0; align-items: center; text-align: center; border: 2rpx dashed #ba9cda; }
+.hz-theme-moon-v1 .home-overview-card[disabled] { background: #efe6ff; opacity: 1; }
+.hz-theme-moon-v1 .home-card-number { min-height: 51rpx; font-variant-numeric: tabular-nums; font-size: 34rpx; overflow-wrap: anywhere; }
+.hz-theme-moon-v1 .is-loading .home-card-number { color: #62527c; }
+.hz-theme-moon-v1 .is-loading .home-overview-card::before { content: ''; position: absolute; z-index: 2; inset: -160% -100%; pointer-events: none; background: linear-gradient(135deg, transparent 42%, rgba(219,231,212,.18) 46%, rgba(237,244,232,.85) 50%, rgba(219,231,212,.18) 54%, transparent 58%); transform: translateY(-35%); animation: overview-sweep 1.6s ease-in-out infinite; }
+@keyframes overview-sweep { from { transform: translateY(-35%); } to { transform: translateY(35%); } }
+@media (prefers-reduced-motion: reduce) { .hz-theme-moon-v1 .is-loading .home-overview-card::before { animation: none; transform: none; } }

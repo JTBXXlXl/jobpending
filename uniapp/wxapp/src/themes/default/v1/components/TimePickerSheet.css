@@ -1,0 +1,22 @@
+
+.hz-theme-default-v1 .time-sheet-mask,
+.hz-theme-default-v1.time-sheet-mask { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; background: rgba(37,53,28,0.28); }
+.hz-theme-default-v1 .time-sheet,
+.hz-theme-default-v1.time-sheet { box-sizing: border-box; width: 100%; padding-bottom: env(safe-area-inset-bottom); border-radius: 28rpx 28rpx 0 0; background: #fffefa; box-shadow: 0 -16rpx 48rpx #25351c28; }
+.hz-theme-default-v1 .time-sheet-head,
+.hz-theme-default-v1.time-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 10rpx 8rpx 6rpx; border-bottom: 2rpx solid #eef0e8; }
+.hz-theme-default-v1 .time-sheet-head button,
+.hz-theme-default-v1.time-sheet-head button { min-width: 120rpx; min-height: 72rpx; margin: 0; padding: 0 24rpx; border: 0; background: transparent; font-size: 28rpx; }
+.hz-theme-default-v1 .time-sheet-head button::after,
+.hz-theme-default-v1.time-sheet-head button::after { border: 0; }
+.hz-theme-default-v1 .time-sheet-cancel,
+.hz-theme-default-v1.time-sheet-cancel { color: #6e7b69; }
+.hz-theme-default-v1 .time-sheet-ok,
+.hz-theme-default-v1.time-sheet-ok { color: #577d61; font-weight: 650; }
+.hz-theme-default-v1 .time-sheet-title,
+.hz-theme-default-v1.time-sheet-title { color: #34463b; font-size: 30rpx; font-weight: 650; }
+.hz-theme-default-v1 .time-wheel,
+.hz-theme-default-v1.time-wheel { width: 100%; height: 440rpx; background: #fffefa; }
+.hz-theme-default-v1 .time-wheel-item,
+/* Must match picker-view's 44px indicator at every rpx scale. */
+.hz-theme-default-v1.time-wheel-item { display: flex; align-items: center; justify-content: center; height: 44px; color: #34463b; font-size: 34rpx; }

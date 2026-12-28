@@ -1,0 +1,53 @@
+
+.hz-theme-moon-v1 .save-state,
+.hz-theme-moon-v1.save-state {
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  background: #e6d9fc;
+  border: 2rpx solid #c5afe6;
+}
+.hz-theme-moon-v1 .save-state__text,
+.hz-theme-moon-v1.save-state__text {
+  color: #463267;
+  font-size: 24rpx;
+  line-height: 1.7;
+}
+.hz-theme-moon-v1 .save-state__id,
+.hz-theme-moon-v1.save-state__id {
+  display: block;
+  color: #463267;
+  font-size: 22rpx;
+  word-break: break-all;
+  margin-top: 8rpx;
+}
+.hz-theme-moon-v1 .save-state.local_draft,
+.hz-theme-moon-v1.save-state.local_draft,
+.hz-theme-moon-v1 .save-state.submitting,
+.hz-theme-moon-v1.save-state.submitting,
+.hz-theme-moon-v1 .save-state.processing,
+.hz-theme-moon-v1.save-state.processing,
+.hz-theme-moon-v1 .save-state.session_expired,
+.hz-theme-moon-v1.save-state.session_expired {
+  background: #e6d9fc;
+  border-color: #c5afe6;
+}
+.hz-theme-moon-v1 .save-state.local_draft .save-state__text,
+.hz-theme-moon-v1.save-state.local_draft .save-state__text,
+.hz-theme-moon-v1 .save-state.submitting .save-state__text,
+.hz-theme-moon-v1.save-state.submitting .save-state__text,
+.hz-theme-moon-v1 .save-state.processing .save-state__text,
+.hz-theme-moon-v1.save-state.processing .save-state__text,
+.hz-theme-moon-v1 .save-state.session_expired .save-state__text,
+.hz-theme-moon-v1.save-state.session_expired .save-state__text {
+  color: #463267;
+}
+.hz-theme-moon-v1 .save-state.cloud_saved,
+.hz-theme-moon-v1.save-state.cloud_saved {
+  background: #e6d9fc;
+  border-color: #c5afe6;
+}
+.hz-theme-moon-v1 .save-state.cloud_saved .save-state__text,
+.hz-theme-moon-v1.save-state.cloud_saved .save-state__text {
+  color: #463267;
+}

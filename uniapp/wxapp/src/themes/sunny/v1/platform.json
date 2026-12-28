@@ -1,0 +1,12 @@
+{
+  "globalStyle": {
+    "navigationBarBackgroundColor": "#fff9ed",
+    "backgroundColor": "#fff9ed"
+  },
+  "tabBar": {
+    "color": "#334e68",
+    "selectedColor": "#af3021",
+    "backgroundColor": "#fff9ed",
+    "borderStyle": "black"
+  }
+}

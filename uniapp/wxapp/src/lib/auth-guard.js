@@ -18,9 +18,11 @@ const PUBLIC_PAGES = new Set([
   '/pages/followups/index',
   '/pages/me/index',
   '/pages/help/index',
+  '/pages/guide/index',
   '/pages/login/index',
   '/pages/agreement/index',
   '/pages/privacy/index',
+  '/pages/themes/index',
 ])
 
 let prompting = false

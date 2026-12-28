@@ -1,0 +1,51 @@
+
+.hz-theme-sunny-v1 .reminder-backdrop,
+.hz-theme-sunny-v1.reminder-backdrop { position: fixed; inset: 0; z-index: 130; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 28rpx; background: rgba(12,35,65,.44); }
+.hz-theme-sunny-v1 .reminder-dialog,
+.hz-theme-sunny-v1.reminder-dialog { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 680rpx; max-height: 84vh; overflow: hidden; border-radius: 28rpx; background: #fffdf7; box-shadow: none; }
+.hz-theme-sunny-v1 .reminder-dialog-head,
+.hz-theme-sunny-v1.reminder-dialog-head { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; min-height: 86rpx; padding: 0 28rpx 0 34rpx; border-bottom: 2rpx solid #54779a; color: #102d50; font-size: 28rpx; font-weight: 700; }
+.hz-theme-sunny-v1 .reminder-close,
+.hz-theme-sunny-v1.reminder-close { display: flex; align-items: center; justify-content: center; width: 60rpx; height: 60rpx; margin: 0; padding: 0; border: 0; background: transparent; color: #405572; }
+.hz-theme-sunny-v1 .reminder-dialog-body,
+.hz-theme-sunny-v1.reminder-dialog-body { flex: 1 1 auto; min-height: 0; max-height: 70vh; box-sizing: border-box; padding: 26rpx 30rpx 32rpx; }
+.hz-theme-sunny-v1 .reminder-card,
+.hz-theme-sunny-v1.reminder-card,
+.hz-theme-sunny-v1 .reminder-guide,
+.hz-theme-sunny-v1.reminder-guide { box-sizing: border-box; padding: 26rpx; border: 2rpx solid #54779a; border-radius: 24rpx; background: #fffdf7; }
+.hz-theme-sunny-v1 .reminder-card-head,
+.hz-theme-sunny-v1.reminder-card-head { display: flex; align-items: center; gap: 16rpx; }
+.hz-theme-sunny-v1 .reminder-icon,
+.hz-theme-sunny-v1.reminder-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 66rpx; width: 66rpx; height: 66rpx; border-radius: 18rpx; background: #deeffb; color: #405572; }
+.hz-theme-sunny-v1 .reminder-card-copy,
+.hz-theme-sunny-v1.reminder-card-copy { flex: 1; min-width: 0; }
+.hz-theme-sunny-v1 .reminder-card-title,
+.hz-theme-sunny-v1.reminder-card-title { display: block; color: #102d50; font-size: 27rpx; font-weight: 650; }
+.hz-theme-sunny-v1 .reminder-card-subtitle,
+.hz-theme-sunny-v1.reminder-card-subtitle { display: block; margin-top: 6rpx; color: #405572; font-size: 20rpx; line-height: 1.45; }
+.hz-theme-sunny-v1 .reminder-status-row,
+.hz-theme-sunny-v1.reminder-status-row { display: flex; align-items: center; justify-content: space-between; gap: 14rpx; margin-top: 26rpx; padding-top: 22rpx; border-top: 2rpx solid #54779a; }
+.hz-theme-sunny-v1 .reminder-status-label,
+.hz-theme-sunny-v1.reminder-status-label { min-width: 0; color: #405572; font-size: 22rpx; overflow-wrap: anywhere; }
+.hz-theme-sunny-v1 .reminder-status,
+.hz-theme-sunny-v1.reminder-status { color: #405572; font-size: 22rpx; font-weight: 600; text-align: right; }
+.hz-theme-sunny-v1 .reminder-status.active,
+.hz-theme-sunny-v1.reminder-status.active { color: #405572; }
+.hz-theme-sunny-v1 .reminder-note,
+.hz-theme-sunny-v1.reminder-note,
+.hz-theme-sunny-v1 .reminder-feedback,
+.hz-theme-sunny-v1.reminder-feedback { display: block; margin-top: 18rpx; color: #405572; font-size: 21rpx; line-height: 1.55; }
+.hz-theme-sunny-v1 .reminder-feedback,
+.hz-theme-sunny-v1.reminder-feedback { color: #405572; }
+.hz-theme-sunny-v1 .reminder-primary,
+.hz-theme-sunny-v1.reminder-primary { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 76rpx; margin: 24rpx 0 0; padding: 14rpx 20rpx; border: 0; border-radius: 16rpx; background: #ffd86b; color: #102d50; font-size: 23rpx; font-weight: 650; line-height: 1.3; }
+.hz-theme-sunny-v1 .reminder-primary[disabled],
+.hz-theme-sunny-v1.reminder-primary[disabled] { opacity: 1; background: #deeffb; color: #405572; }
+.hz-theme-sunny-v1 .reminder-dialog-error,
+.hz-theme-sunny-v1.reminder-dialog-error { flex: 0 0 auto; margin: 0 30rpx 28rpx; padding: 16rpx 20rpx; border: 2rpx solid #54779a; border-radius: 14rpx; background: #fffdf7; color: #a52c23; font-size: 22rpx; line-height: 1.5; }
+.hz-theme-sunny-v1 .reminder-close::after,
+.hz-theme-sunny-v1.reminder-close::after,
+.hz-theme-sunny-v1 .reminder-primary::after,
+.hz-theme-sunny-v1.reminder-primary::after { border: 0; }
+
+.hz-theme-sunny-v1 .reminder-primary { background:#b82e22!important; color:#fff!important; border-color:#a52b20!important; font-weight:650; }

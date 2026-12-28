@@ -1,0 +1,36 @@
+
+.hz-theme-default-v1 .local-save-row,
+.hz-theme-default-v1.local-save-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 8rpx 0 18rpx;
+  padding: 18rpx 20rpx;
+  border: 2rpx solid #e8ece5;
+  border-radius: 16rpx;
+  background: #fbfcf8;
+}
+.hz-theme-default-v1 .local-save-row.compact,
+.hz-theme-default-v1.local-save-row.compact {
+  margin: 4rpx 0 16rpx;
+  padding: 14rpx 18rpx;
+}
+.hz-theme-default-v1 .local-save-copy,
+.hz-theme-default-v1.local-save-copy { flex: 1; min-width: 0; }
+.hz-theme-default-v1 .local-save-label,
+.hz-theme-default-v1.local-save-label { display: block; color: #425b49; font-size: 24rpx; font-weight: 650; }
+.hz-theme-default-v1 .local-save-hint,
+.hz-theme-default-v1.local-save-hint { display: block; margin-top: 6rpx; color: #8a9a88; font-size: 20rpx; line-height: 1.4; }
+.hz-theme-default-v1 .local-save-switch,
+.hz-theme-default-v1.local-save-switch {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.hz-theme-default-v1 .local-save-switch.compact,
+.hz-theme-default-v1.local-save-switch.compact {
+  transform: scale(0.85);
+  transform-origin: right center;
+}

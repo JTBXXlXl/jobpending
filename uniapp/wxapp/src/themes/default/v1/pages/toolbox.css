@@ -1,0 +1,53 @@
+
+.hz-theme-default-v1 .toolbox-page,
+.hz-theme-default-v1.toolbox-page { padding-top: 16rpx; background: #f8f7f3; }
+.hz-theme-default-v1 .toolbox-intro,
+.hz-theme-default-v1.toolbox-intro { padding: 12rpx 0 24rpx; }
+.hz-theme-default-v1 .toolbox-eyebrow,
+.hz-theme-default-v1.toolbox-eyebrow { display: block; color: #8b9b85; font-size: 21rpx; letter-spacing: 2rpx; }
+.hz-theme-default-v1 .toolbox-title,
+.hz-theme-default-v1.toolbox-title { display: block; margin-top: 16rpx; color: #293a30; font-size: 38rpx; font-weight: 700; line-height: 1.35; }
+.hz-theme-default-v1 .toolbox-search,
+.hz-theme-default-v1.toolbox-search { display: flex; align-items: center; gap: 16rpx; min-height: 88rpx; padding: 0 24rpx; border: 2rpx solid #e2e8dc; border-radius: 20rpx; background: #fff; color: #839880; }
+.hz-theme-default-v1 .toolbox-search input,
+.hz-theme-default-v1.toolbox-search input { flex: 1; min-width: 0; font-size: 24rpx; color: #293a30; }
+.hz-theme-default-v1 .toolbox-group-head,
+.hz-theme-default-v1.toolbox-group-head { display: flex; align-items: center; gap: 16rpx; margin: 42rpx 0 22rpx; }
+.hz-theme-default-v1 .toolbox-group-icon,
+.hz-theme-default-v1.toolbox-group-icon,
+.hz-theme-default-v1 .toolbox-tile-icon,
+.hz-theme-default-v1.toolbox-tile-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; background: #eaf0e7; color: #648268; }
+.hz-theme-default-v1 .toolbox-group-icon,
+.hz-theme-default-v1.toolbox-group-icon { width: 64rpx; height: 64rpx; border-radius: 17rpx; }
+.hz-theme-default-v1 .toolbox-group-icon.life,
+.hz-theme-default-v1.toolbox-group-icon.life,
+.hz-theme-default-v1 .toolbox-tile-icon.life,
+.hz-theme-default-v1.toolbox-tile-icon.life { background: #f1eef6; color: #9b86b4; }
+.hz-theme-default-v1 .toolbox-group-icon.life text,
+.hz-theme-default-v1.toolbox-group-icon.life text,
+.hz-theme-default-v1 .toolbox-tile-icon.life text,
+.hz-theme-default-v1.toolbox-tile-icon.life text { font-size: 48rpx; line-height: 1; }
+.hz-theme-default-v1 .toolbox-group-title,
+.hz-theme-default-v1.toolbox-group-title { display: block; color: #293a30; font-size: 27rpx; font-weight: 700; }
+.hz-theme-default-v1 .toolbox-group-desc,
+.hz-theme-default-v1.toolbox-group-desc { display: block; margin-top: 5rpx; color: #899b88; font-size: 20rpx; }
+.hz-theme-default-v1 .toolbox-grid,
+.hz-theme-default-v1.toolbox-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18rpx; }
+.hz-theme-default-v1 .toolbox-tile,
+.hz-theme-default-v1.toolbox-tile { display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; min-width: 0; min-height: 280rpx; margin: 0; padding: 25rpx; border: 2rpx solid #e8ece5; border-radius: 26rpx; background: #fff; text-align: left; }
+.hz-theme-default-v1 .toolbox-tile-icon,
+.hz-theme-default-v1.toolbox-tile-icon { width: 72rpx; height: 72rpx; border-radius: 20rpx; }
+.hz-theme-default-v1 .toolbox-tile-title,
+.hz-theme-default-v1.toolbox-tile-title { display: block; margin-top: 20rpx; color: #293a30; font-size: 25rpx; font-weight: 700; }
+.hz-theme-default-v1 .toolbox-tile-desc,
+.hz-theme-default-v1.toolbox-tile-desc { display: block; margin-top: 9rpx; color: #839181; font-size: 21rpx; line-height: 1.45; overflow-wrap: anywhere; }
+.hz-theme-default-v1 .toolbox-tile-action,
+.hz-theme-default-v1.toolbox-tile-action { display: block; margin-top: auto; padding-top: 22rpx; color: #648268; font-size: 21rpx; }
+.hz-theme-default-v1 .toolbox-empty,
+.hz-theme-default-v1.toolbox-empty { padding: 48rpx 0; text-align: center; color: #879787; font-size: 24rpx; }
+.hz-theme-default-v1 .toolbox-empty button,
+.hz-theme-default-v1.toolbox-empty button { width: auto; margin: 18rpx auto 0; border: 0; background: transparent; color: #4f8061; font-size: 24rpx; }
+.hz-theme-default-v1 .toolbox-tile::after,
+.hz-theme-default-v1.toolbox-tile::after,
+.hz-theme-default-v1 .toolbox-empty button::after,
+.hz-theme-default-v1.toolbox-empty button::after { border: 0; }
