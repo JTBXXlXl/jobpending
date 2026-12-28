@@ -20,7 +20,7 @@ suite('M3 QA D-10 dispute confirmation and scope', () => {
   });
   const replicate = async () => new CaseEventReplicator(db, caseStore, new CaseEventKeys()).replicateOne();
   const createCase = async () => {
-    const created = await call(a.access_token, '/cards', 'POST', { title: `Dispute QA ${randomUUID()}`, source: 'QA' }, randomUUID());
+    const created = await call(a.access_token, '/cards', 'POST', { title: `Dispute QA ${randomUUID()}`, role: '测试岗位', source: 'QA' }, randomUUID());
     expect(created.status).toBe(201);
     const cardId = ((await created.json()) as { card: { id: string } }).card.id;
     const deleted = await fetch(`${base}/cards/${cardId}`, { method: 'DELETE', headers: { authorization: `Bearer ${a.access_token}`, 'operation-id': randomUUID(), 'if-match': '"1"' } });

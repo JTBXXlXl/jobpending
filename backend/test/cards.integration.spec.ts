@@ -37,7 +37,7 @@ suite('M1-05 cards integration', () => {
   it('creates minimum card, preserves user isolation, version and status history', async () => {
     expect((await fetch(`${base}/cards`, { method:'POST',headers:{'content-type':'application/json'},body:'{"title":"X","source":"Y"}' })).status).toBe(401);
     const op = randomUUID();
-    const create = () => request(a.access_token,'/cards','POST',{title:'  职位  ',source:'平台',status:'applied'},op);
+    const create = () => request(a.access_token,'/cards','POST',{title:'  职位  ',role: '测试岗位', source:'平台',status:'applied'},op);
     const createdResponse = await create();
     expect(createdResponse.status).toBe(201);
     const created = await json<CardResult>(createdResponse);
@@ -49,7 +49,7 @@ suite('M1-05 cards integration', () => {
     expect((await request(b.access_token,`/cards/${created.card.id}`)).status).toBe(404);
     expect((await request(b.access_token,`/cards/${created.card.id}`,'PATCH',{title:'越权'},randomUUID(),1)).status).toBe(404);
     const invalidOp = randomUUID();
-    expect((await request(a.access_token,'/cards','POST',{title:'X',source:'Y',action_command:{content:'X',due_on:null}},invalidOp)).status).toBe(422);
+    expect((await request(a.access_token,'/cards','POST',{title:'X',role: '测试岗位', source:'Y',action_command:{content:'X',due_on:null}},invalidOp)).status).toBe(422);
     expect((await pool.query('SELECT 1 FROM operations WHERE user_id=$1 AND id=$2',[a.profile.id,invalidOp])).rowCount).toBe(0);
     const updateOp = randomUUID();
     const patch = () => request(a.access_token,`/cards/${created.card.id}`,'PATCH',{status:'interviewing',note:'敏感正文'},updateOp,1);
@@ -65,11 +65,11 @@ suite('M1-05 cards integration', () => {
     expect((await request(a.access_token,`/cards/${created.card.id}`,'PATCH',{user_id:b.profile.id},randomUUID(),2)).status).toBe(422);
     const detail = await json<{id:string;version:number;status:string}>(await request(a.access_token,`/cards/${created.card.id}`));
     expect(detail).toMatchObject({id:created.card.id,version:2,status:'interviewing'});
-    await pool.query(`CREATE OR REPLACE FUNCTION m105_fail_status_event() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.to_status='closed' THEN RAISE EXCEPTION 'injected failure'; END IF; RETURN NEW; END $$`);
+    await pool.query(`CREATE OR REPLACE FUNCTION m105_fail_status_event() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.to_status='withdrawn' THEN RAISE EXCEPTION 'injected failure'; END IF; RETURN NEW; END $$`);
     await pool.query(`CREATE TRIGGER m105_fail_status_event BEFORE INSERT ON card_status_events FOR EACH ROW EXECUTE FUNCTION m105_fail_status_event()`);
     try {
       const rollbackId = randomUUID();
-      expect((await request(a.access_token,`/cards/${created.card.id}`,'PATCH',{status:'closed'},rollbackId,2)).status).toBe(500);
+      expect((await request(a.access_token,`/cards/${created.card.id}`,'PATCH',{status:'withdrawn'},rollbackId,2)).status).toBe(500);
       expect((await pool.query('SELECT version,status FROM cards WHERE id=$1',[created.card.id])).rows[0]).toEqual({version:2,status:'interviewing'});
       expect((await pool.query('SELECT 1 FROM operations WHERE user_id=$1 AND id=$2',[a.profile.id,rollbackId])).rowCount).toBe(0);
     } finally {
@@ -79,13 +79,46 @@ suite('M1-05 cards integration', () => {
   });
 
   it('allows duplicate cards and serializes competing edits', async () => {
-    const body = {title:'重复职位',source:'同平台',discovered_on:'2024-02-29'};
+    const body = {title:'重复职位',role: '测试岗位', source:'同平台',discovered_on:'2024-02-29'};
     const first = await json<CardResult>(await request(a.access_token,'/cards','POST',body));
     const second = await json<CardResult>(await request(a.access_token,'/cards','POST',body));
     expect(first.card.id).not.toBe(second.card.id);
     expect(second.operation.message).toContain('可能存在重复');
     const results = await Promise.all(['甲','乙'].map(title => request(a.access_token,`/cards/${first.card.id}`,'PATCH',{title},randomUUID(),1)));
     expect(results.map(r=>r.status).sort()).toEqual([200,409]);
-    expect((await request(a.access_token,'/cards','POST',{title:'X',source:'Y',discovered_on:'2024-02-30'})).status).toBe(422);
+    expect((await request(a.access_token,'/cards','POST',{title:'X',role: '测试岗位', source:'Y',discovered_on:'2024-02-30'})).status).toBe(422);
+  });
+
+  it.each(['hired','rejected','withdrawn','position_closed'])('stores %s and closes its pending action atomically', async status => {
+    const created = await json<CardResult>(await request(a.access_token,'/cards','POST',{title:'结果验证',role:'工程师',action_command:{content:'跟进',due_on:'2026-12-15'}}));
+    const op = randomUUID();
+    const change = () => request(a.access_token,`/cards/${created.card.id}`,'PATCH',{status},op,1);
+    expect((await request(b.access_token,`/cards/${created.card.id}`,'PATCH',{status},randomUUID(),1)).status).toBe(404);
+    expect((await change()).status).toBe(200);
+    expect((await change()).status).toBe(200);
+    const detail = await json(await request(a.access_token,`/cards/${created.card.id}`));
+    expect(detail).toMatchObject({status,current_action:null,version:2});
+    const action = await pool.query('SELECT status,end_reason FROM actions WHERE card_id=$1',[created.card.id]);
+    expect(action.rows).toEqual([{status:'ended',end_reason:'卡片状态变化'}]);
+    expect((await request(a.access_token,`/cards/${created.card.id}`,'PATCH',{status:'contacting'},randomUUID(),2)).status).toBe(200);
+    expect(await json(await request(a.access_token,`/cards/${created.card.id}`))).toMatchObject({current_action:null});
+  });
+
+  it('requires a role and persists an optional platform on create and edit', async () => {
+    for (const role of [undefined, null, '', '  ']) {
+      expect((await request(a.access_token,'/cards','POST',{title:'字段校验',role})).status).toBe(422);
+    }
+    for (const source of [undefined, null, '', '  ', ' boss直聘 ']) {
+      const response = await request(a.access_token,'/cards','POST',{title:'平台选填',role:' 产品经理 ',source});
+      expect(response.status).toBe(201);
+      const {card} = await json<CardResult>(response);
+      const detail = await json<{role:string;source:string}>(await request(a.access_token,`/cards/${card.id}`));
+      expect(detail).toMatchObject({role:'产品经理',source:source?.trim() || ''});
+      expect((await request(b.access_token,`/cards/${card.id}`)).status).toBe(404);
+      expect((await request(a.access_token,`/cards/${card.id}`,'PATCH',{role:null},randomUUID(),1)).status).toBe(422);
+      expect((await request(a.access_token,`/cards/${card.id}`,'PATCH',{source:'智联招聘'},randomUUID(),1)).status).toBe(200);
+      expect((await request(a.access_token,`/cards/${card.id}`,'PATCH',{source:''},randomUUID(),2)).status).toBe(200);
+      expect(await json(await request(a.access_token,`/cards/${card.id}`))).toMatchObject({source:'',role:'产品经理',version:3});
+    }
   });
 });

@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "theme:maintenance": "node dist/theme-maintenance.js",
+    "theme:verify:local": "node --env-file=.env.test scripts/verify-themes-local.cjs",
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",

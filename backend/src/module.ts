@@ -1,3 +1,4 @@
+import { ThemeController, ThemeService } from './themes';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { HealthController } from './health.controller';
@@ -20,5 +21,5 @@ import { LifeDataControlService } from './life-data-control';
 import { LifeImportController, LifeImportService } from './life-import';
 import { ReminderController, ReminderService } from './reminders';
 
-@Module({ controllers: [HealthController, AuthController, AvatarReviewController, CardController, ProgressController, ActionController, ReadModelController, ExportController, DataControlController, RecoveryNoticeController, LifeController, PreparationController, LifeImportController, ReminderController], providers: [Database, AuthService, WechatContentSafety, AvatarOss, AvatarReviewService, AvatarReviewCapability, CardService, ProgressService, ActionService, ReadModelService, ExportService, DataControlService, RecoveryNoticeService, LifeService, PreparationService, LifeDataControlService, LifeImportService, ReminderService, {provide:APP_GUARD,useClass:RecoveryGate}] })
+@Module({ controllers: [ThemeController, HealthController, AuthController, AvatarReviewController, CardController, ProgressController, ActionController, ReadModelController, ExportController, DataControlController, RecoveryNoticeController, LifeController, PreparationController, LifeImportController, ReminderController], providers: [ThemeService, Database, AuthService, WechatContentSafety, AvatarOss, AvatarReviewService, AvatarReviewCapability, CardService, ProgressService, ActionService, ReadModelService, ExportService, DataControlService, RecoveryNoticeService, LifeService, PreparationService, LifeDataControlService, LifeImportService, ReminderService, {provide:APP_GUARD,useClass:RecoveryGate}] })
 export class AppModule {}

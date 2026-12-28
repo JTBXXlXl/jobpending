@@ -31,7 +31,7 @@ suite('M3 QA deleted card read path regression', () => {
   it('hides a deleted card from dashboard, action queue, weekly review and default export', async () => {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const title = `M3 QA visible-before-delete ${randomUUID()}`;
-    const created = await call('/cards', 'POST', { title, source: 'QA', action_command: { content: 'follow up', due_on: today } }, randomUUID());
+    const created = await call('/cards', 'POST', { title, role: '测试岗位', source: 'QA', action_command: { content: 'follow up', due_on: today } }, randomUUID());
     expect(created.status).toBe(201);
     const card = (await created.json()) as CardResult;
     const cardId = card.card.id;

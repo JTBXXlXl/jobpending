@@ -6,8 +6,8 @@ import { Database } from './database';
 import { ActionService } from './actions';
 
 const fields = ['title','source','company','role','url','discovered_on','applied_on','location','salary','resume_version','material','note','status'] as const;
-const optionalText = new Map<string, number>([['company',120],['role',120],['location',120],['salary',120],['resume_version',120],['material',5000],['note',5000]]);
-const statuses = new Set(['pending_application','applied','contacting','interviewing','offer','closed']);
+const optionalText = new Map<string, number>([['company',120],['location',120],['salary',120],['resume_version',120],['material',5000],['note',5000]]);
+const statuses = new Set(['pending_application','applied','contacting','interviewing','offer','hired','rejected','withdrawn','position_closed']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type Card = Record<string, unknown> & { id: string; user_id: string; status: string; version: number; applied_on: string | null };
 type Operation = { id: string; status: 'completed'; business_effective_at: string; resource_type: 'card'; resource_id: string; message: string };
@@ -27,15 +27,21 @@ function clean(body: unknown, create: boolean): Record<string, unknown> {
   if (!body || typeof body !== 'object' || Array.isArray(body)) invalid();
   const input = body as Record<string, unknown>;
   if (Object.keys(input).some(k => !fields.includes(k as typeof fields[number]))) invalid('Unknown card field');
-  if (create && (!Object.hasOwn(input,'title') || !Object.hasOwn(input,'source'))) invalid('Title and source required');
+  if (create && (!Object.hasOwn(input,'title') || !Object.hasOwn(input,'role'))) invalid('标题和岗位必须填写');
   const out: Record<string, unknown> = { ...input };
-  for (const [key, max] of [['title',120],['source',80]] as const) {
+  for (const [key, max] of [['title',120],['role',120]] as const) {
     if (key in input) {
       if (typeof input[key] !== 'string') invalid();
       const text = input[key].trim();
       if (!text || [...text].length > max) invalid();
       out[key] = text;
     }
+  }
+  if ('source' in input) {
+    if (input.source !== null && typeof input.source !== 'string') invalid('投递平台格式无效');
+    const source = typeof input.source === 'string' ? input.source.trim() : '';
+    if ([...source].length > 80) invalid('投递平台最多80个字符');
+    out.source = source;
   }
   for (const [key, max] of optionalText) {
     if (key in input && input[key] !== null && (typeof input[key] !== 'string' || [...input[key]].length > max)) invalid();
@@ -94,6 +100,7 @@ export class CardService {
       if (replay) return replay;
       data.discovered_on ??= todayShanghai();
       data.status ??= 'pending_application';
+      data.source ??= '';
       const duplicate = await client.query('SELECT 1 FROM cards WHERE user_id=$1 AND title=$2 AND source=$3 AND deleted_at IS NULL AND recovery_card_visible(cards.user_id,cards.id) LIMIT 1',[userId,data.title,data.source]);
       const keys = Object.keys(data);
       const inserted = await client.query<Card>(`INSERT INTO cards(user_id,${keys.join(',')}) VALUES($1,${keys.map((_,i)=>`$${i+2}`).join(',')}) RETURNING ${cardColumns}`, [userId,...keys.map(k=>data[k])]);

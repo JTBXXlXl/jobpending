@@ -35,7 +35,7 @@ suite('M2-01 progress integration', () => {
   }
 
   it('keeps historical status, fills applied date once, and records explicit status change',async () => {
-    const created = await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M2 进展测试',source:'平台'}));
+    const created = await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M2 进展测试',role: '测试岗位', source:'平台'}));
     const cardId = created.card.id;
     const path = `/cards/${cardId}/progress`;
     const old = {occurred_on:'2024-02-29',kind:'applied',stage:'applied',note:'历史投递',update_current_status:false};
@@ -74,7 +74,7 @@ suite('M2-01 progress integration', () => {
   });
 
   it('orders same-day concurrent records and rolls back when status event fails',async () => {
-    const created = await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M2 并发测试',source:'平台'}));
+    const created = await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M2 并发测试',role: '测试岗位', source:'平台'}));
     const id = created.card.id;
     const path = `/cards/${id}/progress`;
     const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());

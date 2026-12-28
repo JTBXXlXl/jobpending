@@ -32,9 +32,9 @@ suite('M3-01 exports integration',()=>{
   }
   it('generates six sheets of only visible owner data with text-safe cells',async()=>{
     const dangerous='=HYPERLINK("https://example.invalid","open")';
-    const aCard=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:dangerous,source:'M301 测试平台',note:'@敏感备注',action_command:{content:'+提醒',due_on:'2026-12-01'}}));
-    const bCard=await json<CardResult>(await call(b.access_token,'/cards','POST',{title:'B 私有卡',source:'M301 测试平台'}));
-    const hidden=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'应排除的删除卡',source:'M301 测试平台'}));
+    const aCard=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:dangerous,role: '测试岗位', source:'M301 测试平台',note:'@敏感备注',action_command:{content:'+提醒',due_on:'2026-12-01'}}));
+    const bCard=await json<CardResult>(await call(b.access_token,'/cards','POST',{title:'B 私有卡',role: '测试岗位', source:'M301 测试平台'}));
+    const hidden=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'应排除的删除卡',role: '测试岗位', source:'M301 测试平台'}));
     await pool.query('UPDATE cards SET deleted_at=now() WHERE id=$1',[hidden.card.id]);
     await pool.query('INSERT INTO progress(user_id,card_id,occurred_on,kind,stage,note) SELECT $1,$2,DATE \'2026-01-01\',\'other\',\'pending_application\',\'+批量文本\' FROM generate_series(1,1200)',[a.profile.id,aCard.card.id]);
     const patched=await call(a.access_token,`/cards/${aCard.card.id}`,'PATCH',{status:'contacting'},randomUUID(),1);
@@ -60,7 +60,7 @@ suite('M3-01 exports integration',()=>{
     const cardSheet=cards!;const headers=(cardSheet.getRow(1).values as string[]).slice(1);
     const cardRows=cardSheet.getRows(2,cardSheet.rowCount-1)||[];
     const titleIndex=headers.indexOf('标题')+1;
-    expect(headers).toEqual(expect.arrayContaining(['标题','投递方式','当前状态','创建时间']));
+    expect(headers).toEqual(expect.arrayContaining(['标题','投递平台','当前状态','创建时间']));
     expect(headers.some(item=>item==='id'||item==='title'||item==='status')).toBe(false);
     expect(cardRows.some(row=>row.getCell(titleIndex).value===`'${dangerous}`)).toBe(true);
     expect(cardRows.some(row=>String(row.getCell(titleIndex).value).includes('B 私有卡'))).toBe(false);

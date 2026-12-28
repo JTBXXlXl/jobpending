@@ -39,3 +39,45 @@ npm run db:down
 微信消息测试：生产环境默认开放 `POST /me/reminders/test-send`；设置 `REMINDER_TEST_SEND_ENABLED=false` 可关闭。开发和测试环境仍须显式设置 `REMINDER_TEST_SEND_ENABLED=true`。`GET /me/reminders` 的 `test_send_enabled` 与接口使用同一规则。已用对应小程序微信登录的账号点击「我的」中的测试按钮后，先由微信确认一次订阅，再向本人 openid 发送一条测试消息。该接口只使用本次未绑定的每日提醒额度，提交前将其标为结果未知，避免超时或重复点击造成重复发送；微信接受后记为已消耗，拒收记为无效，结果未知时不自动重试。实际发送仍需配置模板、AppID/Secret、通知页面和 `WECHAT_REMINDER_STATE`。
 
 M1-03 验证两个受控身份的会话签发、过期和资料隔离；M1-05 验证卡片版本、操作去重、日期、事务；M1 批次由 QA 做接口及 UI 联调验收。
+
+## 投递记录字段调整（2026-12-15）
+
+`POST /v1/cards` 的 `title`、`role` 必填（去首尾空白后 1～120 字符）。`source` 表示投递平台，选填，最多 80 字符，省略、空白、空字符串或 null 均保存为空字符串。`PATCH /v1/cards/{id}` 可省略不修改的字段；传入 `role` 时不可为空，`source` 可清空。历史缺少岗位的记录保留原值，不自动填充；表单编辑保存时需补齐岗位。导出列名改为“投递平台”。
+
+部署顺序：先在已配置 `DATABASE_URL` 的后端环境执行 `npm run db:up`（新增 `035_card_application_fields`，放宽平台非空约束），再部署后端，最后发布小程序。旧小程序未传岗位的新建请求将返回 422，须协调版本更新。迁移不改写历史数据；如需回退，已有空平台记录会使旧约束恢复失败，事务回滚；应先显式补齐这些记录，不能用虚构平台覆盖数据。不要在生产直接运行批量 `db:down`（该命令会回滚所有迁移）。
+
+## 求职结果状态调整（2026-12-15）
+
+新增 hired（已入职）、rejected（未通过）、withdrawn（主动放弃）、position_closed（岗位关闭），替换当前状态中的“结束”。四种结果均为终态，进入后在原事务中结束待处理动作，不能新增或改期待处理动作；改回推进状态不会复活旧动作。Offer保留为非终态，可继续跟进，并计入推进中。
+
+历史 closed 不改写、不猜测原因，读取/导出显示“历史结束（原因未填写）”，不出现在新建/修改状态的选项中。API不再接受写入closed；旧客户端需同步升级。编辑历史记录但未改状态时前端省略status，仍可修改其他字段；补记进展时需明确选择新的阶段。进展种类closed保留为历史兼容字段，界面文案为“结果记录”，并不表示当前状态的结束选项仍存在。
+
+部署顺序：数据库先执行 npm run db:up（包含035和新增036），再部署后端，最后发布新版小程序。036扩充cards.status及progress.stage检查约束，保留历史closed，不改变用户记录。回滚若已有新状态将事务失败，应先显式处理相关记录，不能静默归并；db:down会回滚全部历史，生产不要直接执行。
+
+## 主题切换增量（THEME-03）
+
+新增主题目录、本人偏好/切换/历史及独立 JSON 数据副本，迁移 037 建表、038 注册内置主题、039 将海风候车室设为默认主题。接口、数据字典、并发/重试、下架修复命令和迁移回滚限制见 [THEME-03交付说明](docs/THEME-03后端交付.md) 及 [增量OpenAPI](docs/openapi.theme-03.yaml)。主题维护默认关闭，不自动安排清理；180天保留未冻结。本轮未执行数据库迁移或接口验收。保留已有投递字段/状态改动。
+
+2026-12-26 续验：经用户追加授权建立持久化本地测试实例 `gap_local_test`（PostgreSQL 16、`127.0.0.1:55432/gap_test`，卷 `gap_local_test_data`），本地 `.env.test` 已更新端口。001～037升级、037空主题表降级/升级及33项主题单测/数据库/真实会话HTTP测试通过，自有测试行已清理；待独立QA。重复验证：设置 `THEME_DB_TEST_ALLOWED=true` 后执行 `npm run theme:verify:local`，仅接受本地 `gap_test`，不创建数据库。重启现有实例可执行 `docker start gap_local_test`；不要用全项目 `db:down` 清理测试数据。该实例不包含独立事件库，不能据此宣称其他业务或灾备套件通过。
+
+
+主题后端历史验收：2026-12-26独立AppModule验收12项及原33项合跑 **45/45通过**，修复非法数组/null字段与数组分页的校验问题；THEME-03后端接口已完成，THEME-05全端/UI/真机仍待验收。重复执行时先 `npm run build`，再设置 `THEME_DB_TEST_ALLOWED=true` 并运行 `npm run theme:verify:local`。详见同目录THEME-03交付说明的最新结论；未部署发布。
+
+### 2026-12-28 主题目录和云同步联调
+
+从 backend 目录使用 PowerShell、Node 24、已有本地 gap_test 和 Edge。前端和后端依赖须已安装。仅在本地测试库执行。038 注册月亮修理铺、晴天邮局、海风候车室，039 将 default/v1 更名为轻绿日常，sea/v1 为新账号默认。已有选择保持原 ID。038 回退受历史和偏好外键保护，不删除用户数据。
+
+```powershell
+npm run build
+$env:THEME_DB_TEST_ALLOWED='true'
+npm run theme:verify:local
+Push-Location ../uniapp/wxapp
+node --test tests/theme-controller.test.mjs
+$env:VITE_API_BASE_URL='/v1'
+$env:UNI_OUTPUT_DIR="$PWD\dist\theme-sync-local"
+node node_modules/@dcloudio/vite-plugin-uni/bin/uni.js build -p h5
+Pop-Location
+node --env-file=.env.test scripts/verify-theme-h5-local.cjs
+```
+
+请在独立终端执行，避免本地构建环境变量带入发布。最后一步使用本地 Nest 应用、临时账号与两个独立 Edge 会话。成功时依次输出 Synced moon、sunny、sea、default，核对四条历史与恢复默认原因后退出 0。同步由进入主题页、回到前台或重新加载触发。

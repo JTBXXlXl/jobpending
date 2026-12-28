@@ -19,7 +19,7 @@ suite('M3-04 delete and restore integration',()=>{
   });
   afterAll(async()=>{await app?.close();await db?.end();await events?.end();});
   const call=(token:string,path:string,method='GET',op?:string,version?:number,body?:object)=>fetch(`${base}${path}`,{method,headers:{authorization:`Bearer ${token}`,'content-type':'application/json',...(op?{'operation-id':op}:{}),...(version?{'if-match':`"${version}"`}:{})},...(body?{body:JSON.stringify(body)}:{})});
-  async function createCard(title:string,body:object={}){const operation=randomUUID();const result=await call(a.access_token,'/cards','POST',operation,undefined,{title,source:'M304 QA',...body});expect(result.status).toBe(201);return (await result.json()) as {card:{id:string;version:number};operation:{id:string}};}
+  async function createCard(title:string,body:object={}){const operation=randomUUID();const result=await call(a.access_token,'/cards','POST',operation,undefined,{title,role: '测试岗位', source:'M304 QA',...body});expect(result.status).toBe(201);return (await result.json()) as {card:{id:string;version:number};operation:{id:string}};}
   async function confirmOperation(op:string):Promise<void>{
     const workerDb=new Database(),store=new IndependentEventStore();
     try{

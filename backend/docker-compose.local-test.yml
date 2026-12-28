@@ -1,0 +1,21 @@
+name: gap-local-test
+services:
+  database:
+    image: postgres:16
+    container_name: gap_local_test
+    environment:
+      POSTGRES_USER: ${GAP_LOCAL_TEST_USER:?Set from the local test configuration}
+      POSTGRES_PASSWORD: ${GAP_LOCAL_TEST_PASSWORD:?Set from the local test configuration}
+      POSTGRES_DB: gap_test
+    ports:
+      - '127.0.0.1:55432:5432'
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d gap_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  database:
+    name: gap_local_test_data

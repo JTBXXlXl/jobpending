@@ -25,7 +25,7 @@ suite('M2-03 actions integration',()=>{
   }
   const day='2026-12-01';
   it('returns complete calendar dates and paged safe history for one account',async()=>{
-    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'日历历史',source:'平台'}));
+    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'日历历史',role: '测试岗位', source:'平台'}));
     const id=card.card.id;
     const first=await json<ActionResult>(await call(a.access_token,`/cards/${id}/actions`,'POST',{content:'旧日期',due_on:'2026-12-01'},randomUUID(),1));
     await call(a.access_token,`/actions/${first.action.id}`,'PATCH',{due_on:'2026-12-02'},randomUUID(),2,1);
@@ -60,7 +60,7 @@ suite('M2-03 actions integration',()=>{
     expect((await call(a.access_token,`${path}&offset=1e2`)).status).toBe(422);
   });
   it('keeps every marked date when history spans 101 rows',async()=>{
-    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'日历分页',source:'平台'}));
+    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'日历分页',role: '测试岗位', source:'平台'}));
     await pool.query(`INSERT INTO actions(user_id,card_id,content,due_on,status,completed_at)
       SELECT $1,$2,'历史动作 '||n,CASE WHEN n=101 THEN '2027-01-01'::date ELSE '2026-12-31'::date END,'completed',now()
       FROM generate_series(1,101) AS n`,[a.profile.id,card.card.id]);
@@ -75,7 +75,7 @@ suite('M2-03 actions integration',()=>{
     expect((await json<{dates:string[]}>(await call(b.access_token,path))).dates).toEqual([]);
   });
   it('creates, reschedules, replaces, clears, completes and ends actions with history',async()=>{
-    const created=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M203 独立动作',source:'平台'}));
+    const created=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M203 独立动作',role: '测试岗位', source:'平台'}));
     const id=created.card.id;
     const first=await json<ActionResult>(await call(a.access_token,`/cards/${id}/actions`,'POST',{content:'联系 HR',due_on:day},randomUUID(),1));
     expect(first.card_version).toBe(2);expect(first.action.events.map(x=>x.event_type)).toEqual(['created']);
@@ -105,7 +105,7 @@ suite('M2-03 actions integration',()=>{
   it('binds combination and independent requests to one operation, and rejects terminal conflicts atomically',async()=>{
     const op=randomUUID();
     const command={content:'准备材料',due_on:day};
-    const create=()=>call(a.access_token,'/cards','POST',{title:'M203 组合卡',source:'平台',action_command:command},op);
+    const create=()=>call(a.access_token,'/cards','POST',{title:'M203 组合卡',role: '测试岗位', source:'平台',action_command:command},op);
     const created=await json<CardResult>(await create());
     expect(created.card.version).toBe(1);expect(created.card.current_action).not.toBeNull();
     expect((await json<CardResult>(await create())).card.id).toBe(created.card.id);
@@ -113,11 +113,11 @@ suite('M2-03 actions integration',()=>{
     expect(conflict.status).toBe(409);expect((await json<{code:string}>(conflict)).code).toBe('OPERATION_ID_CONFLICT');
     expect((await pool.query("SELECT count(*)::int AS n FROM actions WHERE card_id=$1 AND status='pending'",[created.card.id])).rows[0].n).toBe(1);
     const badOp=randomUUID();
-    const terminal=await call(a.access_token,`/cards/${created.card.id}`,'PATCH',{status:'offer',action_command:{content:'不允许',due_on:day}},badOp,1);
+    const terminal=await call(a.access_token,`/cards/${created.card.id}`,'PATCH',{status:'hired',action_command:{content:'不允许',due_on:day}},badOp,1);
     expect(terminal.status).toBe(409);expect((await json<{code:string}>(terminal)).code).toBe('ACTION_NOT_ALLOWED_IN_TERMINAL');
     expect((await pool.query('SELECT status,version FROM cards WHERE id=$1',[created.card.id])).rows[0]).toEqual({status:'pending_application',version:1});
     expect((await pool.query('SELECT 1 FROM operations WHERE user_id=$1 AND id=$2',[a.profile.id,badOp])).rowCount).toBe(0);
-    const closed=await json<CardResult>(await call(a.access_token,`/cards/${created.card.id}`,'PATCH',{status:'offer'},randomUUID(),1));
+    const closed=await json<CardResult>(await call(a.access_token,`/cards/${created.card.id}`,'PATCH',{status:'hired'},randomUUID(),1));
     expect(closed.card.current_action).toBeNull();
     const action=await pool.query('SELECT status,end_reason FROM actions WHERE card_id=$1',[created.card.id]);
     expect(action.rows[0]).toMatchObject({status:'ended',end_reason:'卡片状态变化'});
@@ -126,7 +126,7 @@ suite('M2-03 actions integration',()=>{
     expect((await call(a.access_token,`/cards/${created.card.id}/actions`,'POST',{content:'新动作',due_on:day},randomUUID(),3)).status).toBe(200);
   });
   it('handles progress combinations, pair validation and concurrent versions',async()=>{
-    const created=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M203 进展组合',source:'平台'}));
+    const created=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M203 进展组合',role: '测试岗位', source:'平台'}));
     const id=created.card.id;
     const progress={occurred_on:day,kind:'contact',stage:'contacting',note:'沟通',update_current_status:true,action_command:{content:'补发资料',due_on:day}};
     const result=await call(a.access_token,`/cards/${id}/progress`,'POST',progress,randomUUID(),1);
@@ -139,18 +139,18 @@ suite('M2-03 actions integration',()=>{
     const invalid=await call(a.access_token,`/cards/${id}/actions`,'POST',{content:'半空',due_on:null},randomUUID(),3);
     expect(invalid.status).toBe(422);expect((await json<{code:string}>(invalid)).code).toBe('ACTION_PAIR_REQUIRED');
     const conflictOp=randomUUID();
-    const conflict=await call(a.access_token,`/cards/${id}/progress`,'POST',{occurred_on:day,kind:'closed',stage:'closed',note:'不应部分提交',update_current_status:true,action_command:{content:'终态动作',due_on:day}},conflictOp,3);
+    const conflict=await call(a.access_token,`/cards/${id}/progress`,'POST',{occurred_on:day,kind:'closed',stage:'withdrawn',note:'不应部分提交',update_current_status:true,action_command:{content:'终态动作',due_on:day}},conflictOp,3);
     expect(conflict.status).toBe(409);expect((await json<{code:string}>(conflict)).code).toBe('ACTION_NOT_ALLOWED_IN_TERMINAL');
     expect((await pool.query("SELECT 1 FROM progress WHERE card_id=$1 AND note='不应部分提交'",[id])).rowCount).toBe(0);
     expect((await pool.query('SELECT status,version FROM cards WHERE id=$1',[id])).rows[0]).toEqual({status:'contacting',version:3});
     expect((await pool.query('SELECT 1 FROM operations WHERE user_id=$1 AND id=$2',[a.profile.id,conflictOp])).rowCount).toBe(0);
-    const final=await call(a.access_token,`/cards/${id}/progress`,'POST',{occurred_on:day,kind:'closed',stage:'closed',note:'结束',update_current_status:true},randomUUID(),3);
+    const final=await call(a.access_token,`/cards/${id}/progress`,'POST',{occurred_on:day,kind:'closed',stage:'withdrawn',note:'结束',update_current_status:true},randomUUID(),3);
     expect(final.status).toBe(201);
     expect((await pool.query("SELECT count(*)::int AS n FROM actions WHERE card_id=$1 AND status='pending'",[id])).rows[0].n).toBe(0);
     expect((await pool.query("SELECT count(*)::int AS n FROM action_events e JOIN actions a ON a.id=e.action_id WHERE a.card_id=$1 AND e.event_type='card_terminal'",[id])).rows[0].n).toBe(1);
   });
   it('enforces the pending index and rolls back failed action events',async()=>{
-    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M203 约束与回滚',source:'平台'}));
+    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:'M203 约束与回滚',role: '测试岗位', source:'平台'}));
     const id=card.card.id;
     const first=await json<ActionResult>(await call(a.access_token,`/cards/${id}/actions`,'POST',{content:'已有动作',due_on:day},randomUUID(),1));
     await expect(pool.query("INSERT INTO actions(user_id,card_id,content,due_on,status) VALUES($1,$2,'绕过接口','2026-12-02','pending')",[a.profile.id,id])).rejects.toMatchObject({code:'23505'});

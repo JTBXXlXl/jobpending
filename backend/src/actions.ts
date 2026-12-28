@@ -5,7 +5,7 @@ import { AuthService } from './auth';
 import { Database } from './database';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const terminal = new Set(['offer','closed']);
+const terminal = new Set(['hired','rejected','withdrawn','position_closed','closed']);
 type ActionRow = { id:string; user_id:string; card_id:string; content:string; due_on:string; status:string; version:number; completed_at:Date|null; ended_at:Date|null; end_reason:string|null; created_at:Date; updated_at:Date };
 type Command = { content:string|null; due_on:string|null };
 type Effect = { action:ActionRow|null; changed:boolean };

@@ -1,0 +1,219 @@
+openapi: 3.1.0
+info:
+  title: 候职录主题增量接口（待共同验收）
+  version: 0.1.0-theme.1
+servers:
+  - url: /v1
+security:
+  - session: []
+paths:
+  /themes:
+    get:
+      security: []
+      summary: 获取 active 目录；客户端与内置资源取交集
+      parameters:
+        - in: query
+          name: platform
+          schema: {type: string, enum: [mp-weixin, app, h5]}
+        - in: query
+          name: capabilities
+          description: 逗号分隔的能力 ID，最多 64 项；仅传 platform 时按空能力集筛选。不传 platform 返回全部 active 目录。
+          schema: {type: string}
+      responses:
+        '200':
+          description: 目录（不包含 CSS、JS、远程资源）
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [default, items]
+                properties:
+                  default: {$ref: '#/components/schemas/Identity'}
+                  items: {type: array, items: {$ref: '#/components/schemas/Release'}}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /me/theme:
+    get:
+      summary: 读取云端偏好；不写初始化历史，不自动修复
+      responses:
+        '200':
+          description: selectable 只表示目录 active，不表示当前客户端拥有资源；needs_repair 表示已下架
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Preference'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+    put:
+      summary: 原子应用主题；幂等返回原操作结果，随后必须 GET 最新偏好
+      parameters:
+        - in: header
+          name: Operation-Id
+          required: true
+          schema: {type: string, format: uuid}
+        - in: header
+          name: If-Match
+          required: true
+          description: 带双引号的 revision；初始值为 "0"；缺失或非法返回 422
+          schema: {type: string, pattern: '^"(0|[1-9][0-9]*)"$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - {$ref: '#/components/schemas/Identity'}
+              type: object
+              additionalProperties: false
+              required: [theme_id, theme_version, client_platform, client_version]
+              properties:
+                theme_id: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+                theme_version: {type: integer, minimum: 1, maximum: 2147483647}
+                client_platform: {type: string, enum: [mp-weixin, app, h5]}
+                client_version: {type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$'}
+                capabilities:
+                  description: 省略时使用空数组；显式 null 非法。
+                  type: array
+                  maxItems: 64
+                  items: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+                  default: []
+                reason: {type: string, enum: [user_apply, user_restore_default], default: user_apply, description: 省略时使用 user_apply；显式 null 或数组非法。}
+            example: {theme_id: sea, theme_version: 1, client_platform: mp-weixin, client_version: 1.0.2, capabilities: [], reason: user_restore_default}
+      responses:
+        '200':
+          description: 成功或无变化；完成结果至少沿用 operations 的 45 天重试窗口，不能把该历史结果当作当前偏好
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Mutation'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '409':
+          description: THEME_REVISION_CONFLICT（含 current_preference）、THEME_NOT_AVAILABLE 或 OPERATION_ID_CONFLICT
+          content:
+            application/json:
+              schema:
+                allOf: [{$ref: '#/components/schemas/Error'}]
+                properties:
+                  current_preference: {$ref: '#/components/schemas/Preference'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /me/theme/events:
+    get:
+      summary: 本人主题切换历史，签名游标绑定账号、首屏 revision 上界和时间/ID 锚点
+      parameters:
+        - in: query
+          name: limit
+          description: 只接受一个十进制页大小；重复参数或数组形式非法。
+          schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+        - in: query
+          name: cursor
+          schema: {type: string, maxLength: 2048}
+      responses:
+        '200':
+          description: created_at DESC、id DESC 排序；新增记录不进入后续分页
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Event'}}
+                  next_cursor: {type: [string, 'null']}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '422': {$ref: '#/components/responses/Invalid'}
+        '503':
+          description: CURSOR_UNAVAILABLE；配置有效 CURSOR_SIGNING_SECRET 后重试
+  /me/theme/data-copy:
+    get:
+      summary: 本人主题 JSON 数据副本；不改变业务 Excel 工作表
+      responses:
+        '200':
+          description: 同一用户锁快照下的当前偏好与所有尚保留的历史，前端可保存为独立 JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [preference, events]
+                properties:
+                  preference: {$ref: '#/components/schemas/Preference'}
+                  events: {type: array, items: {$ref: '#/components/schemas/Event'}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+components:
+  securitySchemes:
+    session: {type: http, scheme: bearer}
+  responses:
+    Unauthenticated:
+      description: UNAUTHENTICATED；会话缺失、过期或账号注销
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Invalid:
+      description: VALIDATION_FAILED；包括缺失头、非法字段和跨账号/篡改游标
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: {type: string}
+        message: {type: string}
+    Identity:
+      type: object
+      required: [theme_id, theme_version]
+      properties:
+        theme_id: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        theme_version: {type: integer, minimum: 1, maximum: 2147483647}
+    Release:
+      type: object
+      required: [theme_id, version, name, description, status, platforms, required_capabilities, sort_order]
+      properties:
+        theme_id: {type: string}
+        version: {type: integer, minimum: 1}
+        name: {type: string, maxLength: 80}
+        description: {type: string, maxLength: 500}
+        status: {type: string, enum: [active, retired]}
+        platforms: {type: array, items: {type: string, enum: [mp-weixin, app, h5]}}
+        required_capabilities: {type: array, items: {type: string}}
+        sort_order: {type: integer}
+    Preference:
+      allOf: [{$ref: '#/components/schemas/Identity'}]
+      type: object
+      required: [name, revision, updated_at, selectable, needs_repair]
+      properties:
+        name: {type: string}
+        revision: {type: integer, minimum: 0}
+        updated_at: {type: [string, 'null'], format: date-time}
+        selectable: {type: boolean}
+        needs_repair: {type: boolean}
+    Operation:
+      type: object
+      required: [id, status, resource_type, resource_id, business_effective_at, message]
+      properties:
+        id: {type: string, format: uuid}
+        status: {const: completed}
+        resource_type: {const: theme_preference}
+        resource_id: {type: string, format: uuid}
+        business_effective_at: {type: string, format: date-time}
+        message: {type: string}
+    Mutation:
+      type: object
+      required: [preference, changed, event_id, operation]
+      properties:
+        preference: {$ref: '#/components/schemas/Preference'}
+        changed: {type: boolean}
+        event_id: {type: [string, 'null'], format: uuid}
+        operation: {$ref: '#/components/schemas/Operation'}
+    Event:
+      type: object
+      required: [id, from_theme_id, from_theme_version, from_name, to_theme_id, to_theme_version, to_name, preference_revision, operation_id, reason, client_platform, client_version, created_at]
+      properties:
+        id: {type: string, format: uuid}
+        from_theme_id: {type: string}
+        from_theme_version: {type: integer}
+        from_name: {type: string}
+        to_theme_id: {type: string}
+        to_theme_version: {type: integer}
+        to_name: {type: string}
+        preference_revision: {type: integer, minimum: 1}
+        operation_id: {type: string, format: uuid}
+        reason: {type: string, enum: [user_apply, user_restore_default, theme_retired]}
+        client_platform: {type: string, enum: [mp-weixin, app, h5, system]}
+        client_version: {type: string}
+        created_at: {type: string, format: date-time}

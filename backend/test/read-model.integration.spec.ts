@@ -27,7 +27,7 @@ suite('M2-05 read models integration',()=>{
     const mark=`M205-${randomUUID().slice(0,8)}`;
     const ids:string[]=[];
     for(let i=0;i<5;i++){
-      const body={title:`${mark} 岗位 ${i}`,source:'测试平台',status:i===0?'applied':'contacting',discovered_on:'2024-02-29',...(i===0?{applied_on:'2024-03-01'}:{})};
+      const body={title:`${mark} 岗位 ${i}`,role: '测试岗位', source:'测试平台',status:i===0?'applied':'contacting',discovered_on:'2024-02-29',...(i===0?{applied_on:'2024-03-01'}:{})};
       ids.push((await json<CardResult>(await call(a.access_token,'/cards','POST',body))).card.id);
     }
     await pool.query("UPDATE cards SET created_at='2026-12-01T00:00:00.123456Z'::timestamptz WHERE id=ANY($1::uuid[])",[ids]);
@@ -53,7 +53,7 @@ suite('M2-05 read models integration',()=>{
   it('uses latest progress date and counts distinct cards across a year boundary',async()=>{
     const before=await json<Weekly>(await call(a.access_token,'/me/weekly-review?week_on=2025-12-31'));
     expect([before.week_start,before.week_end]).toEqual(['2025-12-29','2026-01-04']);
-    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:`M205-week-${randomUUID()}`,source:'平台'}));
+    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:`M205-week-${randomUUID()}`,role: '测试岗位', source:'平台'}));
     const progress=(occurred_on:string,note:string,version:number)=>call(a.access_token,`/cards/${card.card.id}/progress`,'POST',{occurred_on,kind:'contact',stage:'contacting',note,update_current_status:false},version);
     expect((await progress('2025-12-31','一',1)).status).toBe(201);
     expect((await progress('2026-01-01','二',2)).status).toBe(201);
@@ -69,7 +69,7 @@ suite('M2-05 read models integration',()=>{
   it('removes completed actions from dashboard and weekly pending counts',async()=>{
     const before=await json<Dashboard>(await call(a.access_token,'/me/dashboard'));
     const weekBefore=await json<Weekly>(await call(a.access_token,`/me/weekly-review?week_on=${today()}`));
-    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:`M205-dashboard-${randomUUID()}`,source:'平台',status:'contacting'}));
+    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:`M205-dashboard-${randomUUID()}`,role: '测试岗位', source:'平台',status:'contacting'}));
     const created=await json<{action:{id:string};card_version:number}>(await call(a.access_token,`/cards/${card.card.id}/actions`,'POST',{content:'今日跟进',due_on:today()},1));
     const during=await json<Dashboard>(await call(a.access_token,'/me/dashboard'));
     const weekDuring=await json<Weekly>(await call(a.access_token,`/me/weekly-review?week_on=${today()}`));
@@ -90,7 +90,7 @@ suite('M2-05 read models integration',()=>{
     const due=yesterday.toISOString().slice(0,10);
     const before=await json<Dashboard>(await call(a.access_token,'/me/dashboard'));
     const weekBefore=await json<Weekly>(await call(a.access_token,'/me/weekly-review?week_on=2025-12-31'));
-    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:`M205-overdue-${randomUUID()}`,source:'平台'}));
+    const card=await json<CardResult>(await call(a.access_token,'/cards','POST',{title:`M205-overdue-${randomUUID()}`,role: '测试岗位', source:'平台'}));
     const action=await json<{action:{id:string}}>(await call(a.access_token,`/cards/${card.card.id}/actions`,'POST',{content:'逾期跟进',due_on:due},1));
     const during=await json<Dashboard>(await call(a.access_token,'/me/dashboard'));
     const weekDuring=await json<Weekly>(await call(a.access_token,'/me/weekly-review?week_on=2025-12-31'));

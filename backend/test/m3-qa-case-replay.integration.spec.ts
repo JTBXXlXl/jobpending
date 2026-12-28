@@ -33,7 +33,7 @@ suite('M3 QA second recovery case-event safety', () => {
     expect(login.status).toBe(200);
     const session = await login.json() as { access_token: string; profile: { id: string } };
     token = session.access_token; userId = session.profile.id;
-    const created = await fetch(`${base}/cards`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', 'operation-id': randomUUID() }, body: JSON.stringify({ title: `M311 replay ${randomUUID()}`, source: 'QA' }) });
+    const created = await fetch(`${base}/cards`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', 'operation-id': randomUUID() }, body: JSON.stringify({ title: `M311 replay ${randomUUID()}`, role: '测试岗位', source: 'QA' }) });
     expect(created.status).toBe(201);
     cardId = ((await created.json()) as { card: { id: string } }).card.id;
   });

@@ -24,7 +24,7 @@ suite('M3-08 quarantine read boundary',()=>{
     delete process.env.RECOVERY_MODE;
   });
   it('excludes quarantined card and linked data from all normal read paths and export',async()=>{
-    const created=await call('/cards','POST',{title:`隔离 ${randomUUID()}`,source:'M308 QA',action_command:{content:'隔离动作',due_on:'2026-12-08'}},randomUUID());
+    const created=await call('/cards','POST',{title:`隔离 ${randomUUID()}`,role: '测试岗位', source:'M308 QA',action_command:{content:'隔离动作',due_on:'2026-12-08'}},randomUUID());
     expect(created.status).toBe(201);
     const card=await created.json() as {card:{id:string;version:number}};const id=card.card.id;
     const progress=await fetch(`${base}/cards/${id}/progress`,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json','operation-id':randomUUID(),'if-match':`"${card.card.version}"`},body:JSON.stringify({occurred_on:'2026-12-01',kind:'contact',stage:'contacting',update_current_status:false,note:'隔离进展'})});

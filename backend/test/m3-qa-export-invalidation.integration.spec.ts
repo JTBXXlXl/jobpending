@@ -26,7 +26,7 @@ suite('M3 QA D-09 export ticket invalidation', () => {
 
   it('revokes a pre-quarantine download and retry, while new export excludes the isolated card', async () => {
     const title = `D09 isolated ${randomUUID()}`;
-    const created = await call('/cards', 'POST', randomUUID(), { title, source: 'QA' });
+    const created = await call('/cards', 'POST', randomUUID(), { title, role: '测试岗位', source: 'QA' });
     expect(created.status).toBe(201);
     const cardId = ((await created.json()) as { card: { id: string } }).card.id;
     const oldOp = randomUUID();

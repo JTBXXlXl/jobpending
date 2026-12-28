@@ -76,7 +76,7 @@ suite('M3 independent old-backup replay QA', () => {
     expect(login.status).toBe(200);
     const session = await login.json() as { access_token: string; profile: { id: string } };
     token = session.access_token; userId = session.profile.id;
-    const created = await call('/cards', 'POST', { title: `M308 backup ${suffix}`, source: 'QA', action_command: { content: 'Follow up', due_on: '2026-12-08' } });
+    const created = await call('/cards', 'POST', { title: `M308 backup ${suffix}`, role: '测试岗位', source: 'QA', action_command: { content: 'Follow up', due_on: '2026-12-08' } });
     expect(created.status).toBe(201);
     cardId = ((await created.json()) as { card: { id: string } }).card.id;
     runPg('pg_dump', ['-h', '127.0.0.1', '-p', '55442', '-U', 'gapqa', '-Fc', '-f', backup, sourceName]);

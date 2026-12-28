@@ -221,7 +221,7 @@ export class ReminderService {
   async today(userId: string): Promise<Record<string, unknown>> {
     const day = shanghaiDay();
     const plans = await this.db.query<{ id: string; title: string; due_on: string; starts_at: Date | null }>("SELECT id,title,day::text AS due_on,CASE WHEN time IS NULL THEN NULL ELSE ((day+time) AT TIME ZONE 'Asia/Shanghai') END AS starts_at FROM life_plans WHERE user_id=$1 AND day=$2::date AND done=false AND deleted_at IS NULL ORDER BY id", [userId, day]);
-    const followups = await this.db.query<{ id: string; title: string; due_on: string }>("SELECT a.id,a.content AS title,a.due_on::text AS due_on FROM actions a JOIN cards c ON c.id=a.card_id AND c.user_id=a.user_id WHERE a.user_id=$1 AND a.status='pending' AND a.due_on<=$2::date AND c.deleted_at IS NULL AND c.status<>'closed' ORDER BY a.due_on,a.id", [userId, day]);
+    const followups = await this.db.query<{ id: string; title: string; due_on: string }>("SELECT a.id,a.content AS title,a.due_on::text AS due_on FROM actions a JOIN cards c ON c.id=a.card_id AND c.user_id=a.user_id WHERE a.user_id=$1 AND a.status='pending' AND a.due_on<=$2::date AND c.deleted_at IS NULL AND c.status NOT IN ('hired','rejected','withdrawn','position_closed','closed') ORDER BY a.due_on,a.id", [userId, day]);
     return { day, today_count: plans.rowCount, followup_count: followups.rowCount, entries: [...plans.rows.map(row => ({ kind: 'life_plan', id: row.id, title: row.title, due_on: row.due_on, starts_at: row.starts_at?.toISOString() ?? null })), ...followups.rows.map(row => ({ kind: 'followup', ...row }))] };
   }
 }

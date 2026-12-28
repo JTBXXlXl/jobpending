@@ -26,7 +26,11 @@ const CARD_STATUS: Record<string, string> = {
   contacting: '沟通中',
   interviewing: '面试中',
   offer: 'Offer',
-  closed: '结束',
+  hired: '已入职',
+  rejected: '未通过',
+  withdrawn: '主动放弃',
+  position_closed: '岗位关闭',
+  closed: '历史结束（原因未填写）',
 };
 const PROGRESS_KIND: Record<string, string> = {
   applied: '投递',
@@ -81,7 +85,7 @@ const sheets: SheetDef[] = [
     name: '投递卡',
     columns: [
       { key: 'title', header: '标题' },
-      { key: 'source', header: '投递方式' },
+      { key: 'source', header: '投递平台' },
       { key: 'company', header: '公司' },
       { key: 'role', header: '岗位' },
       { key: 'url', header: '岗位链接' },

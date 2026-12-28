@@ -4,7 +4,7 @@ import { AuthService } from './auth';
 import { ActionService } from './actions';
 import { Database } from './database';
 
-const statuses=new Set(['pending_application','applied','contacting','interviewing','offer','closed']);
+const statuses=new Set(['pending_application','applied','contacting','interviewing','offer','hired','rejected','withdrawn','position_closed','closed']);
 const dateTypes=new Set(['discovered_on','applied_on','latest_progress_on']);
 type Filters={status?:string;q?:string;date_type?:string;from?:string;to?:string};
 type Page={items:Record<string,unknown>[];next_cursor:string|null};
@@ -109,7 +109,7 @@ export class ReadModelService{
     const {start,end}=weekBounds(today);
     const counts=await this.db.query<{active_cards:number;due_today_or_overdue:number;new_this_week:number;updated_this_week:number}>(`
       SELECT
-      (SELECT count(*)::int FROM cards c WHERE c.user_id=$1 AND c.deleted_at IS NULL AND recovery_card_visible(c.user_id,c.id) AND c.status NOT IN ('offer','closed')) AS active_cards,
+      (SELECT count(*)::int FROM cards c WHERE c.user_id=$1 AND c.deleted_at IS NULL AND recovery_card_visible(c.user_id,c.id) AND c.status NOT IN ('hired','rejected','withdrawn','position_closed','closed')) AS active_cards,
       (SELECT count(*)::int FROM actions a JOIN cards c ON c.id=a.card_id WHERE a.user_id=$1 AND c.deleted_at IS NULL AND recovery_card_visible(c.user_id,c.id) AND a.status='pending' AND a.due_on<=$2::date) AS due_today_or_overdue,
       (SELECT count(*)::int FROM cards c WHERE c.user_id=$1 AND c.deleted_at IS NULL AND recovery_card_visible(c.user_id,c.id) AND (c.created_at AT TIME ZONE 'Asia/Shanghai')::date BETWEEN $3::date AND $4::date) AS new_this_week,
       (SELECT count(DISTINCT p.card_id)::int FROM progress p JOIN cards c ON c.id=p.card_id WHERE p.user_id=$1 AND c.deleted_at IS NULL AND recovery_card_visible(c.user_id,c.id) AND p.occurred_on BETWEEN $3::date AND $4::date) AS updated_this_week`,[userId,today,start,end]);
