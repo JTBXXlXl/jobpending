@@ -92,6 +92,7 @@
 .hz-theme-sunny-v1 .home-mood-option { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 10rpx; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; color: #405572; font-size: 20rpx; }
 .hz-theme-sunny-v1 .home-mood-glyph { display: flex; align-items: center; justify-content: center; width: 66rpx; height: 66rpx; border-radius: 50%; }
 .hz-theme-sunny-v1 .home-mood-icon { display: block; width: 62rpx; height: 62rpx; }
+.hz-theme-sunny-v1 .home-mood-option[disabled] { background: transparent !important; color: #405572 !important; }
 .hz-theme-sunny-v1 .home-mood-option.selected .home-mood-glyph { background: #deeffb; box-shadow: none; }
 .hz-theme-sunny-v1 .home-mood-option.selected { color: #405572; font-weight: 600; }
 .hz-theme-sunny-v1 .home-mood-error { display: block; margin-top: 24rpx; color: #a52c23; font-size: 21rpx; }
